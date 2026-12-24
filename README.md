@@ -86,7 +86,7 @@ FloatLyric 换了一条路：**不看这个平台有没有，而是现听、现�
 
 ## 下载安装
 
-前往 [Releases](../../releases) 下载 Windows 安装包 `FloatLyric_0.1.0_x64-setup.exe`（约 3.3 MB），双击安装即可。
+前往 [Releases](https://github.com/zhangmask/float-lyric/releases) 下载 Windows 安装包 `FloatLyric_0.1.0_x64-setup.exe`（约 3.3 MB），双击安装即可。
 
 - 安装包未做代码签名，Windows 可能提示「未知发布者」，选择「仍要运行」。
 - 系统要求：Windows 10/11 x64，需已安装 WebView2 Runtime（Win11 自带）。
