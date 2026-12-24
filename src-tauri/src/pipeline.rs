@@ -90,6 +90,7 @@ pub async fn run_pipeline(
             &key,
             path,
             song.duration_ms,
+            &settings.asr_language,
         )
         .await?;
         source_lang = lang;

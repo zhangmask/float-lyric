@@ -2,7 +2,7 @@ import { useEffect, useState, type CSSProperties } from 'react';
 import type { KeyStatus, OverlaySettings, Settings as SettingsType } from '../lib/types';
 import { TARGET_LANGS } from '../lib/types';
 import { apiKeyDelete, apiKeySet, apiKeyStatus, testConnection } from '../lib/api';
-import { ASR_PROVIDERS, TR_PROVIDERS, findAsr, findTr, type ProviderPreset } from '../lib/providers';
+import { ASR_LANGUAGES, ASR_PROVIDERS, TR_PROVIDERS, findAsr, findTr, type ProviderPreset } from '../lib/providers';
 import { Icon } from './Icon';
 import { Confirm } from './Confirm';
 
@@ -183,7 +183,9 @@ interface SectionProps {
   preset: ProviderPreset;
   model: string;
   baseUrl: string;
-  onChange: (patch: { provider?: string; model?: string; baseUrl?: string }) => void;
+  /** Only for ASR: ISO-639-1 hint for the recognition service; '' = auto detect. */
+  language?: string;
+  onChange: (patch: { provider?: string; model?: string; baseUrl?: string; language?: string }) => void;
   notify: Notify;
 }
 
@@ -195,6 +197,7 @@ function ProviderSection({
   preset,
   model,
   baseUrl,
+  language,
   onChange,
   notify,
 }: SectionProps) {
@@ -288,6 +291,33 @@ function ProviderSection({
         </div>
       </div>
 
+      {kind === 'asr' && optional && (
+        <div className="field">
+          <label className="field-label" htmlFor="asr-language">
+            语言
+          </label>
+          <div className="field-ctl">
+            <div className="select-wrap">
+              <select
+                id="asr-language"
+                className="input select"
+                value={language || ''}
+                title="歌曲的语言；自动检测在长乐器前奏时可能猜错"
+                onChange={(e) => onChange({ language: e.target.value })}
+              >
+                {ASR_LANGUAGES.map(([code, label]) => (
+                  <option key={code} value={code}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+              <Icon name="chevronDown" size={14} className="select-chev" />
+            </div>
+            <div className="field-hint">长前奏或方言歌曲建议手动指定</div>
+          </div>
+        </div>
+      )}
+
       <KeyInput
         key={keyRef}
         keyRef={keyRef}
@@ -379,11 +409,12 @@ export function Settings({ settings, onChange, onUpdateOverlay, onClose, notify 
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
 
-  const asrChange = (patch: { provider?: string; model?: string; baseUrl?: string }) => {
+  const asrChange = (patch: { provider?: string; model?: string; baseUrl?: string; language?: string }) => {
     onChange({
       ...(patch.provider !== undefined ? { asrProvider: patch.provider } : {}),
       ...(patch.model !== undefined ? { asrModel: patch.model } : {}),
       ...(patch.baseUrl !== undefined ? { asrBaseUrl: patch.baseUrl } : {}),
+      ...(patch.language !== undefined ? { asrLanguage: patch.language } : {}),
     });
   };
   const trChange = (patch: { provider?: string; model?: string; baseUrl?: string }) => {
@@ -455,6 +486,7 @@ export function Settings({ settings, onChange, onUpdateOverlay, onClose, notify 
             preset={asrPreset}
             model={settings.asrModel}
             baseUrl={settings.asrBaseUrl}
+            language={settings.asrLanguage}
             onChange={asrChange}
             notify={notify}
           />

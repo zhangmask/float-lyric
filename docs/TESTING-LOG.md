@@ -191,6 +191,13 @@ float-lyric/
 
 ## 已知限制与实测范围
 
+- **v0.1.2 多语种实测与语种检测修复（2026-12-24，正式安装版，清空数据后通过）**：
+  - 动机：验证本地识别不只在英语上准。用 archive.org 干净录音室音频 + LRCLIB 同步歌词作真值，`whisper-large-v3-turbo`（faster-whisper CPU int8、20 线程、VAD 关）实测德/意/西/法/阿各 2–4 首真实歌曲。结果表与解读见根目录 README「多语种真实歌曲实测」。
+  - 结论：德/意 2–7% WER（Rammstein《Ohne dich》2.0%、Mahmood《Soldi》5.7%、Toto Cutugno《L'Italiano》7.2%）；西语 10–33%（Maná 10.3%、Juanes 14.3%、BVSC《Chan Chan》26.2%、Manu Chao 32.8%）；法语 20.7–27.9%（副歌重复被压成「papa」）；阿拉伯语 64.6–75.2% / CER 27.7–50.4%（Amr Diab、Hussain Al Jassmi、Fairuz），夹带「订阅频道」「感谢观看」等幻觉，本地 Whisper 的阿拉伯语基本不可用。英语参照 0.5%。
+  - **定位并修复缺陷**：Whisper 自带语种检测只听前 30 秒，长乐器前奏会让它猜错语种并整首输出错误语言的幻觉——Fairuz《نسّم علينا الهوا》（前 30 s 纯乐器）被判成英语（WER 104%），Juanes《La Camisa Negra》被判成英语，SoundCloud 现场版被判成俄语（整篇「Субтитры создавал DimaTorzok」）。`tools/local-asr-server/server.py` 新增 `detect_language()`：整曲均匀取 `FL_ASR_LANG_WINDOWS`（默认 5）个 30 秒窗口，丢弃置信度 <0.5 的窗口后按概率累加取最高；请求带 `language` 字段时直接采用。实测窗口日志 `0s=en:0.65 52s=ar:0.78 104s=ar:0.96 156s=ar:0.78 208s=ar:0.87 -> ar`；修复后 Fairuz 自动判 ar（WER 74.4% / CER 38.6%），Juanes 自动判 es（14.3% / 10.4%），与强制指定一致。
+  - 应用端：设置 → 识别服务（自定义/OpenAI 兼容）新增「语言」下拉（自动检测 + 中/英/德/意/西/法/阿/日/韩/俄/葡/土/印/印尼/荷/波/越/泰），写入 `settings.json` 的 `asrLanguage`，请求时作为小写 ISO-639-1 放进 `language` 表单字段（`providers.rs` `asr_openai_compat`，对任何 provider 非空即发送）。
+  - 端到端（`.ego/lang-hint.mjs`，真实安装版 0.1.2，CDP 9334）：选 `custom` 后出现语言下拉（截图为证，样式与其它下拉一致）→ 选「阿拉伯语」→ `get_settings` 返回 `asrLanguage: "ar"` → 导入 Fairuz mp3 → 关 LRCLIB/自动翻译 → 运行 90.6 s 完成 → 16 行原文，服务器日志 `lang=ar segs=24 ... detect: given:ar`，确认字段透传。测试用 8124 turbo 服务与 8123 small 服务已停止。
+  - `npx tsc --noEmit` 通过；`npx tauri build` 产出安装包 `FloatLyric_0.1.2_x64-setup.exe`（3,430,590 字节，SHA256 `1DE97D34E4770B4578D069CE305F372E3E3F45B115CDC96291050CFAA586F46D`）。`tools/local-asr-server/README.md` 补充多窗口检测与 `FL_ASR_LANG_WINDOWS` 说明。
 - **v0.1.1 本地识别（无 Key · 自定义 OpenAI 兼容）实测（2026-12-24，正式安装版 `http://tauri.localhost/`，清空数据后全流程通过）**：
   - 识别服务「自定义（OpenAI 兼容）」允许不填 Key：`providers.rs` 空 Key 仅对 `custom` 放行且不发送 `Authorization`；`pipeline.rs` 新增 `resolve_key`；`test_connection` 对 `custom` 无 Key 时直接发 `GET {base}/models`。设置页 Key 行显示「无需 Key」+「填写 Key」按钮，未填 Key 时「测试连接」不再禁用；无字幕页缺 Key 提示只对云端服务商显示，`custom` 未填接口地址时提示「未填写识别接口地址」。`custom` 识别表单附带 `timestamp_granularities[]=word`。
   - 断行规则：先按 `segments` 建行；仅在 `segments` 为空、或任一段 >12 秒（如开了 VAD 的长段）且返回了 `words` 时，才按「停顿 >0.9 秒或 52 字符」重建（与 ElevenLabs 路径同规则）。实测 `large-v3-turbo` 关 VAD 时返回 30 段、一行一歌词，不会被 52 字符规则切碎（旧版 words 优先会切成 28 行碎句）。

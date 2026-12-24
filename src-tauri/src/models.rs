@@ -80,6 +80,8 @@ pub struct Settings {
     pub asr_provider: String,
     pub asr_model: String,
     pub asr_base_url: String,
+    /// ISO-639-1 hint passed to the recognition service; empty = auto detect
+    pub asr_language: String,
     pub translate_provider: String,
     pub translate_model: String,
     pub translate_base_url: String,
@@ -97,6 +99,7 @@ impl Default for Settings {
             asr_provider: "elevenlabs".into(),
             asr_model: "scribe_v2".into(),
             asr_base_url: String::new(),
+            asr_language: String::new(),
             translate_provider: "glm".into(),
             translate_model: "glm-5.3-flash".into(),
             translate_base_url: String::new(),

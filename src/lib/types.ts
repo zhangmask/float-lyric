@@ -55,6 +55,8 @@ export interface Settings {
   asrProvider: string;
   asrModel: string;
   asrBaseUrl: string;
+  /** ISO-639-1 language hint for recognition; '' = auto detect */
+  asrLanguage: string;
   translateProvider: string;
   translateModel: string;
   translateBaseUrl: string;
@@ -115,6 +117,7 @@ export const DEFAULT_SETTINGS: Settings = {
   asrProvider: 'elevenlabs',
   asrModel: 'scribe_v2',
   asrBaseUrl: '',
+  asrLanguage: '',
   translateProvider: 'glm',
   translateModel: 'glm-5.3-flash',
   translateBaseUrl: '',

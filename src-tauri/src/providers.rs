@@ -160,6 +160,7 @@ pub async fn transcribe(
     key: &str,
     path: &Path,
     _duration_ms: u64,
+    language: &str,
 ) -> Result<(String, Vec<Line>), String> {
     // Local / self-hosted OpenAI-compatible servers usually have no API key.
     if key.trim().is_empty() && provider != "custom" {
@@ -171,7 +172,7 @@ pub async fn transcribe(
     match provider {
         "elevenlabs" => asr_elevenlabs(base, model, key, path).await,
         "gemini" => asr_gemini(base, model, key, path).await,
-        _ => asr_openai_compat(base, model, key, path, provider == "custom").await,
+        _ => asr_openai_compat(base, model, key, path, provider == "custom", language).await,
     }
 }
 
@@ -244,6 +245,7 @@ async fn asr_openai_compat(
     key: &str,
     path: &Path,
     local: bool,
+    language: &str,
 ) -> Result<(String, Vec<Line>), String> {
     let bytes = std::fs::read(path).map_err(|e| format!("读取音频失败：{e}"))?;
     let name = path
@@ -264,6 +266,11 @@ async fn asr_openai_compat(
         // Standard OpenAI extension: ask for word-level times so lines can break at pauses.
         // Servers that don't support it ignore the field.
         form = form.text("timestamp_granularities[]", "word");
+    }
+    // Explicit language hint: Whisper's own auto-detect only listens to the first 30 s, which is
+    // often a pure instrumental intro in songs and makes it guess a random language.
+    if !language.trim().is_empty() {
+        form = form.text("language", language.trim().to_string());
     }
     let url = format!("{}/audio/transcriptions", base.trim_end_matches('/'));
     let client = http_client(600);

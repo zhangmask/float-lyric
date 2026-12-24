@@ -8,12 +8,17 @@ API Key 留空即可。只依赖 fastapi / uvicorn / python-multipart / faster-w
   POST /v1/audio/transcriptions   （json / verbose_json / text / srt / vtt；verbose_json 含 segments 与 words）
 
 环境变量：
-  FL_ASR_MODEL    模型名或本地目录（默认 small；例：Systran/faster-whisper-small、large-v3-turbo 的 CT2 目录）
-  FL_ASR_NAME     /v1/models 返回的模型 id（默认取 FL_ASR_MODEL）
-  FL_ASR_DEVICE   auto / cpu / cuda（默认 auto：检测到 CUDA 用 cuda）
-  FL_ASR_COMPUTE  int8 / float16 / float32 …（默认：cpu→int8，cuda→float16）
-  FL_ASR_THREADS  CPU 线程数（默认 8）
-  FL_ASR_VAD      设为 1 才开启 Silero VAD（默认关闭 —— 音乐请关闭，见 README）
+  FL_ASR_MODEL        模型名或本地目录（默认 small；例：Systran/faster-whisper-small、large-v3-turbo 的 CT2 目录）
+  FL_ASR_NAME         /v1/models 返回的模型 id（默认取 FL_ASR_MODEL）
+  FL_ASR_DEVICE       auto / cpu / cuda（默认 auto：检测到 CUDA 用 cuda）
+  FL_ASR_COMPUTE      int8 / float16 / float32 …（默认：cpu→int8，cuda→float16）
+  FL_ASR_THREADS      CPU 线程数（默认 8）
+  FL_ASR_VAD          设为 1 才开启 Silero VAD（默认关闭 —— 音乐请关闭，见 README）
+  FL_ASR_LANG_WINDOWS 自动检测语言时采样几个 30 秒窗口（默认 5；设为 1 只按开头 30 秒判断，即 Whisper 默认行为）
+
+语言检测：歌曲开头常有 20–40 秒纯乐器前奏，Whisper 默认只看前 30 秒来判断语言，会猜成
+无关语言，后面整段输出成另一种语言的幻觉文字（实测 Fairuz、Juanes 遇过）。这里改为在
+整首歌上均匀取 5 个 30 秒窗口分别判断，忽略低置信度（<0.5，多半是纯乐器）的窗口后按概率求和。
 
 启动：
   uvicorn server:app --host 127.0.0.1 --port 8123
@@ -33,6 +38,8 @@ MODEL = os.environ.get("FL_ASR_MODEL", "small")
 NAME = os.environ.get("FL_ASR_NAME", MODEL)
 THREADS = int(os.environ.get("FL_ASR_THREADS", "8"))
 VAD = os.environ.get("FL_ASR_VAD", "0") == "1"
+LANG_WINDOWS = max(1, int(os.environ.get("FL_ASR_LANG_WINDOWS", "5")))
+SR = 16000
 
 
 def pick_device() -> tuple[str, str]:
@@ -54,7 +61,7 @@ DEVICE, COMPUTE = pick_device()
 print(f"loading {MODEL} on {DEVICE}/{COMPUTE} ...", flush=True)
 t0 = time.time()
 whisper = WhisperModel(MODEL, device=DEVICE, compute_type=COMPUTE, cpu_threads=THREADS)
-print(f"model loaded in {time.time() - t0:.1f}s, threads={THREADS}, vad={VAD}", flush=True)
+print(f"model loaded in {time.time() - t0:.1f}s, threads={THREADS}, vad={VAD}, lang_windows={LANG_WINDOWS}", flush=True)
 
 app = FastAPI()
 
@@ -81,6 +88,29 @@ def decode(path: str) -> np.ndarray:
     return np.frombuffer(p.stdout, dtype=np.float32)
 
 
+def detect_language(audio: np.ndarray) -> tuple[str, str]:
+    """整首歌多窗口语言检测。返回 (语言代码, 调试说明)。"""
+    dur = len(audio) / SR
+    if LANG_WINDOWS <= 1 or dur <= 31.0:
+        lang, prob, _ = whisper.detect_language(audio=audio[: 30 * SR])
+        return lang, f"first30 {lang}:{prob:.2f}"
+    n = LANG_WINDOWS
+    offsets = [max(0.0, min(dur - 30.0, (dur - 30.0) * i / (n - 1))) for i in range(n)]
+    scores: dict[str, float] = {}
+    log = []
+    for off in offsets:
+        seg = audio[int(off * SR) : int((off + 30.0) * SR)]
+        lang, prob, _ = whisper.detect_language(audio=seg)
+        log.append(f"{int(off)}s={lang}:{prob:.2f}")
+        if prob >= 0.5:  # 低置信度的窗口多半是纯乐器/静音，忽略
+            scores[lang] = scores.get(lang, 0.0) + float(prob)
+    if not scores:
+        lang, prob, _ = whisper.detect_language(audio=audio[: 30 * SR])
+        return lang, "fallback " + " ".join(log) + f" -> {lang}:{prob:.2f}"
+    lang = max(scores.items(), key=lambda kv: kv[1])[0]
+    return lang, "windows " + " ".join(log) + f" -> {lang}"
+
+
 @app.post("/v1/audio/transcriptions")
 async def transcriptions(
     file: UploadFile = File(...),
@@ -98,11 +128,15 @@ async def transcriptions(
         audio = decode(tmp)
     finally:
         os.unlink(tmp)
-    duration = len(audio) / 16000.0
+    duration = len(audio) / SR
+    if language:
+        lang_code, lang_log = language, f"given:{language}"
+    else:
+        lang_code, lang_log = detect_language(audio)
     t0 = time.time()
     segments, info = whisper.transcribe(
         audio,
-        language=(language or None),
+        language=lang_code,
         initial_prompt=prompt or None,
         vad_filter=VAD,
         vad_parameters={"min_silence_duration_ms": 500},
@@ -132,7 +166,7 @@ async def transcriptions(
     full = " ".join(x["text"] for x in segs).strip()
     print(
         f"[asr] file={file.filename} dur={duration:.1f}s lang={info.language} segs={len(segs)} "
-        f"took={elapsed:.1f}s rt={duration / max(elapsed, 0.01):.1f}x",
+        f"took={elapsed:.1f}s rt={duration / max(elapsed, 0.01):.1f}x | detect: {lang_log}",
         flush=True,
     )
     if response_format == "text":

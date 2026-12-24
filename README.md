@@ -43,7 +43,7 @@ FloatLyric 换了一条路：**不看这个平台有没有，而是现听、现�
 ## 功能
 
 - **本地媒体库**：导入 MP3 / FLAC / WAV / M4A / OGG / AAC / OPUS / WMA / AIFF，或直接把文件拖进窗口。只读引用原文件，不搬移、不删原音频；按文件内容哈希去重，自动读取标题 / 歌手 / 专辑 / 时长。
-- **字幕获取**：`LRCLIB → 识别服务` 自动接力，也可以手动导入 LRC / SRT。识别服务支持 ElevenLabs、MAI-Transcribe 2、Gemini、Groq、OpenAI，以及任意 OpenAI 兼容的**本地服务**（无需 Key，音频不出本机）。
+- **字幕获取**：`LRCLIB → 识别服务` 自动接力，也可以手动导入 LRC / SRT。识别服务支持 ElevenLabs、MAI-Transcribe 2、Gemini、Groq、OpenAI，以及任意 OpenAI 兼容的**本地服务**（无需 Key，音频不出本机）；自定义/本地服务可手动指定歌曲语言（自动检测之外多一层保险）。
 - **逐行翻译**：OpenAI 兼容 Chat 接口，每 50 行分块，要求等长 JSON 数组，解析失败自动重试；可随时「补全未翻译的行」。
 - **缓存与导出**：每首歌存为 `subs/<哈希>.json` 与 `subs/<哈希>.lrc`，重开应用仍在；一键导出 LRC（双语）/ SRT（视频字幕）/ TXT。
 - **播放**：显示屏大字同步高亮，点任一行跳转；空格播放 / 暂停，←/→ 后退 / 前进 10 秒；0.75×–1.5× 变速；歌词偏移 ±0.2s 并自动保存。
@@ -94,7 +94,7 @@ FloatLyric 换了一条路：**不看这个平台有没有，而是现听、现�
 1. 跑一个 OpenAI 兼容的本地转写服务。本仓库附带一个最小实现（faster-whisper，CPU / NVIDIA GPU）：
    [`tools/local-asr-server`](./tools/local-asr-server)。也可以换 Speaches、faster-whisper-server、whisper.cpp server、LM Studio 等。
 2. 设置 → 识别服务 → 服务商选 **自定义（OpenAI 兼容）** → 展开「自定义接口地址」填 `http://127.0.0.1:8123/v1`
-   → API Key 显示「无需 Key」即可 → 点「测试连接」，出现「连接正常」就能用。
+   → API Key 显示「无需 Key」即可 →「语言」默认「自动检测」，长前奏或方言歌曲可手动指定 → 点「测试连接」，出现「连接正常」就能用。
 3. 模型名填服务端要求的名称（不少本地服务忽略此项）；LRCLIB 未命中的歌会走本地识别，结果同样缓存、可翻译、可导出。
 
 ### 实测（本机 CPU：i9-13900H 14 核 20 线程 / 32 GB / 无独显，int8）
@@ -108,17 +108,45 @@ FloatLyric 换了一条路：**不看这个平台有没有，而是现听、现�
 | `large-v3-turbo` | 开 | 42.3 s | 4.4× | 14.0% | 同样丢尾、并段 |
 | `large-v3-turbo` | **关** | 68–73 s | 2.5× | **0.5%** | 186 词只错 1 词（drab→drap），几乎逐行对齐 |
 
-- 在 FloatLyric 里用 `large-v3-turbo` + 关 VAD 的整条流程实测：3 分 05 秒的歌 **68 秒**识别完，得到 30 行、一行歌词对应一条字幕，播放高亮同步正常；全程未填任何 API Key。
 - **关键：音乐要关 VAD。** Silero VAD 会把安静尾奏当静音切掉、把多行并成 20–30 秒的长段——上下文丢失后错字明显变多，测试用的服务器因此默认关闭 VAD。
-- 多语种（Windows TTS 合成朗读，非演唱）：德语 4 句 `small` / `turbo` 都 4/4 全对；中文 `small` 会输出繁体并错 1 字（街灯→接灯），`turbo` 4/4 简体全对。听中文歌建议至少用 `turbo`。
 - 本地 Whisper 系的准确率仍**明显低于云端**（公开横评里 ElevenLabs Scribe v2 / Gemini 的歌词错字率在 5–6% 量级）。本地适合预算为零、要离线或在意隐私的情况；追求最高准确率还是填云端 Key。
 - 显卡（CUDA）路径已在测试服务器脚本里做了自动检测，但本机没有 NVIDIA GPU，未实测；GPU 上同模型会快一个数量级。
+
+### 多语种真实歌曲实测（德语 / 意大利语 / 西班牙语 / 法语 / 阿拉伯语）
+
+不只用英语：用 archive.org 上的干净录音室版本，拿 LRCLIB 同步歌词作真值，`large-v3-turbo` + 关 VAD + CPU int8 自动检测语种（0.1.2 的多窗口检测）。WER 按词、CER 按字符（阿拉伯语已去除音符并归一 ا/أ/إ、ي/ى、ه/ة）。
+
+| 语种 | 歌曲 | 时长 | 识别耗时 | 自动检测 | WER | CER | 听到的行/真值行 |
+| --- | --- | ---: | ---: | :---: | ---: | ---: | ---: |
+| 英语 | Josh Woodward – Ode to February（参照） | 185 s | 68 s | en | **0.5%** | — | 30 / 30 |
+| 德语 | Rammstein – Ohne dich | 271 s | 94 s | de | **2.0%** | 1.3% | 37 / 37 |
+| 德语 | Peter Fox – Haus am See | 215 s | 75 s | de | 14.9% | 5.7% | 43 / 43 |
+| 意大利语 | Mahmood – Soldi | 197 s | — | it | **5.7%** | 2.5% | 38 / 56 |
+| 意大利语 | Toto Cutugno – L'Italiano | 235 s | 85 s | it | 7.2% | 3.0% | 26 / 52 |
+| 西班牙语 | Maná – Labios Compartidos | 318 s | 100 s | es | 10.3% | 9.1% | 44 / 50 |
+| 西班牙语 | Juanes – La Camisa Negra | 211 s | 113 s | es | 14.3% | 10.4% | 42 / 60 |
+| 西班牙语 | Buena Vista Social Club – Chan Chan | 258 s | 86 s | es | 26.2% | 9.8% | 21 / 30 |
+| 西班牙语 | Manu Chao – Me Gustas Tú | 240 s | 106 s | es | 32.8% | 23.3% | 54 / 73 |
+| 法语 | Indila – Dernière Danse | 215 s | 93 s | fr | 20.7% | 16.3% | 34 / 41 |
+| 法语 | Stromae – Papaoutai | 232 s | 117 s | fr | 27.9% | 22.7% | 46 / 83 |
+| 阿拉伯语 | Amr Diab – Tamally Maak | 234 s | 136 s | ar | 64.6% | 50.4% | 29 / 30 |
+| 阿拉伯语 | Hussain Al Jassmi – Boshret Kheir | 227 s | — | ar | 75.2% | 27.7% | 58 / 64 |
+| 阿拉伯语 | Fairuz – Nassam Alayna El-Hawa | 238 s | 140 s | ar | 74.4% | 38.6% | 34 / 32 |
+
+怎么读这组数字：
+
+- **清晰、咬字好的录音室歌曲**：德语、意大利语在 **2–7%**，西语大多数 **10–15%**，与英语同一量级，足够做字幕底稿。
+- **法语 20–28%、西语快歌/即兴 26–33%**：WER 偏高主要来自副歌重复段被压成一句或漏掉（Papaoutai 的 83 行只剩 46 行、CER 22.7% 更能反映字面准确度）、口语拼写（komm'n→kommen）和拉美地名（Marcané→martané）。日常听歌能跟上大意，逐字校对还需要人工。
+- **阿拉伯语最差：WER 65–75%、CER 28–50%**，埃及/黎凡特口语与 Whisper 的现代标准阿拉伯语训练数据差太远，还夹带「اشتركوا في القناة（订阅频道）」这类幻觉。**不建议把本地 Whisper 的阿拉伯语字幕当作可用结果**；阿拉伯语优先用 ElevenLabs 等云端服务，或只看个大概。
+- **固定结尾的幻觉**：几首歌结尾都出现了「gracias por ver el video」「grazie a tutti」「subscribe」——Whisper 在音乐/网络视频数据上训练留下的残影，遇到歌曲尾奏或静音段要留意删掉。
+- **本次修掉的缺陷——长前奏导致语种猜错**：Whisper 只看前 30 秒判语种。Fairuz 那首前 30 秒是纯乐器，被猜成英语，输出整段英语幻觉（WER 104%）；Juanes 被猜成英语；现场版 SoundCloud 音频还被猜成俄语。0.1.2 在本地测试服务器里改为整曲均匀取 5 个 30 秒窗口投票（忽略低置信窗口），同时应用设置里可以手动指定语言（会作为 `language` 字段传给识别接口）。修复后 Fairuz 自动检测为 `ar`（WER 74.4%，与强制 `ar` 一致），Juanes 自动检测为 `es`（14.3%）。
+- 测试素材：只选录音室版本；YouTube 直连被风控、SoundCloud 多是大牌现场/TV 录制（含有电视字幕幻觉）。测试音频（有版权）与评测脚本未放入仓库，WER/CER 由 Levenshtein 距离对照 LRCLIB 同步歌词计算。
 
 ---
 
 ## 下载安装
 
-前往 [Releases](https://github.com/zhangmask/float-lyric/releases) 下载 Windows 安装包 `FloatLyric_0.1.1_x64-setup.exe`（约 3.3 MB），双击安装即可。
+前往 [Releases](https://github.com/zhangmask/float-lyric/releases) 下载 Windows 安装包 `FloatLyric_0.1.2_x64-setup.exe`（约 3.3 MB），双击安装即可。
 
 - 安装包未做代码签名，Windows 可能提示「未知发布者」，选择「仍要运行」。
 - 系统要求：Windows 10/11 x64，需已安装 WebView2 Runtime（Win11 自带）。
@@ -155,7 +183,7 @@ npm run tauri build      # 打包 Windows 安装包（NSIS）
 
 产物：
 
-- 安装包：`src-tauri\target\release\bundle\nsis\FloatLyric_0.1.0_x64-setup.exe`
+- 安装包：`src-tauri\target\release\bundle\nsis\FloatLyric_0.1.2_x64-setup.exe`
 - 可执行文件：`src-tauri\target\release\float-lyric.exe`
 
 只预览前端（不启动 Tauri，使用 mock 数据）：`npm run dev` → `http://127.0.0.1:1420/`，悬浮窗预览加 `?overlay=1`。

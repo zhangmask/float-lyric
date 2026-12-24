@@ -78,6 +78,29 @@ export const ASR_PROVIDERS: ProviderPreset[] = [
   },
 ];
 
+/** ISO-639-1 language hint for recognition (value, label). '' = auto detect. */
+export const ASR_LANGUAGES: [string, string][] = [
+  ['', '自动检测'],
+  ['zh', '中文'],
+  ['en', '英语'],
+  ['de', '德语'],
+  ['it', '意大利语'],
+  ['es', '西班牙语'],
+  ['fr', '法语'],
+  ['ar', '阿拉伯语'],
+  ['ja', '日语'],
+  ['ko', '韩语'],
+  ['ru', '俄语'],
+  ['pt', '葡萄牙语'],
+  ['tr', '土耳其语'],
+  ['hi', '印地语'],
+  ['id', '印尼语'],
+  ['nl', '荷兰语'],
+  ['pl', '波兰语'],
+  ['vi', '越南语'],
+  ['th', '泰语'],
+];
+
 export const TR_PROVIDERS: ProviderPreset[] = [
   {
     id: 'glm',
