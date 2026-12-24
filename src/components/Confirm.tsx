@@ -1,5 +1,3 @@
-import { useEffect } from 'react';
-
 interface Props {
   title: string;
   message: string;
@@ -10,19 +8,6 @@ interface Props {
 }
 
 export function Confirm({ title, message, confirmLabel = '确定', danger = false, onCancel, onConfirm }: Props) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.stopPropagation();
-        onCancel();
-      } else if (e.key === 'Enter') {
-        e.preventDefault();
-        onConfirm();
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onCancel, onConfirm]);
 
   return (
     <div
@@ -31,7 +16,17 @@ export function Confirm({ title, message, confirmLabel = '确定', danger = fals
         if (e.target === e.currentTarget) onCancel();
       }}
     >
-      <div className="confirm" role="alertdialog" aria-modal="true" aria-label={title}>
+      <div className="confirm" role="alertdialog" aria-modal="true" aria-label={title}
+        onKeyDown={(e) => {
+          // Enter belongs to the focused button; the safe default is Cancel.
+          if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onCancel(); }
+          if (e.key === 'Tab') {
+            const buttons = e.currentTarget.querySelectorAll('button');
+            const first = buttons[0], last = buttons[buttons.length - 1];
+            if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); }
+            if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
+          }
+        }}>
         <h3 className="confirm-title">{title}</h3>
         <p className="confirm-msg">{message}</p>
         <div className="confirm-actions">

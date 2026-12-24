@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>FloatLyric · private artwork self-check</title>
+<body><pre id="results">Running…</pre><script type="module">
+import { prepareArtwork, createCoverLoader } from '/src/lib/artwork.ts';
+const results=[];
+const check=(name,pass)=>{if(!pass)throw new Error(name);results.push(name)};
+const image=(type,hex,w=4,h=4)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d');ctx.fillStyle=hex;ctx.fillRect(0,0,w,h);return c.toDataURL(type)};
+const rgb=s=>s.match(/[a-f0-9]{2}/gi).map(v=>parseInt(v,16));
+const lum=s=>rgb(s).map(v=>(v/=255)<=0.04045?v/12.92:((v+0.055)/1.055)**2.4).reduce((s,x,i)=>s+x*[0.2126,0.7152,0.0722][i],0);
+try {
+  for(const type of ['image/png','image/jpeg']){
+    const a=await prepareArtwork(image(type,'#245ecc',950,400));
+    check(type+' decoded/re-rasterized',a.src?.startsWith('data:image/jpeg;base64,') && a.accent);
+    const out=new Image();out.src=a.src;await out.decode();check(type+' thumbnail bounds',out.naturalWidth===720 && out.naturalHeight===303);
+  }
+  for(const input of [null,'https://example.invalid/cover','file:///missing','data:image/svg+xml;base64,AAAA','data:image/png;base64,YWJj','data:image/jpeg;base64,YWJj',image('image/png','#123456',4097,1)]){
+    const result=await prepareArtwork(input);check('unsupported/missing/undecodable rejected '+results.length,result.src===null && result.accent===null);
+  }
+  for(const neutral of ['#000000','#ffffff','#888888']){
+    const result=await prepareArtwork(image('image/png',neutral));check(neutral+' art remains; no unsafe tint',result.src && result.accent===null);
+  }
+  const ratios={};
+  for(const hex of ['#ffb420','#dc4b37','#cb3e88','#6948ac','#327fc0','#239485','#85ad2b']){
+    const {accent}=await prepareArtwork(image('image/png',hex));const ratio=(lum('#f1eee6')+0.05)/(lum(accent)+0.05);
+    check(hex+' palette AA on paper',ratio>=4.5);ratios[accent]=Number(ratio.toFixed(2));
+  }
+  const calls=[],resolvers=new Map();
+  const loader=createCoverLoader(id=>new Promise(resolve=>{calls.push(id);resolvers.set(id,resolve)}));
+  let current='A1';
+  const a=loader('A',()=>current==='A1');await Promise.resolve();
+  current='B';const b=loader('B',()=>current==='B');
+  current='A2';const again=loader('A',()=>current==='A2');
+  current='empty';const empty=loader('empty',()=>current==='empty');
+  resolvers.get('A')(image('image/png','#ffb420')); await Promise.all([a,b,again]);
+  await new Promise(r=>setTimeout(r,0)); resolvers.get('empty')(null);
+  for(const x of await Promise.all([a,b,again,empty]))check('obsolete or empty cleared '+results.length,x.src===null && x.accent===null);
+  check('obsolete queued reads skipped',calls.join('|')==='A|empty');
+  const hits=[];const cache=createCoverLoader(async id=>{hits.push(id);return image('image/png','#2a9159')});
+  for(const id of ['1','1','2','3','4','5','1'])await cache(id,()=>true);
+  check('positive cache has four entries and evicts oldest',hits.join(',')==='1,2,3,4,5,1');
+  document.querySelector('#results').textContent=JSON.stringify({ok:true,total:results.length,checks:results,ratios},null,2);
+} catch(error) {document.querySelector('#results').textContent=JSON.stringify({ok:false,error:String(error),results});}
+</script></body></html>

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import type { JobProgress, KeyStatus, OverlaySettings, Settings, SongView, SubtitleDoc } from '../lib/types';
 import { fmtOffset, fmtTime, songDisplayTitle, sourceShort } from '../lib/format';
 import { apiKeyStatus } from '../lib/api';
@@ -6,13 +6,17 @@ import { Editor } from './Editor';
 import { JobInline, JobStage } from './JobCard';
 import { Icon } from './Icon';
 import { Confirm } from './Confirm';
-import { BrandMark } from './Brand';
+import { FolioBrand, RecordArt } from './FolioArt';
+import { useCoverArtwork } from '../hooks/useCoverArtwork';
 
 interface Props {
   song: SongView;
   doc: SubtitleDoc | null;
+  readState: 'loading' | 'ready' | 'error';
+  onRetryRead: () => void;
   settings: Settings;
   job: JobProgress | null;
+  pipelineBusy: boolean;
   playing: boolean;
   currentMs: number;
   durationMs: number;
@@ -51,7 +55,7 @@ export function Player(props: Props) {
 
   // Check whether the ASR key is configured (only matters when there is no subtitle yet)
   useEffect(() => {
-    if (doc) return;
+    if (doc || props.readState !== 'ready') return;
     let alive = true;
     apiKeyStatus(`asr:${settings.asrProvider}`)
       .then((s) => {
@@ -61,22 +65,38 @@ export function Player(props: Props) {
     return () => {
       alive = false;
     };
-  }, [doc, settings.asrProvider]);
+  }, [doc, settings.asrProvider, props.readState]);
 
-  // Auto-scroll active lyric to the center (also re-center after the subtitle is edited/saved)
-  useEffect(() => {
-    if (activeIndex < 0) return;
-    const el = listRef.current?.querySelector<HTMLElement>(`[data-idx="${activeIndex}"]`);
-    el?.scrollIntoView({ block: 'center', behavior: 'smooth' });
-  }, [activeIndex, doc]);
+  // The lyric viewport owns scrolling. Never move the page, toolbar, or transport.
+  // On first paint/song change and resize, centre instantly; follow time gently.
+  const followRef = useRef<{ id: string; index: number } | null>(null);
+  useLayoutEffect(() => {
+    const pane = listRef.current;
+    const row = pane?.querySelector<HTMLElement>(`[data-idx="${activeIndex}"]`);
+    if (!pane || !row) return;
+    const last = followRef.current;
+    const reduced = document.documentElement.dataset.motion === 'off' ||
+      (document.documentElement.dataset.motion !== 'on' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const center = (smooth: boolean) => {
+      const top = pane.scrollTop + row.getBoundingClientRect().top - pane.getBoundingClientRect().top;
+      // Anchor tall multiline cues at their start rather than clipping the first word.
+      const inset = Math.max(8, (pane.clientHeight - row.offsetHeight) / 2);
+      pane.scrollTo({ top: Math.max(0, top - inset), behavior: smooth ? 'smooth' : 'instant' });
+    };
+    center(Boolean(last && last.id === song.id && last.index + 1 === activeIndex && !reduced));
+    followRef.current = { id: song.id, index: activeIndex };
+    let width = pane.clientWidth, height = pane.clientHeight;
+    const observer = new ResizeObserver(() => {
+      if (pane.clientWidth !== width || pane.clientHeight !== height) {
+        width = pane.clientWidth; height = pane.clientHeight; center(false);
+      }
+    });
+    observer.observe(pane);
+    return () => observer.disconnect();
+  }, [activeIndex, doc, song.id]);
 
-  // Reset scroll & popovers when switching songs
   useEffect(() => {
-    setMenuOpen(false);
-    setExportOpen(false);
-    setEditing(false);
-    setConfirmKind(null);
-    listRef.current?.scrollTo({ top: 0 });
+    setMenuOpen(false); setExportOpen(false); setEditing(false); setConfirmKind(null);
   }, [song.id]);
 
   // Close editor if subtitle disappears
@@ -104,11 +124,8 @@ export function Player(props: Props) {
   const speedText = `${props.speed}×`;
   const canSwitch = props.libraryCount > 1;
 
-  const metaBits: string[] = [];
-  if (song.artist) metaBits.push(song.artist);
-  if (doc && hasDoc) {
-    metaBits.push(sourceShort(doc.source));
-  }
+  const artwork = useCoverArtwork(song.id);
+  const subState = props.readState === 'loading' ? '读取字幕中' : props.readState === 'error' ? '读取失败' : job ? '字幕处理中' : !hasDoc ? '等待字幕' : !hasTr ? '仅原文' : missingTr ? '部分译文' : '双语字幕 · 已就绪';
   const metaTitle = doc
     ? `${song.artist ? song.artist + ' · ' : ''}${sourceShort(doc.source)} · ${doc.lines.length} 行${
         doc.translator ? ` · 译文 ${doc.translator}` : ''
@@ -120,69 +137,60 @@ export function Player(props: Props) {
     : `用识别服务听写原文，并翻译成${settings.targetLang}`;
 
   return (
-    <section className="player">
-      <header className="player-header">
-        <div className="container player-header-inner">
-          <div className="brand mini" title="浮词 FloatLyric">
-            <BrandMark size={26} />
-            <span className="brand-name">浮词</span>
-          </div>
+    <section className="folio" style={{ '--art-tint': artwork.accent || undefined } as CSSProperties}>
+      <header className="folio-head">
+        <FolioBrand />
+        <nav className="folio-tools" aria-label="播放器工具">
           <button
-            className="lib-btn"
+            className="folio-tool folio-library"
             onClick={props.onOpenLibrary}
             title="曲目列表（切换歌曲、导入、移除）"
             aria-label="曲目列表"
           >
             <Icon name="list" size={15} />
             <span>曲目</span>
-            <span className="lib-count">{props.libraryCount}</span>
           </button>
-          <div className="ph-title">
-            <h1 title={songDisplayTitle(song)}>{songDisplayTitle(song)}</h1>
-            <div className="ph-meta" title={metaTitle}>
-              {metaBits.map((b, i) => (
-                <span key={i} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                  {i > 0 && <span className="sep">·</span>}
-                  <span>{b}</span>
-                </span>
-              ))}
-              {hasDoc && hasTr && (
-                <>
-                  {metaBits.length > 0 && <span className="sep">·</span>}
-                  <span className="meta-state">
-                    <i className="meta-dot" />
-                    已翻译
-                  </span>
-                </>
-              )}
-              {hasDoc && !hasTr && (
-                <>
-                  {metaBits.length > 0 && <span className="sep">·</span>}
-                  <span className="meta-state none">
-                    <i className="meta-dot" />
-                    未翻译
-                  </span>
-                </>
-              )}
-            </div>
-          </div>
+            <button
+              className={`folio-tool folio-switch ${overlayOpen ? 'active' : ''}`}
+              onClick={overlayOpen ? props.onHideOverlay : props.onOpenOverlay}
+              title={overlayOpen ? '关闭桌面悬浮字幕' : '在桌面最上层显示悬浮字幕'}
+              aria-pressed={overlayOpen}
+            >
+              <span>悬浮字幕</span><i className="folio-switch-track" aria-hidden="true" />
+            </button>
 
-          <div className="toolbar">
+            {overlayOpen && (
+              <button
+                className={`folio-tool folio-tool-icon ${settings.overlay.locked ? 'active' : ''}`}
+                onClick={() => props.onUpdateOverlay({ locked: !settings.overlay.locked })}
+                title={
+                  settings.overlay.locked
+                    ? '已锁定：鼠标穿透悬浮窗，点击解锁'
+                    : '锁定悬浮窗（鼠标穿透，不挡其他应用）'
+                }
+                aria-label={settings.overlay.locked ? '解锁悬浮窗' : '锁定悬浮窗'}
+                aria-pressed={settings.overlay.locked}
+              >
+                <Icon name={settings.overlay.locked ? 'lock' : 'unlock'} size={15} />
+              </button>
+            )}
+
+            <span className="folio-tool-divider" aria-hidden="true" />
             {hasDoc && (
               <button
-                className="tb-btn"
+                className="folio-tool folio-tool-icon" aria-label="编辑字幕"
+                disabled={!!job}
                 onClick={() => setEditing(true)}
                 title="逐行编辑时间戳、原文与译文"
               >
                 <Icon name="pencil" size={15} />
-                <span className="lbl">编辑</span>
               </button>
             )}
 
             {hasDoc && (
               <div className="menu-anchor">
                 <button
-                  className={`tb-btn ${exportOpen ? 'active' : ''}`}
+                  aria-label="导出字幕" className={`folio-tool folio-tool-icon ${exportOpen ? 'active' : ''}`}
                   onClick={() => {
                     setExportOpen((v) => !v);
                     setMenuOpen(false);
@@ -192,8 +200,6 @@ export function Player(props: Props) {
                   aria-expanded={exportOpen}
                 >
                   <Icon name="download" size={15} />
-                  <span className="lbl">导出</span>
-                  <Icon name="chevronDown" size={12} />
                 </button>
                 {exportOpen && (
                   <>
@@ -244,36 +250,11 @@ export function Player(props: Props) {
               </div>
             )}
 
-            <button
-              className={`tb-btn ${overlayOpen ? 'active' : ''}`}
-              onClick={overlayOpen ? props.onHideOverlay : props.onOpenOverlay}
-              title={overlayOpen ? '关闭桌面悬浮字幕' : '在桌面最上层显示悬浮字幕'}
-              aria-pressed={overlayOpen}
-            >
-              <Icon name="pip" size={15} />
-              <span className="lbl">悬浮字幕</span>
-            </button>
-
-            {overlayOpen && (
-              <button
-                className={`tb-btn icon ${settings.overlay.locked ? 'active' : ''}`}
-                onClick={() => props.onUpdateOverlay({ locked: !settings.overlay.locked })}
-                title={
-                  settings.overlay.locked
-                    ? '已锁定：鼠标穿透悬浮窗，点击解锁'
-                    : '锁定悬浮窗（鼠标穿透，不挡其他应用）'
-                }
-                aria-label={settings.overlay.locked ? '解锁悬浮窗' : '锁定悬浮窗'}
-                aria-pressed={settings.overlay.locked}
-              >
-                <Icon name={settings.overlay.locked ? 'lock' : 'unlock'} size={15} />
-              </button>
-            )}
-
             {hasDoc && (
               <div className="menu-anchor">
                 <button
-                  className={`tb-btn icon ${menuOpen ? 'active' : ''}`}
+                  disabled={!!job}
+                  className={`folio-tool folio-tool-icon ${menuOpen ? 'active' : ''}`}
                   onClick={() => {
                     setMenuOpen((v) => !v);
                     setExportOpen(false);
@@ -292,7 +273,8 @@ export function Player(props: Props) {
                       {missingTr && (
                         <button
                           role="menuitem"
-                          title={`把还没有译文的行翻译成${settings.targetLang}`}
+                          disabled={props.pipelineBusy}
+                          title={props.pipelineBusy ? '另一首曲目正在处理字幕' : `把还没有译文的行翻译成${settings.targetLang}`}
                           onClick={() => {
                             setMenuOpen(false);
                             props.onTranslate();
@@ -304,7 +286,8 @@ export function Player(props: Props) {
                       )}
                       <button
                         role="menuitem"
-                        title="忽略现有字幕，重新查歌词库 / 识别（会覆盖当前字幕）"
+                        disabled={props.pipelineBusy}
+                        title={props.pipelineBusy ? '另一首曲目正在处理字幕' : '忽略现有字幕，重新查歌词库 / 识别（会覆盖当前字幕）'}
                         onClick={() => {
                           setMenuOpen(false);
                           setConfirmKind('reasr');
@@ -333,19 +316,37 @@ export function Player(props: Props) {
             )}
 
             <button
-              className="tb-btn icon"
+              className="folio-tool folio-tool-icon"
               onClick={props.onOpenSettings}
               title="设置（识别、翻译、悬浮字幕）"
               aria-label="设置"
             >
               <Icon name="sliders" size={15} />
             </button>
-          </div>
-        </div>
+        </nav>
       </header>
 
-      <div className="screen">
-      {hasDoc && doc ? (
+      <div className="folio-body">
+        <aside className="folio-record" aria-label="当前曲目">
+          <RecordArt key={song.id} src={artwork.src} />
+          <div className="folio-record-type">
+            <h1 dir="auto" data-long={songDisplayTitle(song).length > 48 || undefined} title={songDisplayTitle(song)}>{songDisplayTitle(song)}</h1>
+            <p className="folio-artist" dir="auto" title={song.artist || '未知歌手'}>{song.artist || '未知歌手'}</p>
+          </div>
+          <div className="folio-imprint" title={metaTitle}>
+            <span>{subState}</span><span className="folio-record-time">{fmtTime(currentMs)}</span>
+          </div>
+        </aside>
+        <div className="folio-page">
+      {props.readState !== 'ready' ? (
+        <div className="stage">
+          <div className="stage-inner" role={props.readState === 'error' ? 'alert' : 'status'} aria-busy={props.readState === 'loading'}>
+            <h2 className="stage-title">{props.readState === 'error' ? '字幕暂未打开' : '正在读取字幕…'}</h2>
+            <p className="stage-desc">{props.readState === 'error' ? '原文件未改动，可以重新读取。' : '正在查看这首歌在本机保存的字幕。'}</p>
+            {props.readState === 'error' && <button className="btn" onClick={props.onRetryRead}>重新读取字幕</button>}
+          </div>
+        </div>
+      ) : hasDoc && doc ? (
         <>
           {job && (
             <div className="job-banner">
@@ -354,27 +355,24 @@ export function Player(props: Props) {
               </div>
             </div>
           )}
-          <div className="lyrics-wrap" key={song.id} ref={listRef}>
-            <div className="container">
-              <div className="lyrics-inner">
-                <div className="lyrics-spacer" />
+          <div className="folio-scroll" key={song.id} ref={listRef} aria-label="同步歌词">
+                <div className="folio-spacer" aria-hidden="true" />
                 {doc.lines.map((l, i) => (
                   <button
                     key={i}
                     data-idx={i}
                     type="button"
-                    className={`lyric-line ${i === activeIndex ? 'active' : ''}`}
+                    className={`folio-line ${i === activeIndex ? 'is-current' : ''}`}
+                    aria-current={i === activeIndex ? 'true' : undefined}
+                    data-dense={l.text.length > 86 || l.translation.length > 60 || undefined}
                     onClick={() => props.onSeek(l.t + doc.offsetMs)}
                     title="点击跳到这一行"
                   >
-                    <span className="lyric-rule" aria-hidden="true" />
-                    <span className="lyric-orig">{l.text || '…'}</span>
-                    {l.translation && <span className="lyric-tr">{l.translation}</span>}
+                    <span className="folio-orig" dir="auto">{l.text || '…'}</span>
+                    {l.translation && <span className="folio-tr" dir="auto">{l.translation}</span>}
                   </button>
                 ))}
-                <div className="lyrics-spacer" />
-              </div>
-            </div>
+                <div className="folio-spacer" aria-hidden="true" />
           </div>
         </>
       ) : job ? (
@@ -392,8 +390,9 @@ export function Player(props: Props) {
             <div className="stage-actions">
               <button
                 className="btn primary"
+                disabled={props.pipelineBusy}
                 onClick={() => props.onRunJob()}
-                title="生成带时间戳的原文并翻译"
+                title={props.pipelineBusy ? '请等待另一首曲目的任务完成' : '生成带时间戳的原文并翻译'}
               >
                 <Icon name="mic" size={15} />
                 识别并翻译
@@ -430,11 +429,12 @@ export function Player(props: Props) {
       )}
       </div>
 
-      <footer className="transport">
-        <div className="container transport-inner">
-          <div className="ctrl-group">
+      </div>
+      <footer className="folio-deck" aria-label="播放控制">
+        <div className="folio-deck-inner">
+          <div className="folio-transport">
             <button
-              className="icon-btn"
+              className="folio-step"
               onClick={props.onPrev}
               disabled={!canSwitch}
               title="上一首"
@@ -443,7 +443,7 @@ export function Player(props: Props) {
               <Icon name="skipBack" size={15} />
             </button>
             <button
-              className="icon-btn"
+              className="folio-step"
               onClick={() => props.onSkip(-10000)}
               title="后退 10 秒（←）"
               aria-label="后退 10 秒"
@@ -451,7 +451,7 @@ export function Player(props: Props) {
               <Icon name="back10" size={18} />
             </button>
             <button
-              className="play-btn"
+              className="folio-play"
               onClick={props.onTogglePlay}
               title={playing ? '暂停（空格）' : '播放（空格）'}
               aria-label={playing ? '暂停' : '播放'}
@@ -461,7 +461,7 @@ export function Player(props: Props) {
               </span>
             </button>
             <button
-              className="icon-btn"
+              className="folio-step"
               onClick={() => props.onSkip(10000)}
               title="前进 10 秒（→）"
               aria-label="前进 10 秒"
@@ -469,7 +469,7 @@ export function Player(props: Props) {
               <Icon name="fwd10" size={18} />
             </button>
             <button
-              className="icon-btn"
+              className="folio-step"
               onClick={props.onNext}
               disabled={!canSwitch}
               title="下一首"
@@ -479,14 +479,14 @@ export function Player(props: Props) {
             </button>
           </div>
 
-          <div className="time" aria-label="播放时间">
-            <span className="time-cur">{fmtTime(currentMs)}</span>
+          <div className="folio-clock" aria-label="播放时间">
+            <span className="folio-clock-now">{fmtTime(currentMs)}</span>
             <span>/</span>
             <span>{fmtTime(durationMs)}</span>
           </div>
 
           <input
-            className="progress"
+            className="folio-range"
             type="range"
             min={0}
             max={Math.max(1, durationMs)}
@@ -499,31 +499,31 @@ export function Player(props: Props) {
           />
 
           <button
-            className="speed-btn"
+            className="folio-speed" aria-label={`切换播放速度，当前 ${speedText}`}
             onClick={props.onCycleSpeed}
             title="播放速度（0.75× / 1× / 1.25× / 1.5×）"
           >
             {speedText}
           </button>
 
-          <div className="offset" title="歌词偏移：− / + 0.2 秒，点中间数字归零">
-            <span className="offset-label">偏移</span>
+          <div className="folio-offset" title="歌词偏移：− / + 0.2 秒，点中间数字归零">
+            <span className="folio-offset-label">偏移</span>
             <button
-              className="offset-btn"
+              className="folio-offset-btn"
               onClick={() => props.onChangeOffset(offset - 200)}
-              disabled={!doc}
+              disabled={!doc || !!job}
               title="歌词提前 0.2 秒"
               aria-label="歌词提前 0.2 秒"
             >
               <Icon name="minus" size={13} />
             </button>
-            <button className="offset-value" onClick={() => props.onChangeOffset(0)} title="点击归零">
+            <button className="folio-offset-value" disabled={!doc || !!job} aria-label="歌词偏移归零" onClick={() => props.onChangeOffset(0)} title="点击归零">
               {fmtOffset(offset)}
             </button>
             <button
-              className="offset-btn"
+              className="folio-offset-btn"
               onClick={() => props.onChangeOffset(offset + 200)}
-              disabled={!doc}
+              disabled={!doc || !!job}
               title="歌词延后 0.2 秒"
               aria-label="歌词延后 0.2 秒"
             >

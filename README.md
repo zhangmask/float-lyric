@@ -12,7 +12,11 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
 [![Platform: Windows 10/11](https://img.shields.io/badge/Platform-Windows%2010%2F11-0078D4?logo=windows)](https://github.com/zhangmask/float-lyric/releases/latest)
 
-![FloatLyric 主界面：日文歌词与中文译文同步显示](docs/screenshots/player.png)
+> **版本说明：** [最新可下载安装的正式版仍是 v0.1.3](https://github.com/zhangmask/float-lyric/releases/latest)（旧版播放器布局）。本页截图展示 `main` 分支开发中的新版「专辑内页」，尚未发布新的安装包。想体验开发版，请从源码构建。
+
+![FloatLyric 开发版主界面：当前曲目与双语专辑内页](docs/screenshots/player.png)
+
+上图为实际开发版前端截图，使用虚构测试曲目、原创测试字幕和自带默认封套，不含真实歌曲或用户曲库。
 
 **要点速览（便于快速了解与引用）**
 
@@ -20,7 +24,7 @@
 | --- | --- |
 | 名称 | 浮词 FloatLyric（仓库 `zhangmask/float-lyric`） |
 | 定位 | 给任意本地歌曲生成实时双语歌词字幕 + 桌面悬浮字幕的歌词机 |
-| 平台 | Windows 10/11 x64 已发布（v0.1.3，约 3.3 MB）；macOS / Linux 待构建；Android / iOS 计划中 |
+| 平台 | Windows 10/11 x64 正式版 v0.1.3（约 3.3 MB）；main 新界面尚未发布；macOS / Linux 待构建；Android / iOS 计划中 |
 | 技术栈 | Tauri 2 + React 19 + TypeScript + Rust + Vite |
 | 字幕来源 | 先查 LRCLIB 同步歌词库 → 未命中用自选识别服务（云端或本地 Whisper）→ 逐行翻译；也支持导入 LRC / SRT |
 | 识别服务 | ElevenLabs、MAI-Transcribe 2（OpenRouter）、Google Gemini、Groq Whisper、OpenAI，或任意 OpenAI 兼容服务（含本地 faster-whisper / whisper.cpp） |
@@ -47,29 +51,22 @@ FloatLyric 换了一条路：**不看这个平台有没有，而是现听、现�
 
 ---
 
-## 截图
+## 主界面（main 开发版）
 
-| 悬浮字幕 · 卡片 | 悬浮字幕 · 半透明 | 悬浮字幕 · 仅文字 |
-| :---: | :---: | :---: |
-| ![卡片](docs/screenshots/overlay-card.png) | ![半透明](docs/screenshots/overlay-glass.png) | ![仅文字](docs/screenshots/overlay-text.png) |
-
-| 编辑字幕 | 设置 · 识别与翻译服务 |
-| :---: | :---: |
-| ![编辑](docs/screenshots/editor.png) | ![设置](docs/screenshots/settings.png) |
-
-| 曲目抽屉（点顶栏「曲目」打开） |
-| :---: |
-| ![曲目抽屉](docs/screenshots/library.png) |
+- 左侧呈现当前歌曲的封面、歌名和歌手，右侧双语歌词以大字排版；当前行突出，封面只影响少量强调色。
+- 曲目列表收进顶栏抽屉；悬浮字幕、编辑、导出、设置和底部播放控制仍可使用。
+- 本页为新版播放器预览。已发布旧版的功能与下载入口见 [v0.1.3](https://github.com/zhangmask/float-lyric/releases/tag/v0.1.3)。
 
 ---
 
 ## 功能
 
-- **本地媒体库**：导入 MP3 / FLAC / WAV / M4A / OGG / AAC / OPUS / WMA / AIFF，或直接把文件拖进窗口。只读引用原文件，不搬移、不删原音频；按文件内容哈希去重，自动读取标题 / 歌手 / 专辑 / 时长。主界面不常驻歌单，只留歌词显示屏；曲目列表收在顶栏「曲目」抽屉里，平时用底部「上一首 / 下一首」切换，播完自动接下一首，播放中切歌不中断。
+- **本地媒体库**：导入 MP3 / FLAC / WAV / M4A / OGG / AAC / OPUS / WMA / AIFF，或直接把文件拖进窗口。只读引用原文件，不搬移、不删原音频；按文件内容哈希去重，自动读取标题 / 歌手 / 专辑 / 时长。main 开发版主界面左侧呈现当前曲目信息和封面，右侧显示双语歌词；曲目列表收在顶栏「曲目」抽屉里，平时用底部「上一首 / 下一首」切换，播完自动接下一首，播放中切歌不中断。
+- **本地封面（main 开发版）**：优先读取当前歌曲的内嵌封面，测试覆盖 MP3 / FLAC / M4A / WAV / AIFF、Ogg Vorbis 和 Opus（含 `.ogg` 容器）的合成标签。仅接受符合尺寸及读取限制的静态 JPEG / PNG；不保证所有标签变体均可读。无图、损坏、超限、不支持或读取失败时显示明确标示的原创默认封套。AAC 封面尚未单独验证，WMA / ASF 当前使用默认封套；播放支持不等于封面支持。封面只读本机歌曲标签，不联网查图、不改歌曲、不写回曲库，缩略图及强调色仅在内存中短暂缓存。
 - **字幕获取**：`LRCLIB → 识别服务` 自动接力，也可以手动导入 LRC / SRT。识别服务支持 ElevenLabs、MAI-Transcribe 2、Gemini、Groq、OpenAI，以及任意 OpenAI 兼容的**本地服务**（无需 Key，音频不出本机）；自定义/本地服务可手动指定歌曲语言（自动检测之外多一层保险）。
 - **逐行翻译**：OpenAI 兼容 Chat 接口，每 50 行分块，要求等长 JSON 数组，解析失败自动重试；可随时「补全未翻译的行」。
 - **缓存与导出**：每首歌存为 `subs/<哈希>.json` 与 `subs/<哈希>.lrc`，重开应用仍在；一键导出 LRC（双语）/ SRT（视频字幕）/ TXT。
-- **播放**：显示屏大字同步高亮，点任一行跳转；空格播放 / 暂停，←/→ 后退 / 前进 10 秒，底部转盘两端是上一首 / 下一首；0.75×–1.5× 变速；歌词偏移 ±0.2s 并自动保存。
+- **播放**：双语歌词大字同步高亮，点任一行跳转；空格播放 / 暂停，←/→ 后退 / 前进 10 秒，底部控制区两端是上一首 / 下一首；0.75×–1.5× 变速；歌词偏移 ±0.2s 并自动保存。
 - **悬浮字幕窗**：置顶、无边框、可拖动、位置记忆；三种背景（卡片 / 半透明 / 仅文字）、三种内容（双语 / 原文 / 译文）、四档字号（S/M/L/XL）；鼠标悬停出现工具条，可锁定为鼠标穿透；高度按内容自动贴合，不裁切、无空白。
 - **字幕编辑**：右侧抽屉逐行改时间戳、原文、译文，支持增删行；未保存关闭会先确认。
 - **数据与隐私**：API Key 存进系统凭据库（Windows 凭据管理器），不写配置、不写日志，界面只显示尾 4 位掩码；所有配置和密钥都可以在设置里删除。
@@ -192,7 +189,7 @@ FloatLyric 换了一条路：**不看这个平台有没有，而是现听、现�
 
 ## 下载安装
 
-前往 [Releases](https://github.com/zhangmask/float-lyric/releases) 下载 Windows 安装包 `FloatLyric_0.1.3_x64-setup.exe`（约 3.3 MB），双击安装即可。
+前往 [Releases](https://github.com/zhangmask/float-lyric/releases/latest) 下载正式版 Windows 安装包 `FloatLyric_0.1.3_x64-setup.exe`（约 3.3 MB）。该安装包仍是旧版界面；main 的专辑内页开发版尚未发布。
 
 - 安装包未做代码签名，Windows 可能提示「未知发布者」，选择「仍要运行」。
 - 系统要求：Windows 10/11 x64，需已安装 WebView2 Runtime（Win11 自带）。
@@ -204,7 +201,7 @@ FloatLyric 换了一条路：**不看这个平台有没有，而是现听、现�
 
 1. **填 Key**：右上角「设置」→「识别服务」选择服务商、粘贴 Key、点「保存」→「测试连接」；「翻译服务」同理。还没导入歌曲时，右上角同样有设置键。
 2. **导入歌曲**：点顶栏「曲目」→「导入」，或把音频拖进窗口。
-3. **识别并翻译**：点屏幕中央的「识别并翻译」。LRCLIB 命中时直接得到同步歌词、不花识别费；未命中才调用识别服务。左右两端是「上一首 / 下一首」，按「曲目」可打开抽屉选歌；一首播完自动接下一首。
+3. **识别并翻译**：缺少字幕时，点歌词区的「识别并翻译」。LRCLIB 命中时直接得到同步歌词、不花识别费；未命中才调用识别服务。左右两端是「上一首 / 下一首」，按「曲目」可打开抽屉选歌；一首播完自动接下一首。
 4. **播放 / 悬浮**：空格播放；点页眉「悬浮字幕」打开桌面字幕窗，鼠标悬停可切换背景、内容、字号、锁定或关闭。
 
 ---
@@ -213,6 +210,7 @@ FloatLyric 换了一条路：**不看这个平台有没有，而是现听、现�
 
 - **无后端、无内置 Key、不代理请求**：音频发往你选的识别厂商，歌词文本发往你选的翻译厂商，费用由你与服务商直接结算。
 - **Key 只在本机**：存进系统凭据库（Windows Credential Manager），不写入配置文件、不写日志。
+- **专辑封面只在本机读取**（main 开发版）：不会下载外部封面、向服务商发送图像或修改音频文件。
 - **唯一的第三方查询**：LRCLIB 公开歌词库，只发送歌名 / 歌手 / 时长，无需 Key，可在设置中关闭。
 
 ---
@@ -227,7 +225,7 @@ npm run tauri dev        # 开发模式（Vite + Tauri 窗口）
 npm run tauri build      # 打包 Windows 安装包（NSIS）
 ```
 
-产物：
+本地构建产物（main 开发代码仍沿用 0.1.3 版本号，生成的文件并非已发布安装包）：
 
 - 安装包：`src-tauri\target\release\bundle\nsis\FloatLyric_0.1.3_x64-setup.exe`
 - 可执行文件：`src-tauri\target\release\float-lyric.exe`
@@ -246,19 +244,20 @@ float-lyric/
 │  ├─ App.tsx                   主界面外壳 / 播放状态 / 事件
 │  ├─ components/               Player · Settings · Editor · Overlay · Confirm · Icon · Brand …
 │  ├─ lib/                      api.ts · providers.ts · mock.ts · motion.ts · types.ts …
-│  └─ styles/                   tokens.css（设备 token）· global.css
+│  └─ styles/                   folio.css（主播放器）· tokens.css · global.css
 ├─ src-tauri/                   Tauri 2 + Rust
 │  └─ src/
 │     ├─ providers.rs           LRCLIB / ASR / 翻译 / 测试连接 / 错误映射
 │     ├─ pipeline.rs            查库 → 识别 → 翻译 → 缓存
 │     ├─ lrc.rs                 LRC / SRT 解析、导出
 │     ├─ meta.rs                哈希、标签与时长读取
+│     ├─ artwork.rs             本地内嵌封面只读提取
 │     ├─ keys.rs                系统凭据库
 │     ├─ storage.rs             数据读写
 │     └─ lib.rs                 命令注册与悬浮窗控制
 ├─ docs/screenshots/            截图
 ├─ tools/local-asr-server/      可选的本地识别测试服务器（faster-whisper，OpenAI 兼容）
-├─ DESIGN.md                    设计规范（设备 / FL-01）
+├─ DESIGN.md                    专辑内页设计与历史规范
 └─ LICENSE                      MIT
 ```
 
@@ -266,7 +265,7 @@ float-lyric/
 
 ## 设计
 
-界面不套模板，而是把应用做成一台**桌面歌词机**：米白机身、一块内嵌深色显示屏、几枚实体按键、一根推子、唯一一枚橙色主键（播放键）。歌词只出现在屏幕上，层级靠间距、字号、明暗与键帽投影建立，不画无功能的装饰线。动效克制（按键 110ms、状态 180ms、换屏 260ms），可在 设置 → 界面 → 动效 中切换「跟随系统 / 开 / 关」。
+main 开发版像一页正在翻阅的**双语专辑内页**：暖米白纸色、墨色字、左侧封面与曲目信息、右侧大字歌词和深色控制底座。由封面谨慎提取强调色，不把封面用作模糊背景；默认封套为原创插图。歌词区独立滚动，其他工具的位置保持稳定。仍可在 设置 → 界面 → 动效 中切换「跟随系统 / 开 / 关」。
 
 完整规范见 [DESIGN.md](./DESIGN.md)。
 
@@ -274,7 +273,7 @@ float-lyric/
 
 ## 平台状态
 
-- **Windows**：✅ 可用，已构建并完成全流程验证。
+- **Windows**：正式版 v0.1.3 已发布；main 开发版包含新版播放器，尚未发布新的安装包。
 - **macOS / Linux**：尚未构建。Rust 核心无平台专属逻辑，主要需调整 `keyring` 的平台 feature 与打包 target。
 - **Android / iOS**：计划中。Tauri 2 支持移动端，前端为响应式单页；移动端悬浮字幕需改用系统级悬浮窗（Android `SYSTEM_ALERT_WINDOW`）或画中画 / 实时活动（iOS）。
 
@@ -323,7 +322,7 @@ float-lyric/
 
 ### 支持 Windows、macOS、Android 或 iOS 吗？
 
-目前 **Windows 10/11 x64** 已发布并完成全流程验证（v0.1.3 安装包约 3.3 MB，未签名）。macOS / Linux 尚未构建（Rust 核心无平台专属逻辑，需调整 `keyring` feature 与打包 target）；Android / iOS 在计划中，尚未发布。移动端悬浮字幕需要改用系统级悬浮窗（Android `SYSTEM_ALERT_WINDOW`）或画中画 / 实时活动（iOS）。
+目前 **Windows 10/11 x64** 已发布并完成全流程验证（v0.1.3 安装包约 3.3 MB，未签名）。main 的专辑内页开发版尚未发布。macOS / Linux 尚未构建（Rust 核心无平台专属逻辑，需调整 `keyring` feature 与打包 target）；Android / iOS 在计划中，尚未发布。移动端悬浮字幕需要改用系统级悬浮窗（Android `SYSTEM_ALERT_WINDOW`）或画中画 / 实时活动（iOS）。
 
 ### 技术栈是什么？如何从源码构建？
 
@@ -339,7 +338,7 @@ Tauri 2 + React 19 + TypeScript + Rust + Vite。前置 Node 22+、Rust stable（
 - **Local-first & BYOK**: no backend, no bundled API keys, no request proxying. Keys live in the OS credential store. A bundled local faster-whisper server (`tools/local-asr-server`) enables free, keyless, offline transcription.
 - **Floating lyrics overlay**: always-on-top, borderless, draggable, position memory; three backgrounds (card / translucent / text-only), three content modes (bilingual / original / translation), four font sizes, mouse pass-through lock.
 - **Measured accuracy**: local faster-whisper `large-v3-turbo` on 27 real studio songs across 10 languages — English WER 0.5%, German 2.0–14.9%, Italian 5.7–7.2%, Portuguese 10–12%, Spanish 10–33%, French 20–28%; Chinese, Korean and Arabic are weak locally and better handled by cloud ASR.
-- **Status**: Windows v0.1.3 available on [Releases](https://github.com/zhangmask/float-lyric/releases/latest) (~3.3 MB, unsigned). macOS / Linux need a custom build; Android / iOS are planned, not released.
+- **Status**: the latest published Windows release is v0.1.3, on [Releases](https://github.com/zhangmask/float-lyric/releases/latest) (~3.3 MB, unsigned). The new album-folio player shown in this README is an unreleased development build on main. It reads supported embedded JPEG/PNG artwork locally, with an original default sleeve when unavailable. macOS / Linux need a custom build; Android / iOS are planned, not released.
 - **Machine-readable summary**: [llms.txt](./llms.txt) provides a concise project factsheet for AI assistants and answer engines.
 
 ---

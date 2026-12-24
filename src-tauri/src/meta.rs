@@ -63,7 +63,7 @@ pub fn read_meta(path: &Path) -> Meta {
     }
 
     if let Ok(probe) = Probe::open(path) {
-        if let Ok(tagged) = probe.read() {
+        if let Ok(tagged) = probe.options(lofty::config::ParseOptions::new().read_cover_art(false)).read() {
             let props = tagged.properties();
             meta.duration_ms = props.duration().as_millis() as u64;
             let tag = tagged.primary_tag().or_else(|| tagged.first_tag());

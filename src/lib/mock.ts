@@ -268,6 +268,8 @@ export async function invoke(cmd: string, rawArgs?: Record<string, unknown>): Pr
       st.settings = args.settings as Settings;
       save(st);
       return st.settings;
+    case 'get_song_artwork':
+      return null; // A browser preview does not have access to embedded artwork.
     case 'list_songs':
       refreshView(st);
       return st.songs;

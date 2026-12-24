@@ -43,49 +43,40 @@ import { Settings } from './components/Settings';
 import { Overlay } from './components/Overlay';
 import { Toast } from './components/Toast';
 import { Icon } from './components/Icon';
-import { BrandMark } from './components/Brand';
+import { FolioBrand, RecordArt } from './components/FolioArt';
 import { Confirm } from './components/Confirm';
 
 const SPEEDS = [1, 1.25, 1.5, 0.75];
 const AUDIO_RE = /\.(mp3|flac|wav|m4a|ogg|aac|opus|wma|aiff|aif)$/i;
 
+type ReadState = 'loading' | 'ready' | 'error';
+
 function EmptyState({
-  onImport,
+  status, onRetry, onImport,
   onOpenSettings,
 }: {
+  status: ReadState;
+  onRetry: () => void;
   onImport: () => void;
   onOpenSettings: () => void;
 }) {
   return (
-    <section className="player">
-      <header className="player-header">
-        <div className="container player-header-inner">
-          <div className="brand mini" title="浮词 FloatLyric">
-            <BrandMark size={26} />
-            <span className="brand-name">浮词</span>
-          </div>
-          <div className="ph-title" />
-          <div className="toolbar">
-            <button
-              className="tb-btn icon"
-              onClick={onOpenSettings}
-              title="设置（识别、翻译、悬浮字幕）"
-              aria-label="设置"
-            >
-              <Icon name="sliders" size={15} />
-            </button>
-          </div>
-        </div>
+    <section className="folio folio-standby">
+      <header className="folio-head">
+        <FolioBrand />
+        <button className="folio-tool folio-tool-icon" disabled={status !== 'ready'} onClick={onOpenSettings} title="设置" aria-label="设置"><Icon name="sliders" /></button>
       </header>
-      <div className="screen standby-screen">
-        <div className="empty">
-          <h1 className="empty-title">导入一首歌开始</h1>
-          <p className="empty-desc">把歌曲拖进窗口，或点击下方按钮导入</p>
-          <button className="btn primary" onClick={onImport} title="导入本地歌曲（可多选）">
-            <Icon name="plus" size={16} />
-            导入歌曲
-          </button>
-          <div className="empty-formats">支持 MP3 · FLAC · WAV · M4A · OGG · AIFF</div>
+      <div className="folio-welcome">
+        <div className="folio-welcome-art"><RecordArt src={null} /></div>
+        <div className="folio-welcome-copy">
+          <span className="folio-kicker">FLOATLYRIC / 本地曲库</span>
+          {status === 'ready' ? <>
+          <h1>从一首歌开始。</h1>
+          <p>把歌曲拖进窗口，或从电脑导入。<br />原文与译文，会在这里一起翻页。</p>
+          <button className="btn primary" onClick={onImport} title="导入本地歌曲（可多选）"><Icon name="plus" size={17} />导入歌曲</button>
+          <small>支持 MP3 · FLAC · WAV · M4A · OGG · AIFF 等格式</small>
+          </> : status === 'loading' ? <div role="status" aria-busy="true"><h1>正在打开曲库…</h1><p>读取本机的歌曲与设置。</p></div>
+          : <div role="alert"><h1>曲库暂未打开。</h1><p>读取失败，没有更改已有歌曲。</p><button className="btn" onClick={onRetry}>重新读取曲库</button></div>}
         </div>
       </div>
     </section>
@@ -96,7 +87,14 @@ function MainApp() {
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
   const [songs, setSongs] = useState<SongView[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [doc, setDoc] = useState<SubtitleDoc | null>(null);
+  const [storedDoc, setDoc] = useState<SubtitleDoc | null>(null);
+  const [boot, setBoot] = useState<ReadState>('loading');
+  const [bootAttempt, retryBoot] = useState(0);
+  const [read, setRead] = useState<{id: string; status: ReadState} | null>(null);
+  const [readAttempt, retryRead] = useState(0);
+  const readState: ReadState = selectedId && read?.id === selectedId ? read.status : 'loading';
+  // One source of truth prevents stale cues reaching the page, overlay or editor.
+  const doc = readState === 'ready' && selectedId && storedDoc?.hash === selectedId ? storedDoc : null;
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [libraryOpen, setLibraryOpen] = useState(false);
   const [job, setJob] = useState<JobProgress | null>(null);
@@ -109,6 +107,7 @@ function MainApp() {
   const [confirmRemove, setConfirmRemove] = useState<SongView | null>(null);
   const [dropActive, setDropActive] = useState(false);
 
+  const libraryRef = useRef<HTMLElement | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const autoplayRef = useRef(false);
   const jobIdRef = useRef<string | null>(null);
@@ -119,11 +118,16 @@ function MainApp() {
     playing: false,
     index: -1,
   });
-  const offsetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Offset buttons are discrete edits (not a drag stream). Queue per song so an
+  // old, delayed document can never overwrite fresh editor text or exports.
+  const offsetWrites = useRef(new Map<string, Promise<SubtitleDoc>>());
+  const pendingDeletes = useRef(new Map<string, Promise<void>>());
+  const selectionGeneration = useRef(0);
   const selectedIdRef = useRef<string | null>(null);
   const settingsRef = useRef(settings);
   const songsRef = useRef(songs);
   const docRef = useRef<SubtitleDoc | null>(null);
+  if (selectedIdRef.current !== selectedId) selectionGeneration.current += 1;
   selectedIdRef.current = selectedId;
   settingsRef.current = settings;
   songsRef.current = songs;
@@ -164,15 +168,16 @@ function MainApp() {
         songsRef.current = list;
         setSettings(normalized);
         setSongs(list);
+        setBoot('ready');
         if (list.length > 0) setSelectedId((cur) => cur ?? list[0].id);
       } catch (e) {
-        if (alive) notify(String(e), 'error');
+        if (alive) { setBoot('error'); notify(String(e), 'error'); }
       }
     })();
     return () => {
       alive = false;
     };
-  }, [notify]);
+  }, [notify, bootAttempt]);
 
   // ---- Motion preference (also pushed to the floating subtitle window) ----
   useEffect(() => {
@@ -242,17 +247,25 @@ function MainApp() {
   // ---- Load subtitle when selection changes ----
   useEffect(() => {
     if (!selectedId) {
-      setDoc(null);
+      setDoc(null); setRead(null);
       return;
     }
+    setRead({ id: selectedId, status: 'loading' });
     let cancelled = false;
     (async () => {
       try {
+        await offsetWrites.current.get(selectedId);
+        // Returning to a track during its deletion must not read obsolete cues.
+        // A failed delete is reported by its caller; read the actual stored state.
+        await pendingDeletes.current.get(selectedId)?.catch(() => undefined);
         const d = await getSubtitle(selectedId);
-        if (!cancelled) setDoc(d);
+        if (!cancelled) {
+          if (d && d.hash !== selectedId) throw new Error('字幕与当前曲目不匹配');
+          setDoc(d); setRead({ id: selectedId, status: 'ready' });
+        }
       } catch (e) {
         if (!cancelled) {
-          setDoc(null);
+          setDoc(null); setRead({ id: selectedId, status: 'error' });
           notify(String(e), 'error');
         }
       }
@@ -260,7 +273,7 @@ function MainApp() {
     return () => {
       cancelled = true;
     };
-  }, [selectedId, notify]);
+  }, [selectedId, notify, readAttempt]);
 
   // ---- Audio element source ----
   useEffect(() => {
@@ -398,19 +411,32 @@ function MainApp() {
   );
 
   useEffect(() => {
-    if (!libraryOpen) return;
+    const panel = libraryRef.current;
+    if (!libraryOpen || !panel) return;
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    (panel.querySelector<HTMLElement>('[aria-current="true"]') || panel.querySelector<HTMLElement>('button'))?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setLibraryOpen(false);
+      // A confirmation above the drawer owns Escape/Tab until dismissed.
+      if (document.querySelector('.confirm-backdrop')) return;
+      if (e.key === 'Escape') { e.preventDefault(); setLibraryOpen(false); }
+      if (e.key === 'Tab') {
+        const items = Array.from(panel.querySelectorAll<HTMLButtonElement>('button:not(:disabled)'));
+        const first = items[0], last = items[items.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); }
+        if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
+      }
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => { window.removeEventListener('keydown', onKey); if (opener?.isConnected) opener.focus(); };
   }, [libraryOpen]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
       if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
-      if (settingsOpen || libraryOpen || !selectedIdRef.current) return;
+      if (settingsOpen || libraryOpen || !selectedIdRef.current || document.querySelector('[role="dialog"], [role="alertdialog"], [role="menu"]')) return;
+      // Native controls keep their own keyboard activation and range arrow keys.
+      if (e.code === 'Space' && t?.closest('button, a[href]')) return;
       if (e.code === 'Space') {
         e.preventDefault();
         togglePlay();
@@ -486,9 +512,11 @@ function MainApp() {
 
   const removeSongAction = useCallback(
     async (id: string) => {
+      if (jobIdRef.current === id) return;
       try {
         const oldList = songsRef.current;
         const oldIdx = oldList.findIndex((s) => s.id === id);
+        await offsetWrites.current.get(id);
         const list = await removeSong(id);
         songsRef.current = list;
         setSongs(list);
@@ -508,8 +536,9 @@ function MainApp() {
     const id = selectedIdRef.current;
     if (!id) return;
     const path = await pickSubtitleFile();
-    if (!path) return;
+    if (!path || jobIdRef.current === id) return;
     try {
+      await offsetWrites.current.get(id);
       const d = await importSubtitle(id, path);
       if (selectedIdRef.current === id) setDoc(d);
       notify(`已导入字幕 · ${d.lines.length} 行`);
@@ -523,10 +552,11 @@ function MainApp() {
   const runJobAction = useCallback(
     async (opts: { forceAsr?: boolean; skipTranslate?: boolean } = {}) => {
       const id = selectedIdRef.current;
-      if (!id) return;
+      if (!id || jobIdRef.current) return;
       jobIdRef.current = id;
       setJob({ id, stage: 'start', percent: 0, message: '准备中…' });
       try {
+        await offsetWrites.current.get(id);
         const res = await runJob(id, opts, (p) => {
           if (jobIdRef.current === id) setJob(p);
         });
@@ -548,10 +578,11 @@ function MainApp() {
 
   const translateAction = useCallback(async () => {
     const id = selectedIdRef.current;
-    if (!id) return;
+    if (!id || jobIdRef.current) return;
     jobIdRef.current = id;
     setJob({ id, stage: 'translate', percent: 30, message: '正在翻译歌词…' });
     try {
+      await offsetWrites.current.get(id);
       const res = await translateSubtitle(id);
       jobIdRef.current = null;
       if (selectedIdRef.current === id) setDoc(res.subtitle);
@@ -569,7 +600,9 @@ function MainApp() {
 
   const saveDocAction = useCallback(
     async (next: SubtitleDoc): Promise<boolean> => {
+      if (jobIdRef.current === next.hash) { notify('字幕任务尚未完成，请稍后保存'); return false; }
       try {
+        await offsetWrites.current.get(next.hash);
         const saved = await saveSubtitle(next);
         if (selectedIdRef.current === saved.hash) {
           docRef.current = saved;
@@ -589,29 +622,51 @@ function MainApp() {
   const changeOffset = useCallback(
     (ms: number) => {
       const prev = docRef.current;
-      if (!prev) return;
+      if (!prev || jobIdRef.current === prev.hash) return;
       const next = { ...prev, offsetMs: ms };
       docRef.current = next;
       setDoc(next);
-      if (offsetTimer.current) clearTimeout(offsetTimer.current);
-      offsetTimer.current = setTimeout(() => {
-        saveSubtitle(next).catch((e) => notify(String(e), 'error'));
-      }, 500);
+      const prior = offsetWrites.current.get(next.hash);
+      const saved = prior ? prior.catch(() => undefined).then(() => saveSubtitle(next)) : saveSubtitle(next);
+      offsetWrites.current.set(next.hash, saved);
+      const forget = () => {
+        if (offsetWrites.current.get(next.hash) === saved) offsetWrites.current.delete(next.hash);
+      };
+      void saved.then(forget, (error) => { forget(); notify(String(error), 'error'); });
     },
     [notify],
   );
 
   const deleteSubtitleAction = useCallback(async () => {
     const id = selectedIdRef.current;
-    if (!id) return;
-    try {
+    if (!id || jobIdRef.current === id || pendingDeletes.current.has(id)) return;
+    const generation = selectionGeneration.current;
+    const sameSelection = () => selectedIdRef.current === id && selectionGeneration.current === generation;
+    const deleting = (async () => {
+      await offsetWrites.current.get(id);
       await deleteSubtitle(id);
-      docRef.current = null;
-      setDoc(null);
+      // The legacy storage command can acknowledge a failed remove. Confirm
+      // actual absence before claiming success or offering paid recognition.
+      if (await getSubtitle(id)) throw new Error('字幕仍在本机，未确认删除成功');
+    })();
+    pendingDeletes.current.set(id, deleting);
+    // Keep writes and paid recognition unavailable for this song during deletion.
+    // Leave storedDoc intact so a rejected request doesn't erase known cues.
+    setRead({ id, status: 'loading' });
+    try {
+      await deleting;
+      if (sameSelection()) {
+        docRef.current = null;
+        setDoc(null);
+        setRead({ id, status: 'ready' });
+      }
       notify('已删除字幕缓存');
       void refreshSongs();
     } catch (e) {
+      if (sameSelection()) setRead({ id, status: 'ready' });
       notify(String(e), 'error');
+    } finally {
+      pendingDeletes.current.delete(id);
     }
   }, [notify, refreshSongs]);
 
@@ -625,6 +680,7 @@ function MainApp() {
       const path = await pickExportPath(`${base}.${format}`, format);
       if (!path) return;
       try {
+        await offsetWrites.current.get(s.id);
         await exportSubtitle(s.id, format, path);
         notify(`已导出：${path}`);
       } catch (e) {
@@ -735,8 +791,11 @@ function MainApp() {
           <Player
             song={song}
             doc={doc}
+            readState={readState}
+            onRetryRead={() => { setRead(null); retryRead(n => n + 1); }}
             settings={settings}
             job={job && job.id === song.id ? job : null}
+            pipelineBusy={!!job}
             playing={playing}
             currentMs={currentMs}
             durationMs={durationMs}
@@ -766,14 +825,14 @@ function MainApp() {
             onDeleteSubtitle={deleteSubtitleAction}
           />
         ) : (
-          <EmptyState onImport={importAudio} onOpenSettings={() => setSettingsOpen(true)} />
+          <EmptyState status={boot} onRetry={() => { setBoot('loading'); retryBoot(n => n + 1); }} onImport={importAudio} onOpenSettings={() => setSettingsOpen(true)} />
         )}
       </main>
 
       {libraryOpen && (
         <>
           <div className="drawer-backdrop" onClick={() => setLibraryOpen(false)} />
-          <aside className="library-drawer" role="dialog" aria-label="曲目列表">
+          <aside ref={libraryRef} className="library-drawer" role="dialog" aria-modal="true" aria-label="曲目列表">
             <div className="lib-head">
               <span className="lib-title">曲目 · {songs.length}</span>
               <div className="lib-head-actions">
@@ -799,22 +858,25 @@ function MainApp() {
                   <li
                     key={s.id}
                     className={`song-item ${s.id === selectedId ? 'active' : ''}`}
-                    onClick={() => {
-                      selectSong(s.id, playing);
-                      setLibraryOpen(false);
-                      setSettingsOpen(false);
-                    }}
                   >
-                    <div
-                      className="song-text"
+                    <button
+                      type="button"
+                      className="song-text folio-library-song"
+                      aria-current={s.id === selectedId ? 'true' : undefined}
+                      onClick={() => {
+                        selectSong(s.id, playing);
+                        setLibraryOpen(false);
+                        setSettingsOpen(false);
+                      }}
                       title={`${songDisplayTitle(s)}${s.artist ? ' — ' + s.artist : ''} · ${stateText}`}
                     >
-                      <div className="song-title">{songDisplayTitle(s)}</div>
-                      <div className="song-artist">{s.artist || '未知歌手'}</div>
-                    </div>
+                      <span className="song-title">{songDisplayTitle(s)}</span>
+                      <span className="song-artist">{s.artist || '未知歌手'}</span>
+                    </button>
                     <i className={`song-state ${state}`} title={stateText} />
                     <button
                       className="song-remove"
+                      disabled={job?.id === s.id}
                       title="从媒体库移除（不删除文件）"
                       aria-label="从媒体库移除"
                       onClick={(e) => {

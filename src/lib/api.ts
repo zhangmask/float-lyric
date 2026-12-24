@@ -31,6 +31,7 @@ export const saveSettings = (settings: Settings) => call<Settings>('save_setting
 export const listSongs = () => call<SongView[]>('list_songs');
 export const importSongs = (paths: string[]) => call<SongView[]>('import_songs', { paths });
 export const removeSong = (id: string) => call<SongView[]>('remove_song', { id });
+export const getSongArtwork = (id: string) => call<string | null>('get_song_artwork', { id });
 export const getSubtitle = (id: string) => call<SubtitleDoc | null>('get_subtitle', { id });
 export const importSubtitle = (id: string, path: string) => call<SubtitleDoc>('import_subtitle', { id, path });
 export const saveSubtitle = (doc: SubtitleDoc) => call<SubtitleDoc>('save_subtitle', { doc });

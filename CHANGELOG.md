@@ -1,6 +1,14 @@
 # 更新日志 / Changelog
 
-浮词 FloatLyric 的版本记录。所有版本均发布于 [GitHub Releases](https://github.com/zhangmask/float-lyric/releases)。
+浮词 FloatLyric 的版本记录。已发布版本见 [GitHub Releases](https://github.com/zhangmask/float-lyric/releases)。最新可下载安装的版本仍是 v0.1.3。
+
+## 未发布 / Unreleased（main 开发版）
+
+- 专辑内页主播放器：当前曲目的封面、歌名与歌手在左侧，双语大字歌词在右侧，底部统一深色播放控制；悬浮字幕、曲目、编辑、导出和设置仍可使用。
+- 只读本机静态 JPEG / PNG 内嵌封面；以明确标示的原创默认封套处理缺失、损坏、超限或不支持的图像。静态封面预览及受限强调色仅缓存于内存。
+- 对 MP3、FLAC、M4A、WAV、AIFF、Ogg Vorbis、Opus（含 `.ogg` 容器）合成标签进行原生封面回归；不宣称所有音频格式或标签变体均支持封面。
+- 区分本地字幕不存在、正在读取与读取出错；仅真正缺失时提供识别入口。修复切歌迟到删除回调、读取与偏移保存竞态，取消按钮聚焦时 Enter 不再确认删除。
+- 主窗口默认 1080×720、最小 640×600；保留键盘操作和减少动效设置。此次只更新开发代码，不发布新版本或安装包。
 
 ## [v0.1.3](https://github.com/zhangmask/float-lyric/releases/tag/v0.1.3) — 2026-12-24
 

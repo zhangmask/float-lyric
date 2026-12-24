@@ -16,7 +16,7 @@
         "title": "浮词 FloatLyric",
         "width": 1080,
         "height": 720,
-        "minWidth": 900,
+        "minWidth": 640,
         "minHeight": 600,
         "resizable": true,
         "center": true,

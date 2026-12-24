@@ -55,6 +55,33 @@ pub fn load_subtitle(dir: &Path, id: &str) -> Option<SubtitleDoc> {
     serde_json::from_str::<SubtitleDoc>(&s).ok()
 }
 
+/// Interactive reads must distinguish absent subtitles from damaged or
+/// unreadable ones; only a truly missing file may offer "create new".
+pub fn load_subtitle_checked(dir: &Path, id: &str) -> Result<Option<SubtitleDoc>, String> {
+    if id.len() != 40 || !id.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)) {
+        return Err("无效的歌曲编号".into());
+    }
+    let p = subtitle_json_path(dir, id);
+    let content = match std::fs::read_to_string(&p) {
+        Ok(content) => content,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        Err(e) => return Err(format!("无法读取已有字幕：{e}")),
+    };
+    // SubtitleDoc has serde defaults for backwards-compatible optional fields.
+    // Require the identity and line array so {} and wrong-song files cannot
+    // silently turn into apparently empty subtitles.
+    let json: serde_json::Value = serde_json::from_str(&content)
+        .map_err(|e| format!("已有字幕损坏：{e}"))?;
+    if json.get("hash").and_then(|v| v.as_str()) != Some(id)
+        || !json.get("lines").is_some_and(|v| v.is_array())
+    {
+        return Err("已有字幕编号或结构无效，请先恢复字幕文件".into());
+    }
+    serde_json::from_value(json)
+        .map(Some)
+        .map_err(|e| format!("已有字幕损坏：{e}"))
+}
+
 pub fn save_subtitle(dir: &Path, doc: &SubtitleDoc) -> Result<(), String> {
     std::fs::create_dir_all(subs_dir(dir)).map_err(|e| format!("创建字幕目录失败: {e}"))?;
     let mut d = doc.clone();
@@ -73,4 +100,58 @@ pub fn save_subtitle(dir: &Path, doc: &SubtitleDoc) -> Result<(), String> {
 pub fn delete_subtitle(dir: &Path, id: &str) {
     let _ = std::fs::remove_file(subtitle_json_path(dir, id));
     let _ = std::fs::remove_file(subtitle_lrc_path(dir, id));
+}
+#[cfg(test)]
+mod subtitle_checked_tests {
+    use super::*;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    const ID: &str = "0123456789abcdef0123456789abcdef01234567";
+    static SEQ: AtomicUsize = AtomicUsize::new(0);
+    struct Fixture(PathBuf);
+    impl Fixture {
+        fn new() -> Self {
+            let p = std::env::temp_dir().join(format!("float-sub-read-{}-{}", std::process::id(),
+                SEQ.fetch_add(1, Ordering::Relaxed)));
+            std::fs::create_dir(&p).unwrap();
+            std::fs::create_dir(subs_dir(&p)).unwrap();
+            Self(p)
+        }
+    }
+    impl Drop for Fixture {
+        fn drop(&mut self) { let _ = std::fs::remove_dir_all(&self.0); }
+    }
+
+    #[test]
+    fn subtitle_checked_absence_and_valid_legacy_document() {
+        let f = Fixture::new();
+        assert!(load_subtitle_checked(&f.0, ID).unwrap().is_none());
+        let p = subtitle_json_path(&f.0, ID);
+        let legacy = serde_json::json!({"hash": ID, "lines":[{"text":"Synthetic subtitle"}]}).to_string();
+        std::fs::write(&p, &legacy).unwrap();
+        let doc = load_subtitle_checked(&f.0, ID).unwrap().unwrap();
+        assert_eq!(doc.lines.len(), 1);
+        assert_eq!(doc.lines[0].text, "Synthetic subtitle");
+        assert_eq!(std::fs::read_to_string(&p).unwrap(), legacy);
+        assert!(load_subtitle_checked(&f.0, "../untrusted").is_err());
+    }
+
+    #[test]
+    fn subtitle_checked_corrupt_and_unreadable_are_errors_not_absence() {
+        let f = Fixture::new();
+        let p = subtitle_json_path(&f.0, ID);
+        let wrong_id = serde_json::json!({"hash":"another-track","lines":[]}).to_string();
+        let wrong_lines = serde_json::json!({"hash":ID,"lines":"broken"}).to_string();
+        for content in ["{", "{}", "[]", "null", &wrong_id, &wrong_lines] {
+            std::fs::write(&p, content).unwrap();
+            assert!(load_subtitle_checked(&f.0, ID).is_err());
+            assert_eq!(std::fs::read_to_string(&p).unwrap(), content);
+        }
+        std::fs::write(&p, [0xff, 0xfe]).unwrap();
+        assert!(load_subtitle_checked(&f.0, ID).is_err());
+        std::fs::remove_file(&p).unwrap();
+        std::fs::create_dir(&p).unwrap();
+        assert!(load_subtitle_checked(&f.0, ID).is_err());
+        assert!(p.is_dir());
+    }
 }

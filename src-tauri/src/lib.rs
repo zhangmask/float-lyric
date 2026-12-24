@@ -1,3 +1,4 @@
+mod artwork;
 mod keys;
 mod lrc;
 mod meta;
@@ -52,6 +53,13 @@ fn list_songs(state: State<AppState>) -> Vec<SongView> {
         .into_iter()
         .map(|s| view_of(&state.data_dir, s))
         .collect()
+}
+
+#[tauri::command]
+async fn get_song_artwork(state: State<'_, AppState>, id: String) -> Result<Option<String>, String> {
+    let dir = state.data_dir.clone();
+    tauri::async_runtime::spawn_blocking(move || artwork::for_song(&dir, &id))
+        .await.map_err(|_| "无法读取封面".to_string())
 }
 
 #[tauri::command]
@@ -126,8 +134,8 @@ fn remove_song(state: State<AppState>, id: String) -> Result<Vec<SongView>, Stri
 // ---------------------------------------------------------------------------
 
 #[tauri::command]
-fn get_subtitle(state: State<AppState>, id: String) -> Option<SubtitleDoc> {
-    storage::load_subtitle(&state.data_dir, &id)
+fn get_subtitle(state: State<AppState>, id: String) -> Result<Option<SubtitleDoc>, String> {
+    storage::load_subtitle_checked(&state.data_dir, &id)
 }
 
 #[tauri::command]
@@ -470,6 +478,7 @@ pub fn run() {
             get_settings,
             save_settings,
             list_songs,
+            get_song_artwork,
             import_songs,
             remove_song,
             get_subtitle,
