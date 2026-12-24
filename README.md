@@ -1,0 +1,189 @@
+# 浮词 FloatLyric
+
+**给任何一首歌加上实时双语字幕。** 一款把本地歌曲听写成带时间戳的原文、逐行翻译、并在桌面上悬浮显示的歌词机。
+
+本地优先 · BYOK（自带 API Key）· 无后端 · 无内置 Key · 不代理请求
+
+[![Tauri 2](https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri&logoColor=white)](https://tauri.app)
+[![React 19](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)](https://react.dev)
+[![Rust](https://img.shields.io/badge/Rust-stable-000000?logo=rust&logoColor=white)](https://www.rust-lang.org)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
+
+![FloatLyric 主界面](docs/screenshots/player.png)
+
+---
+
+## 它解决什么
+
+常规音乐 App 的翻译只覆盖平台已收录的歌词。冷门语种、独立音乐、现场版、未发行曲目——没有就是没有。
+
+FloatLyric 换了一条路：**不看这个平台有没有，而是现听、现译。**
+
+1. 导入本地歌曲，先查免费的同步歌词库 [LRCLIB](https://lrclib.net)
+2. 没命中，就用**你的识别服务**把音频听写成带时间戳的原文
+3. 再用**你的翻译模型**逐行译成目标语言
+4. 结果缓存在本机——播放时大字同步高亮，并可开一块**桌面悬浮字幕**
+
+整个过程不经过任何中间服务器，音频和文本直接发往你自己选择的厂商。
+
+---
+
+## 截图
+
+| 悬浮字幕 · 卡片 | 悬浮字幕 · 半透明 | 悬浮字幕 · 仅文字 |
+| :---: | :---: | :---: |
+| ![卡片](docs/screenshots/overlay-card.png) | ![半透明](docs/screenshots/overlay-glass.png) | ![仅文字](docs/screenshots/overlay-text.png) |
+
+| 编辑字幕 | 设置 · 识别与翻译服务 |
+| :---: | :---: |
+| ![编辑](docs/screenshots/editor.png) | ![设置](docs/screenshots/settings.png) |
+
+---
+
+## 功能
+
+- **本地媒体库**：导入 MP3 / FLAC / WAV / M4A / OGG / AAC / OPUS / WMA / AIFF，或直接把文件拖进窗口。只读引用原文件，不搬移、不删原音频；按文件内容哈希去重，自动读取标题 / 歌手 / 专辑 / 时长。
+- **字幕获取**：`LRCLIB → 识别服务` 自动接力，也可以手动导入 LRC / SRT。
+- **逐行翻译**：OpenAI 兼容 Chat 接口，每 50 行分块，要求等长 JSON 数组，解析失败自动重试；可随时「补全未翻译的行」。
+- **缓存与导出**：每首歌存为 `subs/<哈希>.json` 与 `subs/<哈希>.lrc`，重开应用仍在；一键导出 LRC（双语）/ SRT（视频字幕）/ TXT。
+- **播放**：显示屏大字同步高亮，点任一行跳转；空格播放 / 暂停，←/→ 后退 / 前进 10 秒；0.75×–1.5× 变速；歌词偏移 ±0.2s 并自动保存。
+- **悬浮字幕窗**：置顶、无边框、可拖动、位置记忆；三种背景（卡片 / 半透明 / 仅文字）、三种内容（双语 / 原文 / 译文）、四档字号（S/M/L/XL）；鼠标悬停出现工具条，可锁定为鼠标穿透；高度按内容自动贴合，不裁切、无空白。
+- **字幕编辑**：右侧抽屉逐行改时间戳、原文、译文，支持增删行；未保存关闭会先确认。
+- **数据与隐私**：API Key 存进系统凭据库（Windows 凭据管理器），不写配置、不写日志，界面只显示尾 4 位掩码；所有配置和密钥都可以在设置里删除。
+
+---
+
+## 支持的服务（BYOK）
+
+应用不内置也不代付任何 Key。在「设置」里填自己的 Key，点「测试连接」验证连通即可。所有接口地址都可以覆盖，用于中转或本地网关（Ollama、LM Studio、OneAPI 等）。
+
+### 识别（把音频听写成带时间戳的歌词）
+
+| 服务商 | 默认模型 | 参考价 | 说明 |
+| --- | --- | --- | --- |
+| ElevenLabs | `scribe_v2` | 约 $0.22 / 小时 | 词级时间戳，多语种均衡，推荐 |
+| MAI-Transcribe 2 | `microsoft/mai-transcribe-2`（经 OpenRouter） | 约 $0.10 / 小时 | 便宜，约 65 种语言 |
+| Google Gemini | `gemini-3.8-flash` / `gemini-3.1-pro` | 约 $0.27 / 小时（Flash） | 直接让模型听音频并输出时间戳歌词 |
+| Groq Whisper | `whisper-large-v3-turbo` | 约 $0.04 / 小时 | 快且极便宜，错字率偏高，适合当备选 |
+| OpenAI | `gpt-4o-transcribe` / `whisper-1` | 以官网为准 | 官方转写接口，单文件 25MB 以内 |
+| 自定义（OpenAI 兼容） | 任意 | 以服务商为准 | 任何兼容 `/audio/transcriptions` 的服务 |
+
+### 翻译（OpenAI 兼容 Chat）
+
+| 服务商 | 默认模型 | 说明 |
+| --- | --- | --- |
+| 智谱 GLM | `glm-5.3-flash` | 快且便宜，单曲成本不到 1 分钱 |
+| Kimi | `kimi-k3` | 译文保留原文语感较好 |
+| 通义千问 | `qwen3.6-plus` / `qwen3.5-flash` | 中文表达自然 |
+| DeepSeek | `deepseek-v4-pro` | 意译流畅 |
+| OpenRouter | 任意 | 一个 Key 用多家模型 |
+| OpenAI | `gpt-6-sol` | 官方接口 |
+| 自定义（OpenAI 兼容） | 任意 | Ollama、LM Studio、SiliconFlow、OneAPI 等 |
+
+> 价格与模型评分为 2026-12 的公开信息，仅供选择参考，以各厂商账单为准。
+
+---
+
+## 下载安装
+
+前往 [Releases](../../releases) 下载 Windows 安装包 `FloatLyric_0.1.0_x64-setup.exe`（约 3.3 MB），双击安装即可。
+
+- 安装包未做代码签名，Windows 可能提示「未知发布者」，选择「仍要运行」。
+- 系统要求：Windows 10/11 x64，需已安装 WebView2 Runtime（Win11 自带）。
+- 数据目录：`%APPDATA%\com.floatlyric.app\`（`library.json`、`settings.json`、`subs/`）。
+
+---
+
+## 三步上手
+
+1. **填 Key**：左下角「设置」→「识别服务」选择服务商、粘贴 Key、点「保存」→「测试连接」；「翻译服务」同理。
+2. **导入歌曲**：点侧栏「＋ 导入」或把音频拖进窗口。
+3. **识别并翻译**：选中曲目 → 点屏幕中央的「识别并翻译」。LRCLIB 命中时直接得到同步歌词、不花识别费；未命中才调用识别服务。
+4. **播放 / 悬浮**：空格播放；点页眉「悬浮字幕」打开桌面字幕窗，鼠标悬停可切换背景、内容、字号、锁定或关闭。
+
+---
+
+## 隐私
+
+- **无后端、无内置 Key、不代理请求**：音频发往你选的识别厂商，歌词文本发往你选的翻译厂商，费用由你与服务商直接结算。
+- **Key 只在本机**：存进系统凭据库（Windows Credential Manager），不写入配置文件、不写日志。
+- **唯一的第三方查询**：LRCLIB 公开歌词库，只发送歌名 / 歌手 / 时长，无需 Key，可在设置中关闭。
+
+---
+
+## 从源码构建
+
+前置：Node 22+、Rust stable（MSVC 工具链）、WebView2 Runtime、VS Build Tools（C++ 桌面开发）。
+
+```powershell
+npm install
+npm run tauri dev        # 开发模式（Vite + Tauri 窗口）
+npm run tauri build      # 打包 Windows 安装包（NSIS）
+```
+
+产物：
+
+- 安装包：`src-tauri\target\release\bundle\nsis\FloatLyric_0.1.0_x64-setup.exe`
+- 可执行文件：`src-tauri\target\release\float-lyric.exe`
+
+只预览前端（不启动 Tauri，使用 mock 数据）：`npm run dev` → `http://127.0.0.1:1420/`，悬浮窗预览加 `?overlay=1`。
+
+> 首次打包会从 GitHub 下载 NSIS。若直连超时，可手动把 `nsis-3.13.zip` 解压到 `%LOCALAPPDATA%\tauri\nsis-3.13\`，把 `nsis_tauri_utils.zip` 解压到其 `Plugins\` 下后再打包。
+
+---
+
+## 项目结构
+
+```
+float-lyric/
+├─ src/                         React 19 + TypeScript + Vite
+│  ├─ App.tsx                   主界面外壳 / 播放状态 / 事件
+│  ├─ components/               Player · Settings · Editor · Overlay · Confirm · Icon · Brand …
+│  ├─ lib/                      api.ts · providers.ts · mock.ts · motion.ts · types.ts …
+│  └─ styles/                   tokens.css（设备 token）· global.css
+├─ src-tauri/                   Tauri 2 + Rust
+│  └─ src/
+│     ├─ providers.rs           LRCLIB / ASR / 翻译 / 测试连接 / 错误映射
+│     ├─ pipeline.rs            查库 → 识别 → 翻译 → 缓存
+│     ├─ lrc.rs                 LRC / SRT 解析、导出
+│     ├─ meta.rs                哈希、标签与时长读取
+│     ├─ keys.rs                系统凭据库
+│     ├─ storage.rs             数据读写
+│     └─ lib.rs                 命令注册与悬浮窗控制
+├─ docs/screenshots/            截图
+├─ DESIGN.md                    设计规范（设备 / FL-01）
+└─ LICENSE                      MIT
+```
+
+---
+
+## 设计
+
+界面不套模板，而是把应用做成一台**桌面歌词机**：米白机身、一块内嵌深色显示屏、几枚实体按键、一根推子、唯一一枚橙色主键（播放键）。歌词只出现在屏幕上，层级靠间距、字号、明暗与键帽投影建立，不画无功能的装饰线。动效克制（按键 110ms、状态 180ms、换屏 260ms），可在 设置 → 界面 → 动效 中切换「跟随系统 / 开 / 关」。
+
+完整规范见 [DESIGN.md](./DESIGN.md)。
+
+---
+
+## 平台状态
+
+- **Windows**：✅ 可用，已构建并完成全流程验证。
+- **macOS / Linux**：尚未构建。Rust 核心无平台专属逻辑，主要需调整 `keyring` 的平台 feature 与打包 target。
+- **Android / iOS**：计划中。Tauri 2 支持移动端，前端为响应式单页；移动端悬浮字幕需改用系统级悬浮窗（Android `SYSTEM_ALERT_WINDOW`）或画中画 / 实时活动（iOS）。
+
+---
+
+## 已知限制
+
+- 付费识别 / 翻译接口的「成功」路径取决于你自己的有效 Key；可先用「测试连接」验证连通。
+- OpenAI 兼容识别接口单文件可能受 25 MB 限制（超出会提示换服务商）。
+- 悬浮窗位置按物理像素保存，更换显示器缩放比例后可能需要重新拖动一次。
+- 仅 Windows 已实测；macOS / Linux 需自行调整构建配置。
+
+历史版本的完整实测记录在 [docs/TESTING-LOG.md](./docs/TESTING-LOG.md)。
+
+---
+
+## 许可证
+
+[MIT](./LICENSE) © 2026 zhangmask

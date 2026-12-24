@@ -1,0 +1,138 @@
+export interface Song {
+  id: string;
+  path: string;
+  fileName: string;
+  title: string;
+  artist: string;
+  album: string;
+  durationMs: number;
+  addedAt: number;
+}
+
+export interface SongView extends Song {
+  hasSubtitle: boolean;
+  lineCount: number;
+  hasTranslation: boolean;
+  source: string;
+}
+
+export interface Line {
+  t: number;
+  end: number;
+  text: string;
+  translation: string;
+}
+
+export interface SubtitleDoc {
+  version: number;
+  hash: string;
+  title: string;
+  artist: string;
+  /** lrclib | asr:<provider> | import:lrc | import:srt | manual */
+  source: string;
+  sourceLang: string;
+  targetLang: string;
+  translator: string;
+  offsetMs: number;
+  lines: Line[];
+}
+
+export interface OverlaySettings {
+  /** s | m | l | xl */
+  fontSize: string;
+  /** 0.3 .. 1.0 — background opacity for card / glass */
+  opacity: number;
+  /** bilingual | original | translation */
+  show: string;
+  /** card | glass | text */
+  background: string;
+  locked: boolean;
+  x: number | null;
+  y: number | null;
+}
+
+export interface Settings {
+  asrProvider: string;
+  asrModel: string;
+  asrBaseUrl: string;
+  translateProvider: string;
+  translateModel: string;
+  translateBaseUrl: string;
+  targetLang: string;
+  useLrclib: boolean;
+  autoTranslate: boolean;
+  /** system | on | off — UI motion; "system" honours the OS reduce-motion setting */
+  motion: string;
+  overlay: OverlaySettings;
+}
+
+export interface KeyStatus {
+  hasKey: boolean;
+  masked: string;
+}
+
+export interface PipelineResult {
+  subtitle: SubtitleDoc;
+  warning: string | null;
+}
+
+export interface JobProgress {
+  id: string;
+  stage: string;
+  percent: number;
+  message: string;
+}
+
+export interface LinePayload {
+  text: string;
+  translation: string;
+  hasLine: boolean;
+  playing: boolean;
+  index: number;
+  /** 0..1 playback progress, drawn as the thin red rule under the overlay card */
+  progress?: number;
+}
+
+export type ToastKind = 'info' | 'error';
+
+export interface ToastMessage {
+  id: number;
+  text: string;
+  kind: ToastKind;
+}
+
+export const DEFAULT_OVERLAY: OverlaySettings = {
+  fontSize: 'm',
+  opacity: 0.94,
+  show: 'bilingual',
+  background: 'card',
+  locked: false,
+  x: null,
+  y: null,
+};
+
+export const DEFAULT_SETTINGS: Settings = {
+  asrProvider: 'elevenlabs',
+  asrModel: 'scribe_v2',
+  asrBaseUrl: '',
+  translateProvider: 'glm',
+  translateModel: 'glm-5.3-flash',
+  translateBaseUrl: '',
+  targetLang: '简体中文',
+  useLrclib: true,
+  autoTranslate: true,
+  motion: 'system',
+  overlay: { ...DEFAULT_OVERLAY },
+};
+
+export const TARGET_LANGS = [
+  '简体中文',
+  '繁體中文',
+  'English',
+  '日本語',
+  '한국어',
+  'Español',
+  'Français',
+  'Deutsch',
+  'Русский',
+];

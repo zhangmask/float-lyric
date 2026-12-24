@@ -1,0 +1,203 @@
+import { convertFileSrc, invoke, isTauri } from '@tauri-apps/api/core';
+import { emit, listen, type UnlistenFn } from '@tauri-apps/api/event';
+import { getCurrentWindow } from '@tauri-apps/api/window';
+import { open as openDialog, save as saveDialog } from '@tauri-apps/plugin-dialog';
+import * as mock from './mock';
+import type {
+  JobProgress,
+  KeyStatus,
+  OverlaySettings,
+  PipelineResult,
+  Settings,
+  SongView,
+  SubtitleDoc,
+} from './types';
+
+export function inTauri(): boolean {
+  try {
+    return isTauri();
+  } catch {
+    return false;
+  }
+}
+
+async function call<T>(cmd: string, args?: Record<string, unknown>): Promise<T> {
+  if (inTauri()) return invoke<T>(cmd, args);
+  return mock.invoke(cmd, args) as Promise<T>;
+}
+
+export const getSettings = () => call<Settings>('get_settings');
+export const saveSettings = (settings: Settings) => call<Settings>('save_settings', { settings });
+export const listSongs = () => call<SongView[]>('list_songs');
+export const importSongs = (paths: string[]) => call<SongView[]>('import_songs', { paths });
+export const removeSong = (id: string) => call<SongView[]>('remove_song', { id });
+export const getSubtitle = (id: string) => call<SubtitleDoc | null>('get_subtitle', { id });
+export const importSubtitle = (id: string, path: string) => call<SubtitleDoc>('import_subtitle', { id, path });
+export const saveSubtitle = (doc: SubtitleDoc) => call<SubtitleDoc>('save_subtitle', { doc });
+export const deleteSubtitle = (id: string) => call<void>('delete_subtitle', { id });
+export const exportSubtitle = (id: string, format: string, path: string) =>
+  call<string>('export_subtitle', { id, format, path });
+export const translateSubtitle = (id: string) => call<PipelineResult>('translate_subtitle', { id });
+
+export const apiKeyStatus = (keyRef: string) => call<KeyStatus>('api_key_status', { keyRef });
+export const apiKeySet = (keyRef: string, key: string) => call<KeyStatus>('api_key_set', { keyRef, key });
+export const apiKeyDelete = (keyRef: string) => call<KeyStatus>('api_key_delete', { keyRef });
+export const testConnection = (
+  kind: 'asr' | 'translate',
+  provider: string,
+  baseUrl: string,
+  model: string,
+  keyRef: string,
+) => call<string>('test_connection', { kind, provider, baseUrl, model, keyRef });
+
+export const overlayOpen = () => call<void>('overlay_open');
+export const overlayHide = () => call<void>('overlay_hide');
+export const overlaySetLocked = (locked: boolean) => call<OverlaySettings>('overlay_set_locked', { locked });
+export const overlayUpdate = (overlay: OverlaySettings) => call<OverlaySettings>('overlay_update', { overlay });
+export const overlayFitHeight = (cssHeight: number, currentCssHeight: number) =>
+  call<void>('overlay_fit_height', { cssHeight, currentCssHeight });
+export const overlaySavePosition = (x: number, y: number) => call<void>('overlay_save_position', { x, y });
+
+export async function runJob(
+  id: string,
+  opts: { forceAsr?: boolean; skipTranslate?: boolean } = {},
+  onProgress?: (p: JobProgress) => void,
+): Promise<PipelineResult> {
+  if (inTauri()) {
+    return invoke<PipelineResult>('run_job', {
+      id,
+      forceAsr: opts.forceAsr ?? false,
+      skipTranslate: opts.skipTranslate ?? false,
+    });
+  }
+  return mock.runJob(id, opts, onProgress);
+}
+
+// ---------------------------------------------------------------------------
+// Events (global broadcast between main window and overlay window)
+// ---------------------------------------------------------------------------
+
+export async function onEvent<T>(name: string, cb: (payload: T) => void): Promise<UnlistenFn> {
+  if (!inTauri()) return () => {};
+  try {
+    return await listen<T>(name, (e) => cb(e.payload));
+  } catch {
+    return () => {};
+  }
+}
+
+export async function broadcast(name: string, payload?: unknown): Promise<void> {
+  if (!inTauri()) return;
+  try {
+    await emit(name, payload);
+  } catch {
+    /* ignore */
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Window helpers
+// ---------------------------------------------------------------------------
+
+export function windowLabel(): string {
+  try {
+    if (inTauri()) return getCurrentWindow().label;
+  } catch {
+    /* ignore */
+  }
+  if (typeof location !== 'undefined') {
+    const q = new URLSearchParams(location.search);
+    if (q.get('overlay') === '1') return 'overlay';
+  }
+  return 'main';
+}
+
+export function convertSrc(path: string): string {
+  if (!inTauri()) return '';
+  try {
+    return convertFileSrc(path);
+  } catch {
+    return '';
+  }
+}
+
+export async function listenWindowMoved(cb: (x: number, y: number) => void): Promise<UnlistenFn> {
+  if (!inTauri()) return () => {};
+  try {
+    const win = getCurrentWindow();
+    return await win.onMoved(({ payload }) => cb(payload.x, payload.y));
+  } catch {
+    return () => {};
+  }
+}
+
+export function listenFileDrop(
+  cb: (type: 'enter' | 'over' | 'drop' | 'leave', paths: string[]) => void,
+): Promise<UnlistenFn> {
+  if (!inTauri()) return Promise.resolve(() => {});
+  return import('@tauri-apps/api/webview')
+    .then(({ getCurrentWebview }) =>
+      getCurrentWebview().onDragDropEvent((event) => {
+        const p = event.payload;
+        if (p.type === 'enter') cb('enter', p.paths);
+        else if (p.type === 'over') cb('over', []);
+        else if (p.type === 'drop') cb('drop', p.paths);
+        else cb('leave', []);
+      }),
+    )
+    .catch(() => () => {});
+}
+
+// ---------------------------------------------------------------------------
+// Dialogs
+// ---------------------------------------------------------------------------
+
+const AUDIO_EXTS = ['mp3', 'flac', 'wav', 'm4a', 'ogg', 'aac', 'opus', 'wma', 'aiff', 'aif'];
+
+export async function pickAudioFiles(): Promise<string[]> {
+  if (!inTauri()) {
+    const stamp = Date.now().toString(36).slice(-3);
+    return [`C:\\Users\\demo\\Music\\City Lights - Paper Moon ${stamp}.flac`];
+  }
+  try {
+    const res = await openDialog({
+      multiple: true,
+      title: '选择音频文件',
+      filters: [{ name: '音频文件', extensions: AUDIO_EXTS }],
+    });
+    if (!res) return [];
+    return Array.isArray(res) ? res : [res];
+  } catch {
+    return [];
+  }
+}
+
+export async function pickSubtitleFile(): Promise<string | null> {
+  if (!inTauri()) return 'C:\\Users\\demo\\Music\\lyrics.lrc';
+  try {
+    const res = await openDialog({
+      multiple: false,
+      title: '选择字幕文件（LRC / SRT）',
+      filters: [{ name: '字幕文件', extensions: ['lrc', 'srt'] }],
+    });
+    if (!res) return null;
+    return Array.isArray(res) ? (res[0] ?? null) : res;
+  } catch {
+    return null;
+  }
+}
+
+export async function pickExportPath(defaultName: string, format: string): Promise<string | null> {
+  const ext = format.toLowerCase();
+  if (!inTauri()) return `C:\\Users\\demo\\Music\\${defaultName}`;
+  try {
+    const res = await saveDialog({
+      title: '导出字幕',
+      defaultPath: defaultName,
+      filters: [{ name: ext.toUpperCase(), extensions: [ext] }],
+    });
+    return res ?? null;
+  } catch {
+    return null;
+  }
+}

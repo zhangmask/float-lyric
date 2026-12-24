@@ -1,0 +1,134 @@
+/* ==========================================================================
+   浮词 FloatLyric · Design tokens (v9 —「设备 / FL-01」)
+   A small desktop lyric machine: off-white chassis, one inset dark display,
+   physical keys, DIN labels, a single orange key. Flat vector drawing —
+   no gradients, no glass, no cards, no color blocks.
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* ---- Chassis (body) ---- */
+  --chassis: #eceae4;
+  --chassis-2: #e3e0d9; /* keycaps, raised parts */
+  --chassis-3: #d8d4cc; /* pressed / inset grooves */
+  --field: #f7f5f0; /* writable fields — lighter than the body */
+  --seam: #cdc8be; /* hairlines, key borders */
+  --seam-2: #bdb7ac; /* stronger seams, ticks */
+
+  /* ---- Print on chassis ---- */
+  --ink: #1b1a18; /* 14.4:1 on chassis */
+  --ink-2: #3d3b37; /* 9.6:1 */
+  --label: #5f5b53; /* 5.6:1 — printed labels */
+  --label-2: #8a857b; /* decorative / disabled only (3.1:1) */
+
+  /* ---- Display ---- */
+  --screen: #15161a;
+  --screen-2: #1e2026;
+  --screen-line: rgba(255, 255, 255, 0.09);
+  --on-screen: #f2efe8; /* 15.9:1 */
+  --on-screen-2: #9a9ea6; /* 6.7:1 */
+  --on-screen-3: #868a92; /* 5.2:1 */
+  --amber: #ff8a4c; /* 7.7:1 on screen — display accent */
+  --amber-2: #ffb07a;
+
+  /* ---- The one orange key ---- */
+  --key: #f25c19;
+  --key-hover: #e4500f;
+  --key-ink: #1b1a18; /* 5.2:1 on the orange key */
+
+  /* ---- Status (on chassis) ---- */
+  --ok: #256f37; /* 5.1:1 */
+  --danger: #b82e1b; /* 5.1:1 */
+  --danger-soft: rgba(184, 46, 27, 0.08);
+  --danger-line: rgba(184, 46, 27, 0.32);
+  --danger-screen: #ff6b57;
+
+  /* ---- Typography — DIN-flavored system stack, no bundled fonts ---- */
+  --font-ui: 'Bahnschrift', 'DIN Alternate', 'Segoe UI Variable Text', 'Segoe UI', 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei UI', 'Microsoft YaHei', sans-serif;
+  --font-label: 'Bahnschrift', 'DIN Alternate', 'Helvetica Neue', Arial, 'PingFang SC',
+    'Microsoft YaHei UI', sans-serif;
+  --font-screen: 'Bahnschrift', 'DIN Alternate', 'Segoe UI Variable Display', 'Segoe UI',
+    'PingFang SC', 'Microsoft YaHei UI', sans-serif;
+  --font-mono: 'Cascadia Mono', 'SF Mono', Consolas, monospace;
+
+  --fs-xs: 11px; /* micro labels */
+  --fs-sm: 12.5px; /* controls, fields */
+  --fs-base: 13.5px; /* body */
+  --fs-md: 15px; /* active translation */
+  --fs-lg: 17px; /* page title */
+  --fs-xl: 26px; /* standby title */
+  --fs-lyric: 28px; /* active lyric */
+
+  /* ---- Layout (4px step) ---- */
+  --sidebar-w: 236px;
+  --content-max: 1120px;
+  --gutter: 24px;
+  --header-h: 56px;
+  --transport-h: 84px;
+
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 20px;
+  --s6: 24px;
+  --s8: 32px;
+  --s10: 40px;
+  --s12: 48px;
+
+  /* ---- Radii — machined, not bubbly ---- */
+  --r-sm: 4px;
+  --r: 6px;
+  --r-lg: 10px;
+  --r-xl: 14px;
+  --r-full: 999px;
+
+  /* ---- Elevation — keys and lifted parts only ---- */
+  --shadow-key: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 1px 2px rgba(0, 0, 0, 0.12);
+  --shadow-key-down: inset 0 1px 2px rgba(0, 0, 0, 0.22);
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.12);
+  --shadow-md: 0 8px 22px rgba(0, 0, 0, 0.16);
+  --shadow-lg: 0 26px 64px rgba(0, 0, 0, 0.3);
+  --screen-inset: inset 0 0 0 1px rgba(0, 0, 0, 0.55), inset 0 2px 8px rgba(0, 0, 0, 0.55);
+
+  /* ---- Motion ---- */
+  --dur-1: 110ms;
+  --dur-2: 180ms;
+  --dur-3: 260ms;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* overlay background alpha (set inline from settings) */
+  --ov-alpha: 0.94;
+
+  /* ---- Legacy aliases (v6–v8 token names) ----
+     Kept so any not-yet-migrated rule still resolves; v9 overrides the visible ones. */
+  --bg: var(--chassis);
+  --surface: var(--chassis);
+  --surface-2: var(--chassis-2);
+  --surface-3: var(--chassis-3);
+  --sidebar-bg: var(--chassis);
+  --line: var(--seam);
+  --line-strong: var(--seam-2);
+  --ink-3: var(--label);
+  --ink-3-soft: var(--label);
+  --ink-4: var(--label-2);
+  --accent: var(--key);
+  --accent-hover: var(--key-hover);
+  --accent-ink: var(--key);
+  --accent-soft: var(--chassis-3);
+  --accent-line: var(--seam-2);
+  --on-accent: var(--key-ink);
+  --danger-fill: var(--danger);
+  --danger-on: #ffffff;
+  --ok-soft: rgba(37, 111, 55, 0.1);
+  --ok-line: rgba(37, 111, 55, 0.3);
+  --warn-ink: var(--label);
+  --warn-soft: rgba(0, 0, 0, 0.05);
+  --warn-line: var(--seam);
+  --font-sans: var(--font-ui);
+  --font-display: var(--font-screen);
+  --font-lyric: var(--font-screen);
+  --focus-ring: 0 0 0 2px rgba(27, 26, 24, 0.2);
+}

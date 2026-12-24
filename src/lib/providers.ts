@@ -1,0 +1,163 @@
+export interface ProviderPreset {
+  id: string;
+  name: string;
+  /** short badge shown next to the name, e.g. 推荐 / 最便宜 */
+  tag?: string;
+  desc: string;
+  models: string[];
+  defaultModel: string;
+  price: string;
+  keyHint: string;
+  /** fallback base URL shown as placeholder in the advanced field */
+  baseUrl: string;
+}
+
+export const ASR_PROVIDERS: ProviderPreset[] = [
+  {
+    id: 'elevenlabs',
+    name: 'ElevenLabs',
+    tag: '推荐',
+    desc: 'Scribe v2，词级时间戳，多语种歌词识别均衡，支持 90+ 语言。',
+    models: ['scribe_v2'],
+    defaultModel: 'scribe_v2',
+    price: '约 $0.22 / 小时音频',
+    keyHint: 'ElevenLabs 后台 → Developers → API Keys',
+    baseUrl: 'https://api.elevenlabs.io/v1',
+  },
+  {
+    id: 'mai',
+    name: 'MAI-Transcribe 2',
+    tag: '最便宜',
+    desc: '微软模型，经 OpenRouter 调用；约 65 种语言，词级时间戳。',
+    models: ['microsoft/mai-transcribe-2'],
+    defaultModel: 'microsoft/mai-transcribe-2',
+    price: '约 $0.10 / 小时音频',
+    keyHint: 'OpenRouter → Keys 页面',
+    baseUrl: 'https://openrouter.ai/api/v1',
+  },
+  {
+    id: 'gemini',
+    name: 'Google Gemini',
+    tag: '高准确率',
+    desc: '直接让 Gemini 听音频并输出带时间戳的歌词，行级时间戳，多语种表现好。',
+    models: ['gemini-3.8-flash', 'gemini-3.1-pro', 'gemini-3.5-flash'],
+    defaultModel: 'gemini-3.8-flash',
+    price: '约 $0.27 / 小时音频（Flash 档）',
+    keyHint: 'Google AI Studio → Get API key',
+    baseUrl: 'https://generativelanguage.googleapis.com/v1beta',
+  },
+  {
+    id: 'groq',
+    name: 'Groq Whisper',
+    desc: 'Whisper large-v3-turbo，速度很快、价格极低；歌词错字率偏高，适合当备选。',
+    models: ['whisper-large-v3-turbo', 'whisper-large-v3'],
+    defaultModel: 'whisper-large-v3-turbo',
+    price: '约 $0.04 / 小时音频',
+    keyHint: 'Groq Console → API Keys',
+    baseUrl: 'https://api.groq.com/openai/v1',
+  },
+  {
+    id: 'openai',
+    name: 'OpenAI',
+    desc: 'OpenAI 官方语音转写接口（verbose_json 分段）；支持 25MB 以内文件。',
+    models: ['gpt-4o-transcribe', 'whisper-1'],
+    defaultModel: 'gpt-4o-transcribe',
+    price: '以 OpenAI 官网价格为准',
+    keyHint: 'OpenAI Platform → API keys',
+    baseUrl: 'https://api.openai.com/v1',
+  },
+  {
+    id: 'custom',
+    name: '自定义（OpenAI 兼容）',
+    desc: '任何兼容 /audio/transcriptions 的服务：SiliconFlow、自建 Whisper、本地网关等。',
+    models: ['whisper-large-v3', 'FunAudioLLM/SenseVoiceSmall'],
+    defaultModel: 'whisper-large-v3',
+    price: '以服务商价格为准',
+    keyHint: '填写该服务商的 API Key',
+    baseUrl: '',
+  },
+];
+
+export const TR_PROVIDERS: ProviderPreset[] = [
+  {
+    id: 'glm',
+    name: '智谱 GLM',
+    tag: '推荐',
+    desc: 'GLM-5.3-Flash，歌词翻译横评 0.79 分（满分 1），快且便宜。',
+    models: ['glm-5.3-flash', 'glm-5.3'],
+    defaultModel: 'glm-5.3-flash',
+    price: '按量计费，单曲不到 1 分钱',
+    keyHint: '智谱开放平台 → API Key',
+    baseUrl: 'https://open.bigmodel.cn/api/paas/v4',
+  },
+  {
+    id: 'kimi',
+    name: 'Kimi',
+    tag: '高分',
+    desc: 'Kimi K3，横评 0.80 分，译文保留原文语感较好。',
+    models: ['kimi-k3', 'kimi-k2.6'],
+    defaultModel: 'kimi-k3',
+    price: '按量计费，单曲几分钱',
+    keyHint: 'Moonshot 开放平台 → API Key',
+    baseUrl: 'https://api.moonshot.cn/v1',
+  },
+  {
+    id: 'qwen',
+    name: '通义千问',
+    desc: 'Qwen3.6-Plus / Qwen3.5-Flash，横评 0.71 分，中文表达自然。',
+    models: ['qwen3.6-plus', 'qwen3.5-flash', 'qwen-plus'],
+    defaultModel: 'qwen3.6-plus',
+    price: '按量计费，单曲几分钱',
+    keyHint: '阿里云百炼 → API Key',
+    baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
+  },
+  {
+    id: 'deepseek',
+    name: 'DeepSeek',
+    desc: 'DeepSeek-V4-Pro，横评 0.62 分，意译流畅但偶尔过度润色。',
+    models: ['deepseek-v4-pro', 'deepseek-chat'],
+    defaultModel: 'deepseek-v4-pro',
+    price: '按量计费，单曲几分钱',
+    keyHint: 'DeepSeek 开放平台 → API Key',
+    baseUrl: 'https://api.deepseek.com/v1',
+  },
+  {
+    id: 'openrouter',
+    name: 'OpenRouter',
+    tag: '最高分',
+    desc: '一个 Key 用 GPT-6-Sol（横评最高 0.88 分）等多家模型。',
+    models: ['openai/gpt-6-sol', 'google/gemini-3.8-flash', 'z-ai/glm-5.3-flash'],
+    defaultModel: 'openai/gpt-6-sol',
+    price: '按所选模型计费',
+    keyHint: 'OpenRouter → Keys 页面',
+    baseUrl: 'https://openrouter.ai/api/v1',
+  },
+  {
+    id: 'openai',
+    name: 'OpenAI',
+    desc: 'GPT-6-Sol，横评最高 0.88 分。',
+    models: ['gpt-6-sol'],
+    defaultModel: 'gpt-6-sol',
+    price: '按 OpenAI 官网价格为准',
+    keyHint: 'OpenAI Platform → API keys',
+    baseUrl: 'https://api.openai.com/v1',
+  },
+  {
+    id: 'custom',
+    name: '自定义（OpenAI 兼容）',
+    desc: '任何兼容 /chat/completions 的服务：Ollama、LM Studio、SiliconFlow、OneAPI 网关等。',
+    models: ['qwen3:8b', 'llama3.3'],
+    defaultModel: '',
+    price: '以服务商价格为准',
+    keyHint: '本地服务无需 Key 时随便填一个（如 local）',
+    baseUrl: '',
+  },
+];
+
+export function findAsr(id: string): ProviderPreset {
+  return ASR_PROVIDERS.find((p) => p.id === id) ?? ASR_PROVIDERS[ASR_PROVIDERS.length - 1];
+}
+
+export function findTr(id: string): ProviderPreset {
+  return TR_PROVIDERS.find((p) => p.id === id) ?? TR_PROVIDERS[TR_PROVIDERS.length - 1];
+}
