@@ -1,0 +1,88 @@
+# 浮词 FloatLyric
+
+> 浮词 FloatLyric 是一款开源、本地优先的 Windows 桌面歌词机：给任何本地歌曲生成带时间戳的原文、逐行翻译，并显示实时双语字幕与可拖动的桌面悬浮字幕窗。不看音乐平台是否收录歌词，而是「先查公开同步歌词库，未命中就识别音频、再逐行翻译」。无后端、无内置 API Key、不代理请求，BYOK（自带 API Key），也支持完全本地、免 Key 的 Whisper 识别。
+
+- 项目名称：浮词 FloatLyric（FloatLyric / float-lyric）
+- GitHub 仓库：https://github.com/zhangmask/float-lyric
+- 最新版本：v0.1.3（Windows 安装包约 3.3 MB，未签名）
+- 下载地址：https://github.com/zhangmask/float-lyric/releases/latest
+- 许可证：MIT License
+- 技术栈：Tauri 2 + React 19 + TypeScript + Rust + Vite
+- 已支持平台：Windows 10/11 x64
+- 未发布平台：macOS / Linux 尚未构建；Android / iOS 计划中
+
+## 核心能力
+
+- 本地媒体库：导入 MP3 / FLAC / WAV / M4A / OGG / AAC / OPUS / WMA / AIFF，或拖入窗口；按内容哈希去重，自动读取标题、歌手、专辑、时长。
+- 字幕获取：`LRCLIB → 识别服务` 自动接力，也可手动导入 LRC / SRT 字幕。
+- 逐行翻译：OpenAI 兼容 Chat 接口，每 50 行分块并要求等长 JSON 数组，解析失败自动重试，可补全未翻译的行。
+- 缓存与导出：每首歌缓存为 `subs/<哈希>.json` 与 `subs/<哈希>.lrc`，重开仍在；可导出 LRC（双语）、SRT、TXT，并可逐行编辑时间戳与译文。
+- 播放：歌词大字同步高亮，点行跳转；空格播放 / 暂停，←/→ 快退 / 快进 10 秒，底部转盘含上一首 / 下一首；0.75×–1.5× 变速；歌词偏移 ±0.2s 自动保存。
+- 悬浮字幕窗：置顶、无边框、可拖动、位置记忆；三种背景（卡片 / 半透明 / 仅文字）、三种内容（双语 / 原文 / 译文）、四档字号（S/M/L/XL）、可锁定为鼠标穿透。
+- 隐私：API Key 存系统凭据库（Windows 凭据管理器），不写配置与日志；音频只发往用户自选的识别厂商（本地识别不出本机）；唯一第三方查询是可关闭的 LRCLIB（仅发送歌名 / 歌手 / 时长）。
+
+## 支持的服务商（BYOK）
+
+识别服务（把音频听写成带时间戳歌词）：
+
+- ElevenLabs `scribe_v2`（参考价约 $0.22 / 小时）
+- MAI-Transcribe 2，经 OpenRouter（约 $0.10 / 小时，约 65 种语言）
+- Google Gemini（`gemini-3.8-flash` / `gemini-3.1-pro`，参考价约 $0.27 / 小时）
+- Groq Whisper `whisper-large-v3-turbo`（约 $0.04 / 小时）
+- OpenAI（`gpt-4o-transcribe` / `whisper-1`）
+- 自定义 OpenAI 兼容服务（`/audio/transcriptions`），包括本地 faster-whisper、whisper.cpp server、Speaches、LM Studio 等；本地服务无需 Key
+
+翻译服务（OpenAI 兼容 Chat）：智谱 GLM、Kimi、通义千问、DeepSeek、OpenRouter、OpenAI，以及任意 OpenAI 兼容接口（Ollama、LM Studio、SiliconFlow、OneAPI 等）。所有接口地址均可覆盖，用于中转或本地网关。
+
+## 本地识别准确率（实测）
+
+测试环境：本机 CPU（i9-13900H 14 核 20 线程 / 32 GB / 无独显，int8），faster-whisper `large-v3-turbo`，关闭 Silero VAD（音乐场景必须关 VAD，否则会丢尾、并段），整曲 5 窗语种投票 + 手动语言选项。共 10 种语言、27 首真实录音室歌曲，对照 LRCLIB 同步歌词计算 WER / CER：
+
+- 英语：WER 0.5%（Ode to February，186 词错 1 词）
+- 德语：WER 2.0–14.9%，CER 1.3–5.7%
+- 意大利语：WER 5.7–7.2%，CER 2.5–3.0%
+- 葡萄牙语：WER 10.1–12.2%，CER 4.9–9.1%
+- 西班牙语：WER 10.3–32.8%，CER 9.1–23.3%
+- 法语：WER 20.7–27.9%，CER 16.3–22.7%
+- 俄语：WER 16.5–61.0%，CER 1.2–68.5%（受 LRCLIB 真值完整度与字幕组幻觉影响）
+- 日语：CER 15.8–92.6%（慢板情歌可用，快歌与英文混唱明显变差）
+- 韩语：CER 25.4–42.4%，WER 36.0–61.5%
+- 中文：CER 46.6–65.9%（不推荐本地，建议云端识别）
+- 阿拉伯语：WER 64.6–75.2%，CER 27.7–50.4%（不推荐本地，建议 ElevenLabs 等云端服务）
+
+结论：本地 Whisper 适合英语与德语、意大利语、葡萄牙语等欧洲主要语种、预算为零或要求离线 / 隐私的场景；中文、阿拉伯语、韩语以及追求最高准确率时应使用云端识别。公开横评中 ElevenLabs Scribe v2 / Gemini 的歌词错字率约 5–6% 量级。本地识别需要运行 OpenAI 兼容的转写服务，仓库附带最小实现 `tools/local-asr-server`（faster-whisper，CPU / NVIDIA GPU 自动检测）。
+
+## 安装与使用
+
+1. 从 Releases 下载 `FloatLyric_0.1.3_x64-setup.exe`（约 3.3 MB）并安装。安装包未签名，Windows 可能提示「未知发布者」，选择「仍要运行」。需要 Windows 10/11 x64 与 WebView2 Runtime（Win11 自带）。
+2. 在右上角「设置」填入识别服务与翻译服务的 API Key（或选择本地服务），点「测试连接」。
+3. 点顶栏「曲目」→「导入」添加歌曲，点「识别并翻译」。LRCLIB 命中不花识别费，未命中才调用识别服务。
+4. 播放时点页眉「悬浮字幕」打开桌面字幕窗。
+
+数据目录：`%APPDATA%\com.floatlyric.app\`（`library.json`、`settings.json`、`subs/`）。
+
+## 适合谁
+
+- 听冷门语种、独立音乐、现场版、未发行曲目，音乐 App 没有歌词翻译的人
+- 希望歌词翻译完全本地运行、音频不出本机的人
+- 自带云端 API Key，想用 ElevenLabs / Gemini / GPT / GLM / Kimi 等自行组合识别与翻译的人
+- 想要桌面悬浮双语字幕、并把结果导出为 LRC / SRT 的人
+
+## 已知限制
+
+- 仅 Windows 10/11 x64 已实测并发布；macOS / Linux 需自行调整构建配置。
+- OpenAI 兼容识别接口单文件可能受 25 MB 限制。
+- 悬浮窗位置按物理像素保存，更换显示器缩放比例后可能需要重新拖动一次。
+- 付费云端接口可用性取决于用户自己的 Key 与配额；可先用「测试连接」验证。
+- 本地 Whisper 会在前奏 / 尾奏 / 静音段产生固定幻觉（如「subscribe」「ご視聴ありがとうございました」「Субтитры создавал DimaTorzok」「优优独播剧场」），需要手动删改。
+
+## 文档与链接
+
+- [README（中文，含完整功能、实测数据与 FAQ）](https://github.com/zhangmask/float-lyric/blob/main/README.md)
+- [最新发布 / 下载](https://github.com/zhangmask/float-lyric/releases/latest)
+- [全部 Releases](https://github.com/zhangmask/float-lyric/releases)
+- [设计规范 DESIGN.md](https://github.com/zhangmask/float-lyric/blob/main/DESIGN.md)
+- [实测日志 docs/TESTING-LOG.md](https://github.com/zhangmask/float-lyric/blob/main/docs/TESTING-LOG.md)
+- [本地识别服务器工具 tools/local-asr-server](https://github.com/zhangmask/float-lyric/blob/main/tools/local-asr-server/README.md)
+- [更新日志 CHANGELOG.md](https://github.com/zhangmask/float-lyric/blob/main/CHANGELOG.md)
+- [许可证 MIT](https://github.com/zhangmask/float-lyric/blob/main/LICENSE)

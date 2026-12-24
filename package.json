@@ -2,6 +2,33 @@
   "name": "float-lyric",
   "private": true,
   "version": "0.1.3",
+  "description": "浮词 FloatLyric — 给任何一首歌加上实时双语字幕的桌面歌词机：LRCLIB + BYOK 识别/翻译 + 桌面悬浮字幕，本地优先、无后端。",
+  "keywords": [
+    "lyrics",
+    "lyrics-translation",
+    "bilingual-subtitles",
+    "floating-lyrics",
+    "desktop-lyrics",
+    "subtitle-generator",
+    "speech-to-text",
+    "whisper",
+    "lrclib",
+    "byok",
+    "tauri",
+    "react",
+    "rust",
+    "windows"
+  ],
+  "homepage": "https://github.com/zhangmask/float-lyric#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/zhangmask/float-lyric.git"
+  },
+  "bugs": {
+    "url": "https://github.com/zhangmask/float-lyric/issues"
+  },
+  "license": "MIT",
+  "author": "zhangmask",
   "type": "module",
   "scripts": {
     "dev": "vite",
