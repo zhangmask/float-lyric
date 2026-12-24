@@ -43,7 +43,7 @@ FloatLyric 换了一条路：**不看这个平台有没有，而是现听、现�
 ## 功能
 
 - **本地媒体库**：导入 MP3 / FLAC / WAV / M4A / OGG / AAC / OPUS / WMA / AIFF，或直接把文件拖进窗口。只读引用原文件，不搬移、不删原音频；按文件内容哈希去重，自动读取标题 / 歌手 / 专辑 / 时长。
-- **字幕获取**：`LRCLIB → 识别服务` 自动接力，也可以手动导入 LRC / SRT。
+- **字幕获取**：`LRCLIB → 识别服务` 自动接力，也可以手动导入 LRC / SRT。识别服务支持 ElevenLabs、MAI-Transcribe 2、Gemini、Groq、OpenAI，以及任意 OpenAI 兼容的**本地服务**（无需 Key，音频不出本机）。
 - **逐行翻译**：OpenAI 兼容 Chat 接口，每 50 行分块，要求等长 JSON 数组，解析失败自动重试；可随时「补全未翻译的行」。
 - **缓存与导出**：每首歌存为 `subs/<哈希>.json` 与 `subs/<哈希>.lrc`，重开应用仍在；一键导出 LRC（双语）/ SRT（视频字幕）/ TXT。
 - **播放**：显示屏大字同步高亮，点任一行跳转；空格播放 / 暂停，←/→ 后退 / 前进 10 秒；0.75×–1.5× 变速；歌词偏移 ±0.2s 并自动保存。
@@ -66,7 +66,9 @@ FloatLyric 换了一条路：**不看这个平台有没有，而是现听、现�
 | Google Gemini | `gemini-3.8-flash` / `gemini-3.1-pro` | 约 $0.27 / 小时（Flash） | 直接让模型听音频并输出时间戳歌词 |
 | Groq Whisper | `whisper-large-v3-turbo` | 约 $0.04 / 小时 | 快且极便宜，错字率偏高，适合当备选 |
 | OpenAI | `gpt-4o-transcribe` / `whisper-1` | 以官网为准 | 官方转写接口，单文件 25MB 以内 |
-| 自定义（OpenAI 兼容） | 任意 | 以服务商为准 | 任何兼容 `/audio/transcriptions` 的服务 |
+| 自定义（OpenAI 兼容） | 任意 | 以服务商为准 | 任何兼容 `/audio/transcriptions` 的服务；本地服务无需 Key，可留空 |
+
+> 本地部署（faster-whisper / whisper.cpp 等）的配置、实测耗时与准确率见下方「本地识别」。
 
 ### 翻译（OpenAI 兼容 Chat）
 
@@ -84,9 +86,39 @@ FloatLyric 换了一条路：**不看这个平台有没有，而是现听、现�
 
 ---
 
+## 本地识别（可选，免费）
+
+有显卡或 CPU 够强时，可以让识别完全在本机跑：**不填 Key、不花钱、音频不出本机**。
+只有「自定义（OpenAI 兼容）」走这条路：
+
+1. 跑一个 OpenAI 兼容的本地转写服务。本仓库附带一个最小实现（faster-whisper，CPU / NVIDIA GPU）：
+   [`tools/local-asr-server`](./tools/local-asr-server)。也可以换 Speaches、faster-whisper-server、whisper.cpp server、LM Studio 等。
+2. 设置 → 识别服务 → 服务商选 **自定义（OpenAI 兼容）** → 展开「自定义接口地址」填 `http://127.0.0.1:8123/v1`
+   → API Key 显示「无需 Key」即可 → 点「测试连接」，出现「连接正常」就能用。
+3. 模型名填服务端要求的名称（不少本地服务忽略此项）；LRCLIB 未命中的歌会走本地识别，结果同样缓存、可翻译、可导出。
+
+### 实测（本机 CPU：i9-13900H 14 核 20 线程 / 32 GB / 无独显，int8）
+
+测试曲目：Josh Woodward《Ode to February》（CC-BY 4.0，人声民谣，185 秒，官方歌词 186 词）。词错误率 WER 已把 grey/gray 这类拼写差异归一。
+
+| 模型（faster-whisper） | Silero VAD | 识别耗时 | 相对实时 | 词错误率 | 说明 |
+| --- | --- | --- | --- | --- | --- |
+| `small` | 开 | 18.4 s | 10× | 16.7% | 吞掉结尾约 20 秒；桥段并成 29 秒一段 |
+| `small` | **关** | 20.5 s | 9× | **3.2%** | 基本可用，偶尔把两句并成一行 |
+| `large-v3-turbo` | 开 | 42.3 s | 4.4× | 14.0% | 同样丢尾、并段 |
+| `large-v3-turbo` | **关** | 68–73 s | 2.5× | **0.5%** | 186 词只错 1 词（drab→drap），几乎逐行对齐 |
+
+- 在 FloatLyric 里用 `large-v3-turbo` + 关 VAD 的整条流程实测：3 分 05 秒的歌 **68 秒**识别完，得到 30 行、一行歌词对应一条字幕，播放高亮同步正常；全程未填任何 API Key。
+- **关键：音乐要关 VAD。** Silero VAD 会把安静尾奏当静音切掉、把多行并成 20–30 秒的长段——上下文丢失后错字明显变多，测试用的服务器因此默认关闭 VAD。
+- 多语种（Windows TTS 合成朗读，非演唱）：德语 4 句 `small` / `turbo` 都 4/4 全对；中文 `small` 会输出繁体并错 1 字（街灯→接灯），`turbo` 4/4 简体全对。听中文歌建议至少用 `turbo`。
+- 本地 Whisper 系的准确率仍**明显低于云端**（公开横评里 ElevenLabs Scribe v2 / Gemini 的歌词错字率在 5–6% 量级）。本地适合预算为零、要离线或在意隐私的情况；追求最高准确率还是填云端 Key。
+- 显卡（CUDA）路径已在测试服务器脚本里做了自动检测，但本机没有 NVIDIA GPU，未实测；GPU 上同模型会快一个数量级。
+
+---
+
 ## 下载安装
 
-前往 [Releases](https://github.com/zhangmask/float-lyric/releases) 下载 Windows 安装包 `FloatLyric_0.1.0_x64-setup.exe`（约 3.3 MB），双击安装即可。
+前往 [Releases](https://github.com/zhangmask/float-lyric/releases) 下载 Windows 安装包 `FloatLyric_0.1.1_x64-setup.exe`（约 3.3 MB），双击安装即可。
 
 - 安装包未做代码签名，Windows 可能提示「未知发布者」，选择「仍要运行」。
 - 系统要求：Windows 10/11 x64，需已安装 WebView2 Runtime（Win11 自带）。
@@ -151,6 +183,7 @@ float-lyric/
 │     ├─ storage.rs             数据读写
 │     └─ lib.rs                 命令注册与悬浮窗控制
 ├─ docs/screenshots/            截图
+├─ tools/local-asr-server/      可选的本地识别测试服务器（faster-whisper，OpenAI 兼容）
 ├─ DESIGN.md                    设计规范（设备 / FL-01）
 └─ LICENSE                      MIT
 ```

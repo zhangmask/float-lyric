@@ -161,7 +161,8 @@ pub async fn transcribe(
     path: &Path,
     _duration_ms: u64,
 ) -> Result<(String, Vec<Line>), String> {
-    if key.trim().is_empty() {
+    // Local / self-hosted OpenAI-compatible servers usually have no API key.
+    if key.trim().is_empty() && provider != "custom" {
         return Err("还没有填写识别服务的 API Key".into());
     }
     if base.trim().is_empty() {
@@ -170,7 +171,7 @@ pub async fn transcribe(
     match provider {
         "elevenlabs" => asr_elevenlabs(base, model, key, path).await,
         "gemini" => asr_gemini(base, model, key, path).await,
-        _ => asr_openai_compat(base, model, key, path).await,
+        _ => asr_openai_compat(base, model, key, path, provider == "custom").await,
     }
 }
 
@@ -242,6 +243,7 @@ async fn asr_openai_compat(
     model: &str,
     key: &str,
     path: &Path,
+    local: bool,
 ) -> Result<(String, Vec<Line>), String> {
     let bytes = std::fs::read(path).map_err(|e| format!("读取音频失败：{e}"))?;
     let name = path
@@ -258,15 +260,18 @@ async fn asr_openai_compat(
     if !model.trim().is_empty() {
         form = form.text("model", model.trim().to_string());
     }
+    if local {
+        // Standard OpenAI extension: ask for word-level times so lines can break at pauses.
+        // Servers that don't support it ignore the field.
+        form = form.text("timestamp_granularities[]", "word");
+    }
     let url = format!("{}/audio/transcriptions", base.trim_end_matches('/'));
     let client = http_client(600);
-    let resp = client
-        .post(url)
-        .bearer_auth(key)
-        .multipart(form)
-        .send()
-        .await
-        .map_err(net_err)?;
+    let mut req = client.post(url).multipart(form);
+    if !key.trim().is_empty() {
+        req = req.bearer_auth(key);
+    }
+    let resp = req.send().await.map_err(net_err)?;
     let status = resp.status().as_u16();
     let text = resp.text().await.map_err(net_err)?;
     if !(200..300).contains(&status) {
@@ -276,10 +281,16 @@ async fn asr_openai_compat(
         .map_err(|e| format!("识别服务返回格式异常：{e}"))?;
     let lang = v["language"].as_str().unwrap_or("").to_string();
     let mut out: Vec<Line> = Vec::new();
+    // 1) `segments` are line-like when each one is short (local Whisper without VAD often
+    //    returns exactly one lyric line per segment).
+    let mut coarse = false;
     if let Some(segs) = v["segments"].as_array() {
         for s in segs {
             let start = s["start"].as_f64().unwrap_or(0.0);
             let end = s["end"].as_f64().unwrap_or(start);
+            if end - start > 12.0 {
+                coarse = true;
+            }
             let t = s["text"].as_str().unwrap_or("").trim().to_string();
             if t.is_empty() {
                 continue;
@@ -292,7 +303,10 @@ async fn asr_openai_compat(
             });
         }
     }
-    if out.is_empty() {
+    // 2) No segments, or some segment spans >12 s (typical when a local server has VAD on,
+    //    which merges lines and can skip quiet outros): rebuild lines from word timestamps,
+    //    breaking at pauses >0.9 s or 52 characters — the same rule as the ElevenLabs path.
+    if out.is_empty() || coarse {
         if let Some(ws) = v["words"].as_array() {
             let mut words: Vec<(f64, f64, String)> = Vec::new();
             for w in ws {
@@ -413,13 +427,11 @@ async fn chat_completion(
         "stream": false
     });
     let url = format!("{}/chat/completions", base.trim_end_matches('/'));
-    let resp = client
-        .post(url)
-        .bearer_auth(key)
-        .json(&body)
-        .send()
-        .await
-        .map_err(net_err)?;
+    let mut req = client.post(url).json(&body);
+    if !key.trim().is_empty() {
+        req = req.bearer_auth(key);
+    }
+    let resp = req.send().await.map_err(net_err)?;
     let status = resp.status().as_u16();
     let text = resp.text().await.map_err(net_err)?;
     if !(200..300).contains(&status) {
@@ -499,7 +511,7 @@ fn parse_translation_fallback(content: &str) -> Vec<String> {
 }
 
 pub async fn translate(
-    _provider: &str,
+    provider: &str,
     base: &str,
     model: &str,
     key: &str,
@@ -511,7 +523,7 @@ pub async fn translate(
     if texts.is_empty() {
         return Ok(Vec::new());
     }
-    if key.trim().is_empty() {
+    if key.trim().is_empty() && provider != "custom" {
         return Err("还没有填写翻译服务的 API Key".into());
     }
     let client = http_client(240);
@@ -634,7 +646,7 @@ async fn read_status(resp: reqwest::Response) -> Result<(u16, String), String> {
 }
 
 pub async fn test_asr(provider: &str, base: &str, _model: &str, key: &str) -> Result<String, String> {
-    if key.trim().is_empty() {
+    if key.trim().is_empty() && provider != "custom" {
         return Err("还没有填写 API Key".into());
     }
     if base.trim().is_empty() {
@@ -674,12 +686,11 @@ pub async fn test_asr(provider: &str, base: &str, _model: &str, key: &str) -> Re
         }
         _ => {
             let url = format!("{}/models", base.trim_end_matches('/'));
-            let resp = client
-                .get(url)
-                .bearer_auth(key)
-                .send()
-                .await
-                .map_err(net_err)?;
+            let mut req = client.get(url);
+            if !key.trim().is_empty() {
+                req = req.bearer_auth(key);
+            }
+            let resp = req.send().await.map_err(net_err)?;
             let (status, text) = read_status(resp).await?;
             if (200..300).contains(&status) {
                 Ok("连接成功".into())
@@ -690,8 +701,8 @@ pub async fn test_asr(provider: &str, base: &str, _model: &str, key: &str) -> Re
     }
 }
 
-pub async fn test_llm(base: &str, model: &str, key: &str) -> Result<String, String> {
-    if key.trim().is_empty() {
+pub async fn test_llm(provider: &str, base: &str, model: &str, key: &str) -> Result<String, String> {
+    if key.trim().is_empty() && provider != "custom" {
         return Err("还没有填写 API Key".into());
     }
     if base.trim().is_empty() {

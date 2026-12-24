@@ -21,11 +21,14 @@ function KeyInput({
   hint,
   notify,
   onStatus,
+  optional,
 }: {
   keyRef: string;
   hint: string;
   notify: Notify;
   onStatus: (hasKey: boolean) => void;
+  /** Custom / local servers usually have no API key: allow leaving it empty. */
+  optional?: boolean;
 }) {
   const [status, setStatus] = useState<KeyStatus | null>(null);
   const [editing, setEditing] = useState(false);
@@ -59,15 +62,15 @@ function KeyInput({
 
   const save = async () => {
     const k = value.trim();
-    if (!k) return;
+    if (!k && !optional) return;
     setBusy(true);
     try {
-      const s = await apiKeySet(keyRef, k);
+      const s = k ? await apiKeySet(keyRef, k) : await apiKeyDelete(keyRef);
       setStatus(s);
       onStatus(s.hasKey);
       setEditing(false);
       setValue('');
-      notify('API Key 已保存');
+      notify(k ? 'API Key 已保存' : '已设为无需 Key');
     } catch (e) {
       notify(String(e), 'error');
     } finally {
@@ -109,6 +112,16 @@ function KeyInput({
               删除
             </button>
           </div>
+        ) : optional && !editing ? (
+          <div className="key-saved">
+            <span className="key-none" title="本地或自建服务通常不需要 Key；直接使用接口地址即可">
+              无需 Key
+            </span>
+            <span className="spacer" />
+            <button className="btn sm" onClick={() => setEditing(true)} title="如果服务要求 Key，可在这里填写">
+              填写 Key
+            </button>
+          </div>
         ) : (
           <div className="key-edit">
             <input
@@ -116,7 +129,7 @@ function KeyInput({
               type="password"
               autoComplete="off"
               spellCheck={false}
-              placeholder="粘贴 API Key"
+              placeholder={optional ? '本地服务无需 Key，可留空' : '粘贴 API Key'}
               aria-label="API Key"
               title={hint}
               value={value}
@@ -128,13 +141,13 @@ function KeyInput({
             <button
               className="btn sm primary"
               onClick={save}
-              disabled={busy || !value.trim()}
+              disabled={busy || (!value.trim() && !optional)}
               title={`保存到系统凭据库（${hint}）`}
             >
               {busy ? <Icon name="spinner" size={14} className="spin" /> : null}
               保存
             </button>
-            {status?.hasKey && (
+            {(status?.hasKey || optional) && (
               <button
                 className="btn sm"
                 onClick={() => {
@@ -186,6 +199,7 @@ function ProviderSection({
   notify,
 }: SectionProps) {
   const keyRef = `${kind === 'asr' ? 'asr' : 'tr'}:${preset.id}`;
+  const optional = preset.id === 'custom';
   const [testing, setTesting] = useState(false);
   const [result, setResult] = useState<{ ok: boolean; msg: string } | null>(null);
   const [hasKey, setHasKey] = useState(false);
@@ -274,7 +288,14 @@ function ProviderSection({
         </div>
       </div>
 
-      <KeyInput key={keyRef} keyRef={keyRef} hint={preset.keyHint} notify={notify} onStatus={setHasKey} />
+      <KeyInput
+        key={keyRef}
+        keyRef={keyRef}
+        hint={preset.keyHint}
+        optional={optional}
+        notify={notify}
+        onStatus={setHasKey}
+      />
 
       <details className="advanced" open={!!baseUrl ? true : undefined}>
         <summary>自定义接口地址</summary>
@@ -284,7 +305,7 @@ function ProviderSection({
             key={`${preset.id}-base`}
             className="input mono"
             defaultValue={baseUrl}
-            placeholder={preset.baseUrl || 'https://你的中转地址/v1'}
+            placeholder={preset.baseUrl || (optional ? 'http://127.0.0.1:8000/v1' : 'https://你的中转地址/v1')}
             spellCheck={false}
             aria-label="自定义接口地址"
             title="留空使用官方地址；走中转、代理或本地网关时填写"
@@ -294,7 +315,9 @@ function ProviderSection({
             }}
           />
           <div className="adv-note">
-            留空使用官方地址{preset.baseUrl ? `（${preset.baseUrl}）` : ''}，仅在走中转或本地网关时填写。
+            {optional
+              ? '填本地或自建服务的地址，例如 http://127.0.0.1:8123/v1。'
+              : `留空使用官方地址${preset.baseUrl ? `（${preset.baseUrl}）` : ''}，仅在走中转或本地网关时填写。`}
           </div>
         </div>
       </details>
@@ -306,8 +329,12 @@ function ProviderSection({
             <button
               className="btn sm"
               onClick={test}
-              disabled={testing || !hasKey}
-              title={hasKey ? '向当前服务商发一次最小请求，验证 Key 与地址是否可用' : '请先填写并保存 API Key'}
+              disabled={testing || (!hasKey && !optional)}
+              title={
+                hasKey || optional
+                  ? '向当前服务商发一次最小请求，验证 Key 与地址是否可用'
+                  : '请先填写并保存 API Key'
+              }
             >
               {testing ? <Icon name="spinner" size={13} className="spin" /> : <Icon name="zap" size={13} />}
               {testing ? '测试中…' : '测试连接'}

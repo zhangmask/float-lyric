@@ -1,6 +1,6 @@
 [package]
 name = "float-lyric"
-version = "0.1.0"
+version = "0.1.1"
 description = "FloatLyric — 极简悬浮双语歌词"
 authors = ["FloatLyric"]
 edition = "2021"

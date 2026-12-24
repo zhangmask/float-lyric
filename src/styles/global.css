@@ -2988,6 +2988,17 @@ summary:focus-visible {
   color: var(--ink);
   font-size: 12px;
 }
+.key-none {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  color: var(--ink-2);
+  background: var(--chassis-3);
+  border: 1px solid var(--seam);
+  border-radius: var(--r-sm);
+  padding: 5px 9px;
+}
 .advanced summary {
   font-size: 12px;
   color: var(--label);

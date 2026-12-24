@@ -16,6 +16,16 @@ fn emit(app: &AppHandle, id: &str, stage: &str, percent: u32, message: &str) {
     );
 }
 
+/// Read the stored API key. The `custom` provider may be a local server (Ollama, LM Studio,
+/// Speaches, faster-whisper-server …) that needs no key at all, so a missing key is fine there.
+fn resolve_key(provider: &str, key_ref: &str, what: &str) -> Result<String, String> {
+    match keys::get_key(key_ref) {
+        Ok(k) => Ok(k),
+        Err(_) if provider == "custom" => Ok(String::new()),
+        Err(e) => Err(format!("{e}（请在「设置」里填写{what}）")),
+    }
+}
+
 fn resolve_base(provider: &str, custom: &str) -> String {
     if custom.trim().is_empty() {
         providers::provider_base(provider).to_string()
@@ -65,8 +75,11 @@ pub async fn run_pipeline(
     // 2) ASR via user's provider
     if lines.is_none() {
         let key_ref = format!("asr:{}", settings.asr_provider);
-        let key = keys::get_key(&key_ref)
-            .map_err(|e| format!("{e}（请在「设置」里填写识别服务的 API Key）"))?;
+        let key = resolve_key(
+            &settings.asr_provider,
+            &key_ref,
+            "识别服务的 API Key",
+        )?;
         let base = resolve_base(&settings.asr_provider, &settings.asr_base_url);
         emit(&app, &id, "asr", 28, "正在上传音频并识别（可能需要几十秒）…");
         let path = std::path::Path::new(&song.path);
@@ -113,7 +126,11 @@ pub async fn run_pipeline(
             .collect();
         if !needs.is_empty() {
             let key_ref = format!("tr:{}", settings.translate_provider);
-            match keys::get_key(&key_ref) {
+            match resolve_key(
+                &settings.translate_provider,
+                &key_ref,
+                "翻译服务的 API Key",
+            ) {
                 Err(e) => {
                     warning = Some(format!(
                         "未翻译：{e}。在「设置」里填好翻译服务 Key 后可点「翻译」重试。"
@@ -186,8 +203,11 @@ pub async fn translate_existing(
         });
     }
     let key_ref = format!("tr:{}", settings.translate_provider);
-    let key = keys::get_key(&key_ref)
-        .map_err(|e| format!("{e}（请在「设置」里填写翻译服务的 API Key）"))?;
+    let key = resolve_key(
+        &settings.translate_provider,
+        &key_ref,
+        "翻译服务的 API Key",
+    )?;
     let base = resolve_base(&settings.translate_provider, &settings.translate_base_url);
     emit(&app, &id, "translate", 30, "正在翻译歌词…");
     let texts: Vec<String> = needs.iter().map(|&i| doc.lines[i].text.clone()).collect();

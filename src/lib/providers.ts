@@ -69,11 +69,11 @@ export const ASR_PROVIDERS: ProviderPreset[] = [
   {
     id: 'custom',
     name: '自定义（OpenAI 兼容）',
-    desc: '任何兼容 /audio/transcriptions 的服务：SiliconFlow、自建 Whisper、本地网关等。',
-    models: ['whisper-large-v3', 'FunAudioLLM/SenseVoiceSmall'],
+    desc: '任何兼容 /audio/transcriptions 的服务：本地 Speaches / faster-whisper-server、whisper.cpp server、vLLM、FunASR，或云端 SiliconFlow、自建网关等。返回词级时间戳时自动按停顿断行。',
+    models: ['whisper-large-v3-turbo', 'whisper-large-v3', 'Systran/faster-whisper-large-v3-turbo', 'FunAudioLLM/SenseVoiceSmall'],
     defaultModel: 'whisper-large-v3',
-    price: '以服务商价格为准',
-    keyHint: '填写该服务商的 API Key',
+    price: '本地运行免费；云端或自建以服务商价格为准',
+    keyHint: '本地或自建服务通常无需 Key，可留空；云端服务按其要求填写',
     baseUrl: '',
   },
 ];
@@ -145,11 +145,11 @@ export const TR_PROVIDERS: ProviderPreset[] = [
   {
     id: 'custom',
     name: '自定义（OpenAI 兼容）',
-    desc: '任何兼容 /chat/completions 的服务：Ollama、LM Studio、SiliconFlow、OneAPI 网关等。',
+    desc: '任何兼容 /chat/completions 的服务：本地 Ollama、LM Studio、vLLM，或 SiliconFlow、OneAPI 网关等。',
     models: ['qwen3:8b', 'llama3.3'],
     defaultModel: '',
-    price: '以服务商价格为准',
-    keyHint: '本地服务无需 Key 时随便填一个（如 local）',
+    price: '本地运行免费；云端或自建以服务商价格为准',
+    keyHint: '本地服务无需 Key，可留空；云端服务按其要求填写',
     baseUrl: '',
   },
 ];

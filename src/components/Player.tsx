@@ -378,11 +378,20 @@ export function Player(props: Props) {
                 导入字幕
               </button>
             </div>
-            {asrKey && !asrKey.hasKey && (
+            {asrKey && !asrKey.hasKey && settings.asrProvider !== 'custom' && (
               <div className="notice">
                 <Icon name="key" size={13} />
                 <span>未配置识别 Key</span>
                 <button className="link-btn" onClick={props.onOpenSettings} title="打开设置填写 API Key">
+                  去设置 →
+                </button>
+              </div>
+            )}
+            {asrKey && !asrKey.hasKey && settings.asrProvider === 'custom' && !settings.asrBaseUrl.trim() && (
+              <div className="notice">
+                <Icon name="key" size={13} />
+                <span>未填写识别接口地址</span>
+                <button className="link-btn" onClick={props.onOpenSettings} title="打开设置填写本地或自建识别服务地址">
                   去设置 →
                 </button>
               </div>

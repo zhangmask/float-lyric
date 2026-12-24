@@ -291,7 +291,12 @@ async fn test_connection(
     model: String,
     key_ref: String,
 ) -> Result<String, String> {
-    let key = keys::get_key(&key_ref)?;
+    let key = match keys::get_key(&key_ref) {
+        Ok(k) => k,
+        // Local / self-hosted custom endpoints usually have no API key.
+        Err(_) if provider == "custom" => String::new(),
+        Err(e) => return Err(e),
+    };
     let base = if base_url.trim().is_empty() {
         providers::provider_base(&provider).to_string()
     } else {
@@ -302,7 +307,7 @@ async fn test_connection(
     }
     match kind.as_str() {
         "asr" => providers::test_asr(&provider, &base, &model, &key).await,
-        "translate" => providers::test_llm(&base, &model, &key).await,
+        "translate" => providers::test_llm(&provider, &base, &model, &key).await,
         _ => Err("未知的连接类型".into()),
     }
 }
