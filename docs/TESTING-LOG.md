@@ -191,6 +191,13 @@ float-lyric/
 
 ## 已知限制与实测范围
 
+- **多语种实测第二批：中文 / 日语 / 韩语 / 葡萄牙语 / 俄语（2026-12-24，v0.1.2 本地服务器 + large-v3-turbo 关 VAD，自动检测语种全部正确）**：
+  - 语料：archive.org 录音室专辑 + LRCLIB 同步歌词，15 首。中文 3 首：周杰伦《夜曲》CER 46.6%、《一路向北》55.4%、《发如雪》65.9%（已用 OpenCC 繁转简；另有「优优独播剧场…作词李宗盛」开场幻觉）；中文歌整体不可用，建议云端识别。
+  - 日语 3 首：宇多田ヒカル《First Love》15.8%、《Movin' on without you》29.3%、《甘いワナ》92.6%（结尾 50 s 空段重复幻觉「I see a red door…」+「ご視聴ありがとうございました」，截掉尾奏仍 47%；前奏幻觉「作詞・作曲・編曲 初音ミク」）。慢歌可用，快歌不稳。
+  - 韩语 3 首：BTS《피 땀 눈물》WER 44.7% / CER 42.4%、BTS《Danger》61.5% / 34.2%、TWICE《CHEER UP》36.0% / 25.4%；英文混句与说唱段错误多，逐句不可靠。
+  - 葡萄牙语 3 首：Legião Urbana《Tempo Perdido》11.1% / 13.1%（去掉开场幻觉「legenda adriana zanotto」后 CER 4.9%）、《Eduardo e Mônica》12.2% / 9.1%、《Monte Castelo》10.1% / 6.7%——可用。
+  - 俄语 3 首：Кино《Группа крови》23.6% / 21.6%（去掉「Субтитры создавал DimaTorzok」后 WER 16.5%）、《Спокойная ночь》表面 61.0% / 68.5%，但 LRCLIB 真值缺最后一段主歌，只比真值覆盖段 CER 1.2%，另有「Продолжение следует…」与结尾字幕组幻觉；《Пачка сигарет》24.0% / 20.0%（歌词中间插入「субтитры сделал dimatorzok」幻觉）。俄语识别本身很好，痛点是固定的字幕组/预告幻觉，需要人工删行。
+  - 工具：`D:\tmp\fl-local-asr\setup_new_langs.py`（下载 + LRCLIB 真值）、`bench_clean.py`（新增 SONGS、中文/日文 WER 置 n/a 只算 CER）、`rescore_cjk.py`（OpenCC t2s 重算中文 CER）、`adjust_v3.py`（去掉幻觉段后的调整值）；结果 `langs/bench-clean-v3.json`、`raw-clean-v3-*.json`、日志 `bench-clean-v3.log`。本轮无应用代码改动，仅更新文档与 README 多语种表。
 - **v0.1.2 多语种实测与语种检测修复（2026-12-24，正式安装版，清空数据后通过）**：
   - 动机：验证本地识别不只在英语上准。用 archive.org 干净录音室音频 + LRCLIB 同步歌词作真值，`whisper-large-v3-turbo`（faster-whisper CPU int8、20 线程、VAD 关）实测德/意/西/法/阿各 2–4 首真实歌曲。结果表与解读见根目录 README「多语种真实歌曲实测」。
   - 结论：德/意 2–7% WER（Rammstein《Ohne dich》2.0%、Mahmood《Soldi》5.7%、Toto Cutugno《L'Italiano》7.2%）；西语 10–33%（Maná 10.3%、Juanes 14.3%、BVSC《Chan Chan》26.2%、Manu Chao 32.8%）；法语 20.7–27.9%（副歌重复被压成「papa」）；阿拉伯语 64.6–75.2% / CER 27.7–50.4%（Amr Diab、Hussain Al Jassmi、Fairuz），夹带「订阅频道」「感谢观看」等幻觉，本地 Whisper 的阿拉伯语基本不可用。英语参照 0.5%。
