@@ -3444,3 +3444,196 @@ html[data-motion='off'] *::after {
   transition-duration: 0.01ms !important;
   scroll-behavior: auto !important;
 }
+
+/* ---- Player-first shell (v10) ------------------------------------------- */
+/* The song list is no longer a permanent column: the window is one lyric
+   display, a small library key, and prev/next keys on the deck. */
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.main {
+  flex: 1;
+  min-height: 0;
+}
+
+.brand.mini {
+  padding: 0;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.brand.mini .brand-name {
+  font-size: 14px;
+  letter-spacing: 0.06em;
+}
+
+.player-header-inner {
+  gap: 12px;
+}
+.ph-title {
+  margin-left: 4px;
+}
+
+.lib-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  flex-shrink: 0;
+  border: 1px solid var(--seam);
+  border-radius: var(--r);
+  background: var(--chassis-2);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: var(--shadow-key);
+  transition:
+    background var(--dur-1) var(--ease),
+    border-color var(--dur-1) var(--ease),
+    box-shadow var(--dur-1) var(--ease),
+    transform var(--dur-1) var(--ease);
+}
+.lib-btn:hover {
+  background: #dedad2;
+  border-color: var(--seam-2);
+}
+.lib-btn:active {
+  background: var(--chassis-3);
+  box-shadow: var(--shadow-key-down);
+  transform: translateY(1px);
+}
+.lib-count {
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--label);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Prev / next track keys sit at the ends of the deck; dim when the library has one song. */
+.ctrl-group .icon-btn:disabled {
+  opacity: 0.35;
+  box-shadow: none;
+  cursor: default;
+}
+.ctrl-group .icon-btn:disabled:hover {
+  background: var(--chassis-2);
+  color: var(--ink-2);
+}
+
+.player > .standby-screen {
+  margin: var(--gutter) auto 14px;
+}
+
+/* ---- Library drawer ----------------------------------------------------- */
+
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(21, 22, 26, 0.26);
+  animation: backdrop-in var(--dur-2) var(--ease);
+}
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.library-drawer {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 61;
+  width: min(316px, calc(100vw - 48px));
+  display: flex;
+  flex-direction: column;
+  padding: 18px 14px 14px;
+  background: var(--chassis);
+  box-shadow: 14px 0 40px rgba(21, 22, 26, 0.22);
+  animation: drawer-in var(--dur-3) var(--ease);
+}
+@keyframes drawer-in {
+  from {
+    transform: translateX(-14px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.lib-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 4px 10px;
+}
+.lib-title {
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--label);
+}
+.lib-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.lib-act,
+.lib-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  border: 1px solid var(--seam);
+  border-radius: var(--r);
+  background: var(--chassis-2);
+  color: var(--ink);
+  box-shadow: var(--shadow-key);
+  transition:
+    background var(--dur-1) var(--ease),
+    border-color var(--dur-1) var(--ease),
+    box-shadow var(--dur-1) var(--ease),
+    transform var(--dur-1) var(--ease);
+}
+.lib-act {
+  gap: 5px;
+  padding: 0 9px;
+  font-size: 11.5px;
+  font-weight: 500;
+}
+.lib-close {
+  width: 28px;
+  padding: 0;
+}
+.lib-act:hover,
+.lib-close:hover {
+  background: #dedad2;
+  border-color: var(--seam-2);
+}
+.lib-act:active,
+.lib-close:active {
+  background: var(--chassis-3);
+  box-shadow: var(--shadow-key-down);
+  transform: translateY(1px);
+}
+.library-drawer .song-list {
+  flex: 1;
+  min-height: 0;
+  margin: 0 -4px;
+  padding: 0 4px;
+}

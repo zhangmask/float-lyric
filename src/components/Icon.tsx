@@ -25,6 +25,32 @@ const PATHS: Record<string, ReactNode> = {
       <rect x="16.8" y="6.5" width="2" height="11" rx="1" fill="currentColor" stroke="none" />
     </>
   ),
+  back10: (
+    <>
+      <path d="M3.8 12a8.2 8.2 0 1 0 8.2-8.2 8.9 8.9 0 0 0-6.1 2.5L3.8 8.3" />
+      <path d="M3.8 3.8v4.5h4.5" />
+      <text x="12" y="14.8" textAnchor="middle" fontSize="7.2" fontWeight="600" fill="currentColor" stroke="none">
+        10
+      </text>
+    </>
+  ),
+  fwd10: (
+    <>
+      <path d="M20.2 12a8.2 8.2 0 1 1-8.2-8.2 8.9 8.9 0 0 1 6.1 2.5l2.1 2.2" />
+      <path d="M20.2 3.8v4.5h-4.5" />
+      <text x="12" y="14.8" textAnchor="middle" fontSize="7.2" fontWeight="600" fill="currentColor" stroke="none">
+        10
+      </text>
+    </>
+  ),
+  list: (
+    <>
+      <path d="M9 7h11M9 12h11M9 17h11" />
+      <circle cx="4.8" cy="7" r="1.05" fill="currentColor" stroke="none" />
+      <circle cx="4.8" cy="12" r="1.05" fill="currentColor" stroke="none" />
+      <circle cx="4.8" cy="17" r="1.05" fill="currentColor" stroke="none" />
+    </>
+  ),
   card: (
     <>
       <rect x="3.5" y="5" width="17" height="14" rx="3" />

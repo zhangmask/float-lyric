@@ -6,6 +6,7 @@ import { Editor } from './Editor';
 import { JobInline, JobStage } from './JobCard';
 import { Icon } from './Icon';
 import { Confirm } from './Confirm';
+import { BrandMark } from './Brand';
 
 interface Props {
   song: SongView;
@@ -18,7 +19,11 @@ interface Props {
   activeIndex: number;
   overlayOpen: boolean;
   speed: number;
+  libraryCount: number;
   onTogglePlay: () => void;
+  onPrev: () => void;
+  onNext: () => void;
+  onOpenLibrary: () => void;
   onSeek: (ms: number) => void;
   onSkip: (deltaMs: number) => void;
   onCycleSpeed: () => void;
@@ -97,6 +102,7 @@ export function Player(props: Props) {
   const offset = doc?.offsetMs ?? 0;
   const pct = durationMs > 0 ? Math.min(100, (currentMs / durationMs) * 100) : 0;
   const speedText = `${props.speed}×`;
+  const canSwitch = props.libraryCount > 1;
 
   const metaBits: string[] = [];
   if (song.artist) metaBits.push(song.artist);
@@ -117,6 +123,20 @@ export function Player(props: Props) {
     <section className="player">
       <header className="player-header">
         <div className="container player-header-inner">
+          <div className="brand mini" title="浮词 FloatLyric">
+            <BrandMark size={26} />
+            <span className="brand-name">浮词</span>
+          </div>
+          <button
+            className="lib-btn"
+            onClick={props.onOpenLibrary}
+            title="曲目列表（切换歌曲、导入、移除）"
+            aria-label="曲目列表"
+          >
+            <Icon name="list" size={15} />
+            <span>曲目</span>
+            <span className="lib-count">{props.libraryCount}</span>
+          </button>
           <div className="ph-title">
             <h1 title={songDisplayTitle(song)}>{songDisplayTitle(song)}</h1>
             <div className="ph-meta" title={metaTitle}>
@@ -311,6 +331,15 @@ export function Player(props: Props) {
                 )}
               </div>
             )}
+
+            <button
+              className="tb-btn icon"
+              onClick={props.onOpenSettings}
+              title="设置（识别、翻译、悬浮字幕）"
+              aria-label="设置"
+            >
+              <Icon name="sliders" size={15} />
+            </button>
           </div>
         </div>
       </header>
@@ -406,11 +435,20 @@ export function Player(props: Props) {
           <div className="ctrl-group">
             <button
               className="icon-btn"
+              onClick={props.onPrev}
+              disabled={!canSwitch}
+              title="上一首"
+              aria-label="上一首"
+            >
+              <Icon name="skipBack" size={15} />
+            </button>
+            <button
+              className="icon-btn"
               onClick={() => props.onSkip(-10000)}
               title="后退 10 秒（←）"
               aria-label="后退 10 秒"
             >
-              <Icon name="skipBack" size={15} />
+              <Icon name="back10" size={18} />
             </button>
             <button
               className="play-btn"
@@ -427,6 +465,15 @@ export function Player(props: Props) {
               onClick={() => props.onSkip(10000)}
               title="前进 10 秒（→）"
               aria-label="前进 10 秒"
+            >
+              <Icon name="fwd10" size={18} />
+            </button>
+            <button
+              className="icon-btn"
+              onClick={props.onNext}
+              disabled={!canSwitch}
+              title="下一首"
+              aria-label="下一首"
             >
               <Icon name="skipFwd" size={15} />
             </button>

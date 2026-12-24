@@ -49,19 +49,46 @@ import { Confirm } from './components/Confirm';
 const SPEEDS = [1, 1.25, 1.5, 0.75];
 const AUDIO_RE = /\.(mp3|flac|wav|m4a|ogg|aac|opus|wma|aiff|aif)$/i;
 
-function EmptyState({ onImport }: { onImport: () => void }) {
+function EmptyState({
+  onImport,
+  onOpenSettings,
+}: {
+  onImport: () => void;
+  onOpenSettings: () => void;
+}) {
   return (
-    <div className="screen">
-      <div className="empty">
-        <h1 className="empty-title">导入一首歌开始</h1>
-        <p className="empty-desc">把歌曲拖进窗口，或点击下方按钮导入</p>
-        <button className="btn primary" onClick={onImport} title="导入本地歌曲（可多选）">
-          <Icon name="plus" size={16} />
-          导入歌曲
-        </button>
-        <div className="empty-formats">支持 MP3 · FLAC · WAV · M4A · OGG · AIFF</div>
+    <section className="player">
+      <header className="player-header">
+        <div className="container player-header-inner">
+          <div className="brand mini" title="浮词 FloatLyric">
+            <BrandMark size={26} />
+            <span className="brand-name">浮词</span>
+          </div>
+          <div className="ph-title" />
+          <div className="toolbar">
+            <button
+              className="tb-btn icon"
+              onClick={onOpenSettings}
+              title="设置（识别、翻译、悬浮字幕）"
+              aria-label="设置"
+            >
+              <Icon name="sliders" size={15} />
+            </button>
+          </div>
+        </div>
+      </header>
+      <div className="screen standby-screen">
+        <div className="empty">
+          <h1 className="empty-title">导入一首歌开始</h1>
+          <p className="empty-desc">把歌曲拖进窗口，或点击下方按钮导入</p>
+          <button className="btn primary" onClick={onImport} title="导入本地歌曲（可多选）">
+            <Icon name="plus" size={16} />
+            导入歌曲
+          </button>
+          <div className="empty-formats">支持 MP3 · FLAC · WAV · M4A · OGG · AIFF</div>
+        </div>
       </div>
-    </div>
+    </section>
   );
 }
 
@@ -71,6 +98,7 @@ function MainApp() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [doc, setDoc] = useState<SubtitleDoc | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [libraryOpen, setLibraryOpen] = useState(false);
   const [job, setJob] = useState<JobProgress | null>(null);
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const [overlayOpenState, setOverlayOpenState] = useState(false);
@@ -82,6 +110,7 @@ function MainApp() {
   const [dropActive, setDropActive] = useState(false);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const autoplayRef = useRef(false);
   const jobIdRef = useRef<string | null>(null);
   const payloadRef = useRef<LinePayload>({
     text: '',
@@ -240,13 +269,18 @@ function MainApp() {
     setCurrentMs(0);
     const current = songsRef.current.find((s) => s.id === selectedId);
     setDurationMs(current?.durationMs ?? 0);
+    // Auto-advance / prev / next while playing should keep playing.
+    const shouldPlay = autoplayRef.current;
+    autoplayRef.current = false;
     if (!a) return;
     if (inTauri() && current) {
       a.src = convertSrc(current.path);
       a.load();
+      if (shouldPlay) a.play().catch(() => {});
     } else {
       a.removeAttribute('src');
       a.load();
+      if (shouldPlay) setPlaying(true);
     }
   }, [selectedId]);
 
@@ -344,11 +378,39 @@ function MainApp() {
 
   const skipBy = useCallback((deltaMs: number) => seek(currentMs + deltaMs), [seek, currentMs]);
 
+  // Pick a song; keeps playing when the caller was playing (drawer, prev/next, auto-advance).
+  const selectSong = useCallback((id: string, autoplay: boolean) => {
+    if (id === selectedIdRef.current) return;
+    autoplayRef.current = autoplay;
+    setSelectedId(id);
+  }, []);
+
+  const stepSong = useCallback(
+    (dir: 1 | -1) => {
+      const list = songsRef.current;
+      if (list.length < 2) return;
+      let idx = list.findIndex((s) => s.id === selectedIdRef.current);
+      if (idx < 0) idx = dir > 0 ? -1 : 0;
+      const next = list[(idx + dir + list.length) % list.length];
+      selectSong(next.id, playing);
+    },
+    [selectSong, playing],
+  );
+
+  useEffect(() => {
+    if (!libraryOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLibraryOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [libraryOpen]);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
       if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
-      if (settingsOpen || !selectedIdRef.current) return;
+      if (settingsOpen || libraryOpen || !selectedIdRef.current) return;
       if (e.code === 'Space') {
         e.preventDefault();
         togglePlay();
@@ -362,7 +424,7 @@ function MainApp() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [togglePlay, skipBy, settingsOpen]);
+  }, [togglePlay, skipBy, settingsOpen, libraryOpen]);
 
   // ---- Library actions ----
   const importPaths = useCallback(
@@ -382,6 +444,7 @@ function MainApp() {
         if (added) {
           setSelectedId(added.id);
           setSettingsOpen(false);
+          setLibraryOpen(false);
         }
         if (list.length > prevIds.size) notify(added ? `已导入「${songDisplayTitle(added)}」` : '已导入到媒体库');
         else notify('这些歌曲已经在媒体库中了');
@@ -424,10 +487,15 @@ function MainApp() {
   const removeSongAction = useCallback(
     async (id: string) => {
       try {
+        const oldList = songsRef.current;
+        const oldIdx = oldList.findIndex((s) => s.id === id);
         const list = await removeSong(id);
         songsRef.current = list;
         setSongs(list);
-        if (selectedIdRef.current === id) setSelectedId(list[0]?.id ?? null);
+        if (selectedIdRef.current === id) {
+          const neighbor = list[Math.min(Math.max(oldIdx, 0), Math.max(list.length - 1, 0))] ?? null;
+          setSelectedId(neighbor?.id ?? null);
+        }
         notify('已从媒体库移除（原文件未删除）');
       } catch (e) {
         notify(String(e), 'error');
@@ -645,77 +713,22 @@ function MainApp() {
         }}
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
-        onEnded={() => setPlaying(false)}
+        onEnded={() => {
+          setPlaying(false);
+          // Finished a track: roll on to the next one if there is one.
+          const list = songsRef.current;
+          const idx = list.findIndex((s) => s.id === selectedIdRef.current);
+          if (idx >= 0 && idx + 1 < list.length) {
+            autoplayRef.current = true;
+            setSelectedId(list[idx + 1].id);
+          }
+        }}
         onError={() => {
           if (inTauri() && selectedIdRef.current) {
             notify('音频加载失败：请确认原文件还在原位置，或重新导入', 'error');
           }
         }}
       />
-
-      <aside className="sidebar">
-        <div className="brand" title="浮词 FloatLyric">
-          <BrandMark size={30} />
-          <div className="brand-text">
-            <span className="brand-name">浮词</span>
-            <span className="brand-sub">FloatLyric</span>
-          </div>
-        </div>
-
-        <div className="side-head">
-          <span>曲目{songs.length > 0 ? ` · ${songs.length}` : ''}</span>
-          <button className="link-btn" onClick={importAudio} title="导入本地歌曲（可多选）">
-            <Icon name="plus" size={12} />
-            导入
-          </button>
-        </div>
-
-        <ul className="song-list">
-          {songs.map((s) => {
-            const state = !s.hasSubtitle ? 'none' : s.hasTranslation ? 'bilingual' : 'plain';
-            const stateText = !s.hasSubtitle ? '未识别' : s.hasTranslation ? '已翻译' : '仅原文';
-            return (
-              <li
-                key={s.id}
-                className={`song-item ${s.id === selectedId ? 'active' : ''}`}
-                onClick={() => {
-                  setSelectedId(s.id);
-                  setSettingsOpen(false);
-                }}
-              >
-                <div className="song-text" title={`${songDisplayTitle(s)}${s.artist ? ' — ' + s.artist : ''} · ${stateText}`}>
-                  <div className="song-title">{songDisplayTitle(s)}</div>
-                  <div className="song-artist">{s.artist || '未知歌手'}</div>
-                </div>
-                <i className={`song-state ${state}`} title={stateText} />
-                <button
-                  className="song-remove"
-                  title="从媒体库移除（不删除文件）"
-                  aria-label="从媒体库移除"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setConfirmRemove(s);
-                  }}
-                >
-                  <Icon name="x" size={13} />
-                </button>
-              </li>
-            );
-          })}
-          {songs.length === 0 && <li className="side-empty">还没有曲目</li>}
-        </ul>
-
-        <div className="side-foot">
-          <button
-            className="side-btn"
-            onClick={() => setSettingsOpen(true)}
-            title="识别、翻译与悬浮字幕设置"
-          >
-            <Icon name="sliders" size={15} />
-            设置
-          </button>
-        </div>
-      </aside>
 
       <main className="main">
         {song ? (
@@ -730,7 +743,11 @@ function MainApp() {
             activeIndex={focusIndex}
             overlayOpen={overlayOpenState}
             speed={speed}
+            libraryCount={songs.length}
             onTogglePlay={togglePlay}
+            onPrev={() => stepSong(-1)}
+            onNext={() => stepSong(1)}
+            onOpenLibrary={() => setLibraryOpen(true)}
             onSeek={seek}
             onSkip={skipBy}
             onCycleSpeed={() =>
@@ -749,9 +766,72 @@ function MainApp() {
             onDeleteSubtitle={deleteSubtitleAction}
           />
         ) : (
-          <EmptyState onImport={importAudio} />
+          <EmptyState onImport={importAudio} onOpenSettings={() => setSettingsOpen(true)} />
         )}
       </main>
+
+      {libraryOpen && (
+        <>
+          <div className="drawer-backdrop" onClick={() => setLibraryOpen(false)} />
+          <aside className="library-drawer" role="dialog" aria-label="曲目列表">
+            <div className="lib-head">
+              <span className="lib-title">曲目 · {songs.length}</span>
+              <div className="lib-head-actions">
+                <button className="lib-act" onClick={importAudio} title="导入本地歌曲（可多选）">
+                  <Icon name="plus" size={13} />
+                  导入
+                </button>
+                <button
+                  className="lib-close"
+                  onClick={() => setLibraryOpen(false)}
+                  title="关闭"
+                  aria-label="关闭"
+                >
+                  <Icon name="x" size={14} />
+                </button>
+              </div>
+            </div>
+            <ul className="song-list">
+              {songs.map((s) => {
+                const state = !s.hasSubtitle ? 'none' : s.hasTranslation ? 'bilingual' : 'plain';
+                const stateText = !s.hasSubtitle ? '未识别' : s.hasTranslation ? '已翻译' : '仅原文';
+                return (
+                  <li
+                    key={s.id}
+                    className={`song-item ${s.id === selectedId ? 'active' : ''}`}
+                    onClick={() => {
+                      selectSong(s.id, playing);
+                      setLibraryOpen(false);
+                      setSettingsOpen(false);
+                    }}
+                  >
+                    <div
+                      className="song-text"
+                      title={`${songDisplayTitle(s)}${s.artist ? ' — ' + s.artist : ''} · ${stateText}`}
+                    >
+                      <div className="song-title">{songDisplayTitle(s)}</div>
+                      <div className="song-artist">{s.artist || '未知歌手'}</div>
+                    </div>
+                    <i className={`song-state ${state}`} title={stateText} />
+                    <button
+                      className="song-remove"
+                      title="从媒体库移除（不删除文件）"
+                      aria-label="从媒体库移除"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setConfirmRemove(s);
+                      }}
+                    >
+                      <Icon name="x" size={13} />
+                    </button>
+                  </li>
+                );
+              })}
+              {songs.length === 0 && <li className="side-empty">还没有曲目</li>}
+            </ul>
+          </aside>
+        </>
+      )}
 
       {settingsOpen && (
         <Settings
