@@ -12,6 +12,7 @@ import type {
 import { DEFAULT_OVERLAY, DEFAULT_SETTINGS } from './lib/types';
 import { applyMotion } from './lib/motion';
 import { songDisplayTitle } from './lib/format';
+import { cueSelection, watchSrtClock } from './lib/subtitleTiming';
 import {
   broadcast,
   convertSrc,
@@ -323,19 +324,17 @@ function MainApp() {
     }
   }, [currentMs, playing, durationMs]);
 
-  // ---- Active lyric line ----
-  const activeIndex = useMemo(() => {
-    if (!doc || doc.lines.length === 0) return -1;
-    let idx = -1;
-    for (let i = 0; i < doc.lines.length; i++) {
-      if (doc.lines[i].t + doc.offsetMs <= currentMs) idx = i;
-      else break;
-    }
-    return idx;
-  }, [doc, currentMs]);
+  // Keep the existing progress cadence; additionally sample at SRT cue edges.
+  useEffect(() => {
+    const media = audioRef.current;
+    if (!inTauri() || !playing || !media || doc?.source !== 'import:srt') return;
+    return watchSrtClock(media, doc, setCurrentMs);
+  }, [playing, doc, selectedId]);
 
-  // Before playback starts (or before the first line), spotlight the first line
-  const focusIndex = activeIndex >= 0 ? activeIndex : doc && doc.lines.length > 0 ? 0 : -1;
+  // ---- Active lyric line ----
+  const { activeIndex, highlightIndex, focusIndex } = useMemo(
+    () => cueSelection(doc, currentMs), [doc, currentMs],
+  );
 
   // ---- Push current line to overlay window ----
   useEffect(() => {
@@ -799,7 +798,8 @@ function MainApp() {
             playing={playing}
             currentMs={currentMs}
             durationMs={durationMs}
-            activeIndex={focusIndex}
+            activeIndex={highlightIndex}
+            focusIndex={focusIndex}
             overlayOpen={overlayOpenState}
             speed={speed}
             libraryCount={songs.length}

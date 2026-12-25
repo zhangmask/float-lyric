@@ -195,7 +195,8 @@ function exportContent(doc: SubtitleDoc, format: string): string {
     return doc.lines
       .map((l, i) => {
         const t0 = Math.max(0, l.t + doc.offsetMs);
-        const t1 = Math.max(t0 + 1000, l.end + doc.offsetMs);
+        const shiftedEnd = Math.max(0, l.end + doc.offsetMs);
+        const t1 = shiftedEnd > t0 ? shiftedEnd : t0 + 3000;
         return `${i + 1}\n${fmtSrt(t0)} --> ${fmtSrt(t1)}\n${l.text}\n${l.translation}\n`;
       })
       .join('\n');

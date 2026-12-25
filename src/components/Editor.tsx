@@ -1,14 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import type { Line, SubtitleDoc } from '../lib/types';
-import { fmtLrcStamp, parseStamp } from '../lib/format';
+import type { SubtitleDoc } from '../lib/types';
+import { appendEditorRow, editedCueLines, editorRows, type EditableCue } from '../lib/subtitleTiming';
 import { Icon } from './Icon';
 import { Confirm } from './Confirm';
-
-interface Row {
-  t: string;
-  text: string;
-  translation: string;
-}
 
 interface Props {
   doc: SubtitleDoc;
@@ -17,23 +11,17 @@ interface Props {
 }
 
 export function Editor({ doc, onClose, onSave }: Props) {
-  const [rows, setRows] = useState<Row[]>(() =>
-    doc.lines.map((l) => ({ t: fmtLrcStamp(l.t), text: l.text, translation: l.translation })),
-  );
+  const [rows, setRows] = useState<EditableCue[]>(() => editorRows(doc.lines));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const baseline = useRef(JSON.stringify(rows));
   const dirty = JSON.stringify(rows) !== baseline.current;
 
-  const update = (i: number, patch: Partial<Row>) =>
+  const update = (i: number, patch: Partial<EditableCue>) =>
     setRows((rs) => rs.map((r, k) => (k === i ? { ...r, ...patch } : r)));
   const remove = (i: number) => setRows((rs) => rs.filter((_, k) => k !== i));
-  const addRow = () =>
-    setRows((rs) => {
-      const last = rs.length ? (parseStamp(rs[rs.length - 1].t) ?? 0) : 0;
-      return [...rs, { t: fmtLrcStamp(Math.max(0, last + 4000)), text: '', translation: '' }];
-    });
+  const addRow = () => setRows((rs) => appendEditorRow(rs, doc.source));
 
   const requestClose = () => {
     if (dirty) setConfirmDiscard(true);
@@ -55,23 +43,13 @@ export function Editor({ doc, onClose, onSave }: Props) {
 
   const save = async () => {
     setError(null);
-    const lines: Line[] = [];
-    for (let i = 0; i < rows.length; i++) {
-      const r = rows[i];
-      const t = parseStamp(r.t);
-      if (t === null) {
-        setError(`第 ${i + 1} 行时间格式不对，应像 01:23.45`);
-        return;
-      }
-      if (!r.text.trim() && !r.translation.trim()) continue;
-      lines.push({ t, end: 0, text: r.text.trim(), translation: r.translation.trim() });
-    }
-    if (lines.length === 0) {
-      setError('至少要保留一行字幕');
+    const result = editedCueLines(doc, rows);
+    if (result.error !== undefined) {
+      setError(result.error);
       return;
     }
     setSaving(true);
-    const ok = await onSave({ ...doc, lines });
+    const ok = await onSave({ ...doc, lines: result.lines });
     setSaving(false);
     if (ok) onClose();
   };
@@ -105,7 +83,7 @@ export function Editor({ doc, onClose, onSave }: Props) {
                   className="ed-time"
                   value={r.t}
                   spellCheck={false}
-                  title="时间戳 mm:ss.xx"
+                  title="时间戳 mm:ss.xx 或 mm:ss.xxx"
                   aria-label="时间戳"
                   onChange={(e) => update(i, { t: e.target.value })}
                 />

@@ -21,6 +21,7 @@ interface Props {
   currentMs: number;
   durationMs: number;
   activeIndex: number;
+  focusIndex: number;
   overlayOpen: boolean;
   speed: number;
   libraryCount: number;
@@ -45,7 +46,7 @@ interface Props {
 }
 
 export function Player(props: Props) {
-  const { song, doc, settings, job, playing, currentMs, durationMs, activeIndex, overlayOpen } = props;
+  const { song, doc, settings, job, playing, currentMs, durationMs, activeIndex, focusIndex, overlayOpen } = props;
   const [menuOpen, setMenuOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -72,7 +73,7 @@ export function Player(props: Props) {
   const followRef = useRef<{ id: string; index: number } | null>(null);
   useLayoutEffect(() => {
     const pane = listRef.current;
-    const row = pane?.querySelector<HTMLElement>(`[data-idx="${activeIndex}"]`);
+    const row = pane?.querySelector<HTMLElement>(`[data-idx="${focusIndex}"]`);
     if (!pane || !row) return;
     const last = followRef.current;
     const reduced = document.documentElement.dataset.motion === 'off' ||
@@ -83,8 +84,8 @@ export function Player(props: Props) {
       const inset = Math.max(8, (pane.clientHeight - row.offsetHeight) / 2);
       pane.scrollTo({ top: Math.max(0, top - inset), behavior: smooth ? 'smooth' : 'instant' });
     };
-    center(Boolean(last && last.id === song.id && last.index + 1 === activeIndex && !reduced));
-    followRef.current = { id: song.id, index: activeIndex };
+    center(Boolean(last && last.id === song.id && last.index + 1 === focusIndex && !reduced));
+    followRef.current = { id: song.id, index: focusIndex };
     let width = pane.clientWidth, height = pane.clientHeight;
     const observer = new ResizeObserver(() => {
       if (pane.clientWidth !== width || pane.clientHeight !== height) {
@@ -93,7 +94,7 @@ export function Player(props: Props) {
     });
     observer.observe(pane);
     return () => observer.disconnect();
-  }, [activeIndex, doc, song.id]);
+  }, [activeIndex, focusIndex, doc, song.id]);
 
   useEffect(() => {
     setMenuOpen(false); setExportOpen(false); setEditing(false); setConfirmKind(null);

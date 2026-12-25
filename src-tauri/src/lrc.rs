@@ -322,3 +322,65 @@ pub fn parse_timestamped_lines(text: &str) -> Vec<Line> {
     }
     finalize_lines(lines)
 }
+#[cfg(test)]
+mod cue_timing_tests {
+    use super::*;
+    use std::{path::PathBuf, sync::atomic::{AtomicUsize, Ordering}};
+    static NEXT: AtomicUsize = AtomicUsize::new(0);
+    const ID: &str = "0123456789abcdef0123456789abcdef01234567";
+    struct Fixture(PathBuf);
+    impl Fixture {
+        fn new() -> Self {
+            let path = std::env::temp_dir().join(format!(
+                "float-srt-cues-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)
+            ));
+            std::fs::create_dir(&path).unwrap();
+            Self(path)
+        }
+    }
+    impl Drop for Fixture {
+        fn drop(&mut self) { let _ = std::fs::remove_dir_all(&self.0); }
+    }
+    fn intervals(lines: &[Line]) -> Vec<(u64, u64)> {
+        lines.iter().map(|l| (l.t, l.end)).collect()
+    }
+
+    #[test]
+    fn srt_import_text_edit_offset_reopen_and_export_preserve_explicit_intervals() {
+        let raw = "1\n00:00:01,000 --> 00:00:03,000\nCue A\n甲\n\n2\n00:00:04,000 --> 00:00:07,000\nCue B\n乙\n\n3\n00:00:08,003 --> 00:00:08,115\nCue C\n丙\n";
+        let mut doc = SubtitleDoc { version: 1, hash: ID.into(), source: "import:srt".into(),
+            lines: parse_srt(raw), ..Default::default() };
+        let expected = vec![(1000,3000),(4000,7000),(8003,8115)];
+        assert_eq!(intervals(&doc.lines), expected);
+        doc.lines[1].translation = "Edited translation".into();
+        doc.offset_ms = 200;
+        // This is the same finalize + storage path used by save_subtitle.
+        doc.lines = finalize_lines(doc.lines);
+        let fixture = Fixture::new();
+        crate::storage::save_subtitle(&fixture.0, &doc).unwrap();
+        let loaded = crate::storage::load_subtitle_checked(&fixture.0, ID).unwrap().unwrap();
+        assert_eq!(intervals(&loaded.lines), expected);
+        assert_eq!(loaded.offset_ms, 200);
+        assert_eq!(loaded.lines[1].translation, "Edited translation");
+        let export = to_srt(&loaded);
+        assert!(export.contains("00:00:01,200 --> 00:00:03,200"));
+        assert!(export.contains("00:00:04,200 --> 00:00:07,200"));
+        assert!(export.contains("00:00:08,203 --> 00:00:08,315"));
+        assert_eq!(intervals(&parse_srt(&export)), vec![(1200,3200),(4200,7200),(8203,8315)]);
+    }
+
+    #[test]
+    fn lrc_inference_and_srt_retime_normalization_remain_compatible() {
+        let mut lines = parse_lrc("[00:01.00]Cue A\n[00:01.00]甲\n[00:04.00]Cue B\n[00:09.00]Cue C");
+        assert_eq!(intervals(&lines), vec![(1000,4000),(4000,9000),(9000,13000)]);
+        assert_eq!(lines[0].translation, "甲");
+        // A structural LRC edit supplies new start-derived bounds.
+        lines.remove(1);
+        for l in &mut lines { l.end = 0; }
+        assert_eq!(intervals(&finalize_lines(lines)), vec![(1000,9000),(9000,13000)]);
+        let mut explicit = parse_srt("1\n00:00:01,000 --> 00:00:03,000\nCue A\n\n2\n00:00:04,000 --> 00:00:07,000\nCue B");
+        explicit[0].t = 2500;
+        explicit[0].end = 4500;
+        assert_eq!(intervals(&finalize_lines(explicit)), vec![(2500,4000),(4000,7000)]);
+    }
+}
