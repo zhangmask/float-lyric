@@ -257,15 +257,25 @@ pub fn to_lrc(doc: &SubtitleDoc) -> String {
     out
 }
 
-pub fn to_srt(doc: &SubtitleDoc) -> String {
+pub fn to_srt(doc: &SubtitleDoc) -> Result<String, String> {
     let mut out = String::new();
-    for (i, l) in doc.lines.iter().enumerate() {
+    let mut number = 0;
+    for l in &doc.lines {
+        // Only imported SRT has explicit bounded intervals. A valid cue
+        // ending at or before zero is absent from playback; do not revive
+        // it with the fallback for an invalid duration.
+        if doc.source == "import:srt" && l.end > l.t
+            && i128::from(l.end) + i128::from(doc.offset_ms) <= 0
+        {
+            continue;
+        }
         let t0 = apply_offset(l.t, doc.offset_ms);
         let mut t1 = apply_offset(l.end, doc.offset_ms);
         if t1 <= t0 {
             t1 = t0 + 3000;
         }
-        out.push_str(&format!("{}\n", i + 1));
+        number += 1;
+        out.push_str(&format!("{}\n", number));
         out.push_str(&format!(
             "{} --> {}\n",
             fmt_srt_time(t0),
@@ -279,7 +289,10 @@ pub fn to_srt(doc: &SubtitleDoc) -> String {
         }
         out.push('\n');
     }
-    out
+    if doc.source == "import:srt" && out.is_empty() {
+        return Err("时间偏移后没有可见字幕可以导出，请调整字幕偏移".into());
+    }
+    Ok(out)
 }
 
 pub fn to_txt(doc: &SubtitleDoc) -> String {
@@ -362,11 +375,50 @@ mod cue_timing_tests {
         assert_eq!(intervals(&loaded.lines), expected);
         assert_eq!(loaded.offset_ms, 200);
         assert_eq!(loaded.lines[1].translation, "Edited translation");
-        let export = to_srt(&loaded);
+        let export = to_srt(&loaded).unwrap();
         assert!(export.contains("00:00:01,200 --> 00:00:03,200"));
         assert!(export.contains("00:00:04,200 --> 00:00:07,200"));
         assert!(export.contains("00:00:08,203 --> 00:00:08,315"));
         assert_eq!(intervals(&parse_srt(&export)), vec![(1200,3200),(4200,7200),(8203,8315)]);
+    }
+
+    #[test]
+    fn negative_offset_omits_wholly_clipped_and_renumbers_srt() {
+        let raw = "1\n00:00:00,100 --> 00:00:00,150\nA\n\n2\n00:00:00,160 --> 00:00:00,180\nBoundary\n\n3\n00:00:00,180 --> 00:00:00,450\nB\n乙\n\n4\n00:00:00,800 --> 00:00:00,900\nC";
+        let mut doc = SubtitleDoc { source: "import:srt".into(), offset_ms: -200,
+            lines: parse_srt(raw), ..Default::default() };
+        let expected = "1\n00:00:00,000 --> 00:00:00,250\nB\n乙\n\n2\n00:00:00,600 --> 00:00:00,700\nC\n\n";
+        assert_eq!(to_srt(&doc).unwrap(), expected);
+        assert_eq!(intervals(&parse_srt(expected)), vec![(0,250),(600,700)]);
+        for delta in [0, 200] {
+            doc.offset_ms = delta;
+            let output = to_srt(&doc).unwrap();
+            let shifted: Vec<_> = doc.lines.iter().map(|l| (l.t + delta as u64, l.end + delta as u64)).collect();
+            assert_eq!(intervals(&parse_srt(&output)), shifted);
+        }
+        // A cue ending exactly at zero is invisible, not a zero-length
+        // cue to be extended. This separate fixture avoids overlap clipping.
+        let boundary = SubtitleDoc { source: "import:srt".into(), offset_ms: -200,
+            lines: parse_srt("1\n00:00:00,100 --> 00:00:00,200\nBoundary"),
+            ..Default::default() };
+        assert!(to_srt(&boundary).unwrap_err().contains("没有可见字幕"));
+        doc.offset_ms = -900;
+        assert!(to_srt(&doc).unwrap_err().contains("没有可见字幕"));
+        assert_eq!(doc.lines.len(), 4);
+    }
+
+    #[test]
+    fn invalid_duration_and_legacy_source_keep_existing_export_fallback() {
+        let mut doc = SubtitleDoc { source: "import:srt".into(), offset_ms: -200,
+            lines: vec![Line { t: 100, end: 100, text: "Invalid".into(), translation: "".into() }],
+            ..Default::default() };
+        assert!(to_srt(&doc).unwrap().contains("00:00:00,000 --> 00:00:03,000"));
+        doc.source = "import:lrc".into();
+        doc.lines[0].end = 150;
+        assert!(to_srt(&doc).unwrap().contains("00:00:00,000 --> 00:00:03,000"));
+        assert!(to_lrc(&doc).contains("[00:00.00]Invalid"));
+        doc.source = "asr:synthetic".into();
+        assert!(to_srt(&doc).unwrap().contains("00:00:00,000 --> 00:00:03,000"));
     }
 
     #[test]

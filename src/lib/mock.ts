@@ -192,7 +192,14 @@ function fmtSrt(ms: number): string {
 
 function exportContent(doc: SubtitleDoc, format: string): string {
   if (format === 'srt') {
-    return doc.lines
+    // Imported SRT uses explicit intervals, unlike start-only sources.
+    const visible = doc.source === 'import:srt'
+      ? doc.lines.filter(l => !(l.end > l.t && l.end + doc.offsetMs <= 0))
+      : doc.lines;
+    if (doc.source === 'import:srt' && !visible.length) {
+      throw '时间偏移后没有可见字幕可以导出，请调整字幕偏移';
+    }
+    return visible
       .map((l, i) => {
         const t0 = Math.max(0, l.t + doc.offsetMs);
         const shiftedEnd = Math.max(0, l.end + doc.offsetMs);

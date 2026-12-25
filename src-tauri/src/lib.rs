@@ -204,7 +204,7 @@ fn export_subtitle(
     let doc = storage::load_subtitle(&state.data_dir, &id)
         .ok_or_else(|| "这首歌还没有字幕可以导出".to_string())?;
     let content = match format.as_str() {
-        "srt" => lrc::to_srt(&doc),
+        "srt" => lrc::to_srt(&doc)?,
         "txt" => lrc::to_txt(&doc),
         _ => lrc::to_lrc(&doc),
     };
