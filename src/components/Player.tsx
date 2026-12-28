@@ -2,7 +2,7 @@ import { t } from "../lib/i18n";
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { JobProgress, OverlaySettings, Settings, SongView, SubtitleDoc } from '../lib/types';
 import { songDisplayTitle, sourceShort } from '../lib/format';
-import { TARGET_LANGS } from '../lib/types';
+import { TARGET_LANGUAGES, isKnownTargetLanguage, sameTargetLanguage, targetLanguageName } from '../lib/languages';
 import { LyricTools } from './LyricTools';
 import type { SettingsPage } from './Settings';
 import { Editor } from './Editor';
@@ -103,19 +103,19 @@ export function Player(props: Props) {
     ? t("{0}{1} · {2} 行{3}", song.artist ? song.artist + ' · ' : '', t(sourceShort(doc.source)), doc.lines.length, doc.translator ? t("· 译文 {0}", doc.translator) : '')
     : [song.artist, song.album].filter(Boolean).join(' · ');
 
-  const differentLanguage = hasTr && doc?.targetLang !== settings.targetLang;
+  const differentLanguage = hasTr && !sameTargetLanguage(doc?.targetLang,settings.targetLang);
   const stageDesc=t("先查本机歌词，不上传音频。");
 
   const lyricActions=(
     <div className="lyric-heading-actions toolbar-lyrics" role="group" aria-label={t("歌词语言与操作")}>
-            <label className="language-link" title={t("译文目标语言：{0}（更改后不会自动发送请求）", settings.targetLang)}>
-              <Icon name="globe" size={14}/><span className="target-caption">{differentLanguage?t("目标"):""}</span><bdi>{settings.targetLang}</bdi><Icon name="chevronDown" size={12}/>
+            <label className="language-link" title={t("译文目标语言：{0}（更改后不会自动发送请求）", targetLanguageName(settings.targetLang))}>
+              <Icon name="globe" size={14}/><span className="target-caption">{differentLanguage?t("目标"):""}</span><bdi>{targetLanguageName(settings.targetLang)}</bdi><Icon name="chevronDown" size={12}/>
               <select aria-label={t("译文语言")} aria-describedby={differentLanguage?"current-translation-language":undefined} disabled={props.pipelineBusy} value={settings.targetLang} onChange={e=>{
                 if(e.target.value==='__custom__')props.onOpenSettings('custom-language');
                 else props.onTargetLanguage(e.target.value);
               }}>
-                {!TARGET_LANGS.includes(settings.targetLang) && <option value={settings.targetLang} dir="auto">{settings.targetLang}</option>}
-                {TARGET_LANGS.map(lang=><option key={lang} value={lang} dir="auto">{lang}</option>)}
+                {!isKnownTargetLanguage(settings.targetLang) && <option value={settings.targetLang} dir="auto">{targetLanguageName(settings.targetLang)}</option>}
+                {TARGET_LANGUAGES.map(lang=><option key={lang.id} value={lang.id} lang={lang.id} dir={lang.direction}>{lang.label}</option>)}
                 <option value="__custom__">{t("其他语言…")}</option>
               </select>
             </label>
@@ -183,9 +183,9 @@ export function Player(props: Props) {
         <h2 className="visually-hidden">{t("同步歌词")}</h2>
         {coverHidden && !hasTr && hasDoc && <small className="compact-substate">{t("仅原文")}</small>}
         {hasDoc && !job && (differentLanguage||missingTr)&&<div className="translation-options">
-          {differentLanguage&&<small id="current-translation-language">{t("当前译文：")}<bdi>{doc?.targetLang||t("未知语言")}</bdi></small>}
+          {differentLanguage&&<small id="current-translation-language">{t("当前译文：")}<bdi>{targetLanguageName(doc?.targetLang)||t("未知语言")}</bdi></small>}
           <button className="translation-action" disabled={props.pipelineBusy} onClick={()=>differentLanguage?props.onTranslate(true):props.onTranslate()}>
-            <Icon name="globe" size={14}/>{differentLanguage?t("重新翻译为"):t("翻译为")} <bdi>{settings.targetLang}</bdi> →
+            <Icon name="globe" size={14}/>{differentLanguage?t("重新翻译为"):t("翻译为")} <bdi>{targetLanguageName(settings.targetLang)}</bdi> →
           </button>
         </div>}
       {props.readState !== 'ready' ? (

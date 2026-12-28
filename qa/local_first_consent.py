@@ -11,7 +11,7 @@ def main():
     with sync_playwright() as p:
         browser=p.chromium.launch(headless=True,executable_path=a.chromium)
         for mode in ['hit','miss','error']:
-            c=browser.new_context(viewport={'width':1080,'height':720});st=fixture('normal');doc=st['subs']['folio-1'];st['subs']={}
+            c=browser.new_context(viewport={'width':1080,'height':720},locale='zh-CN');st=fixture('normal');doc=st['subs']['folio-1'];st['subs']={}
             st['settings'].update(asrProvider='custom',asrBaseUrl='http://127.0.0.1:8123/v1',targetLang='العربية')
             initial="localStorage.setItem('floatlyric-mock-v2',"+json.dumps(json.dumps(st))+");"
             c.add_init_script(initial+(ROOT/'qa/bridge-fixture.js').read_text()+(';window.qaSidecar='+json.dumps(doc) if mode=='hit' else (';window.qaDiscoveryError=true' if mode=='error' else '')))
@@ -32,7 +32,7 @@ def main():
                 button('取消').click();assert pg.evaluate('!window.qaServiceCalls?.length')
                 button('查找歌词').click();button('发送并识别').click()
                 pg.wait_for_function('window.qaServiceCalls?.length===1')
-                call=pg.evaluate('window.qaServiceCalls[0]');assert call['cmd']=='run_job' and call['args']['audioConfirmed'] and call['args']['approved']['targetLang']=='العربية'
+                call=pg.evaluate('window.qaServiceCalls[0]');assert call['cmd']=='run_job' and call['args']['audioConfirmed'] and call['args']['approved']['targetLang']=='ar'
             c.close()
         browser.close()
     s.shutdown();print('PASS: hit skips audio, lookup errors stop, cancel sends nothing, confirmed request binds one track and route.')

@@ -32,7 +32,7 @@ def main():
             expect(pg.locator('.folio-tr').first).to_have_attribute('dir','auto')
             assert pg.locator('.folio-tr').first.evaluate('e=>getComputedStyle(e).direction')=='rtl'
             pg.screenshot(path=str(a.out/f'player-{w}.png'))
-            pg.get_by_role('combobox',name='译文语言').select_option('English')
+            pg.get_by_role('combobox',name='译文语言').select_option('en')
             expect(pg.get_by_role('dialog')).to_have_count(0);expect(pg.locator('.translation-action')).to_contain_text('English')
             assert pg.evaluate('!window.qaServiceCalls?.length');expect(pg.locator('.folio-tr').first).to_have_text('النافذة مفتوحة.')
             btn('更多字幕操作').focus();pg.keyboard.press('Enter');expect(pg.get_by_role('menuitem',name='编辑字幕')).to_be_focused()
@@ -43,7 +43,7 @@ def main():
             expect(pg.get_by_role('textbox',name='自定义目标语言')).to_be_focused()
             pg.get_by_role('textbox',name='自定义目标语言').fill('Wolof');pg.get_by_role('textbox',name='自定义目标语言').press('Enter')
             btn('关闭设置').click();expect(pg.locator('.language-link bdi')).to_have_text('Wolof')
-            btn('设置').click();expect(pg.get_by_role('dialog',name='设置').get_by_role('button',name='播放',exact=True)).to_be_focused();btn('歌词').click();pg.locator('#target-lang').select_option('العربية')
+            btn('设置').click();expect(pg.get_by_role('dialog',name='设置').get_by_role('button',name='播放',exact=True)).to_be_focused();btn('歌词').click();pg.locator('#target-lang').select_option('ar')
             def go_page(name):
                 if w<=620 and btn('返回设置分类').is_visible(): btn('返回设置分类').click()
                 btn(name).click()
@@ -62,7 +62,7 @@ def main():
             pg.screenshot(path=str(a.out/f'appearance-{w}.png'))
             pg.keyboard.press('Escape');expect(btn('设置')).to_be_focused()
             # Direct service setup is optional and cannot implicitly authorize a transfer.
-            pg.get_by_role('combobox',name='译文语言').select_option('English');pg.locator('.translation-action').click()
+            pg.get_by_role('combobox',name='译文语言').select_option('en');pg.locator('.translation-action').click()
             expect(btn('取消')).to_be_focused();btn('服务设置').click();expect(pg.locator('#translate-provider')).to_be_focused()
             expect(pg.get_by_role('alertdialog')).to_have_count(0);btn('关闭设置').click()
             assert pg.evaluate('!window.qaServiceCalls?.length') and not external and not errors,(external,errors)

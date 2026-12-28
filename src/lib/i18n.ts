@@ -10,7 +10,7 @@ export const UI_LANGUAGE_KEY = 'floatlyric-ui-locale-v1';
 const catalog = [
   ['en','English'], ['zh-Hans','简体中文'], ['zh-Hant','繁體中文'], ['ar','العربية'],
   ['es','Español'], ['pt','Português'], ['de','Deutsch'], ['pl','Polski'],
-  ['ru','Русский'], ['it','Italiano'], ['fr','Français'],
+  ['ru','Русский'], ['it','Italiano'], ['fr','Français'], ['ja','日本語'], ['ko','한국어'],
 ] as const;
 export type UiLocale = typeof catalog[number][0];
 export type UiLocalePreference = UiLocale | 'system';

@@ -54,7 +54,7 @@ def main():
   btn('设置').click();btn('服务连接').click();pg.mouse.move(5,5);pg.screenshot(path=str(a.out/'services-overview.png'))
   for kind in ['asr','translate']:
    pg.locator(f'[data-service="{kind}"]').click();expect(pg.locator(f'#{kind}-provider')).to_be_visible()
-   expect(pg.get_by_role('textbox',name='API Key')).to_have_value('')
+   expect(pg.get_by_role('textbox',name='API 密钥')).to_have_value('')
    pg.locator('.advanced summary').click();expect(pg.locator(f'#{kind}-base')).to_be_visible()
    pg.wait_for_function("document.querySelector('.advanced').open&&document.querySelector('.pref-sheet').clientHeight>=620")
    assert pg.locator('.field-value').inner_text()==('ElevenLabs 原生 Speech to Text' if kind=='asr' else 'OpenAI Chat Completions')
@@ -64,7 +64,7 @@ def main():
     pg.locator('.advanced summary').click();expect(pg.locator('.field-value')).to_have_text('Gemini 原生 generateContent')
     pg.wait_for_function("document.querySelector('.advanced').open&&document.querySelector('.pref-sheet').clientHeight>=620");pg.screenshot(path=str(a.out/'asr-gemini.png'))
    pg.locator(f'#{kind}-provider').select_option('custom')
-   expect(pg.locator(f'#{kind}-base')).to_have_value('');expect(pg.get_by_role('textbox',name='API Key')).to_have_value('')
+   expect(pg.locator(f'#{kind}-base')).to_have_value('');expect(pg.get_by_role('textbox',name='API 密钥')).to_have_value('')
    expect(pg.locator('.field-value')).to_have_text('OpenAI 兼容 Audio Transcriptions' if kind=='asr' else 'OpenAI Chat Completions')
    expect(btn('测试连接')).to_be_disabled();pg.wait_for_function("document.querySelector('.advanced').open&&document.querySelector('.pref-sheet').clientHeight>=620");pg.screenshot(path=str(a.out/f'{kind}-custom.png'))
    btn('服务连接').first.click()

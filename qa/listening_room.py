@@ -38,7 +38,7 @@ def main():
         expect(pg.locator('#target-lang')).to_be_visible()
         assert pg.locator('#asr-provider').count() == 0
         pg.screenshot(path=str(args.out/'preferences.png'))
-        pg.locator('#target-lang').select_option('العربية'); btn('关闭设置').click()
+        pg.locator('#target-lang').select_option('ar'); btn('关闭设置').click()
         expect(btn('设置')).to_be_focused()
         expect(pg.locator('.folio-tr').first).to_have_text(text[0][1])
         pg.locator('.translation-action').click(); expect(btn('取消')).to_be_focused()
@@ -55,7 +55,7 @@ def main():
         pg.locator('[data-service="translate"]').click(); expect(pg.locator('#translate-provider')).to_be_visible()
         expect(pg.locator('#translate-model')).to_be_hidden()
         expect(pg.locator('#asr-provider')).to_be_hidden()
-        expect(pg.get_by_role("textbox", name="API Key")).to_be_visible()
+        expect(pg.get_by_role("textbox", name="API 密钥")).to_be_visible()
         expect(pg.get_by_text("密钥按接口地址独立保存。旧版升级或更换地址后需重新填写一次。", exact=True)).to_be_visible()
         pg.locator('.advanced summary').first.click(); expect(pg.locator('#translate-model')).to_be_visible()
         btn('悬浮窗').click(); expect(pg.get_by_role('button', name='仅文字', exact=True)).to_be_visible()

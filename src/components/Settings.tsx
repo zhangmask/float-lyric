@@ -1,7 +1,7 @@
 import { t, nativeMessage, getUiLocalePreference, setUiLocalePreference, UI_LOCALES } from "../lib/i18n";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import type { KeyStatus, OverlaySettings, Settings as SettingsType } from '../lib/types';
-import { TARGET_LANGS } from '../lib/types';
+import { TARGET_LANGUAGES, isKnownTargetLanguage, isValidCustomTarget, normalizeTargetLanguage, targetLanguageName } from '../lib/languages';
 import { apiKeyDelete, apiKeySet, apiKeyStatus, testConnection } from '../lib/api';
 import { ASR_LANGUAGES, ASR_PROVIDERS, TR_PROVIDERS, findAsr, findTr, type ProviderPreset } from '../lib/providers';
 import { Icon, type IconName } from './Icon';
@@ -406,7 +406,7 @@ export function Settings({ initialPage, settings, onChange, onUpdateOverlay, onR
     return()=>mq.removeEventListener('change',sync);
   },[]);
   const [service, setService] = useState<'asr'|'translate'|null>(initialPage === 'asr' || initialPage === 'translate' ? initialPage : null);
-  const [custom, setCustom] = useState(initialPage === 'custom-language' || !TARGET_LANGS.includes(settings.targetLang));
+  const [custom, setCustom] = useState(initialPage === 'custom-language' || !isKnownTargetLanguage(settings.targetLang));
   const [serviceStatus, setServiceStatus] = useState<Record<string, string>>({});
   const content = useRef<HTMLDivElement>(null);
   const openPage = (next: Page) => {
@@ -437,22 +437,27 @@ export function Settings({ initialPage, settings, onChange, onUpdateOverlay, onR
     }
     return () => { active = false; };
   }, [page, service, settings.asrProvider, settings.asrBaseUrl, settings.translateProvider, settings.translateBaseUrl]);
-  const [draft, setDraft] = useState(initialPage === 'custom-language' ? '' : settings.targetLang);
+  const [draft, setDraft] = useState(initialPage === 'custom-language' ? '' : targetLanguageName(settings.targetLang));
   const syncedTarget=useRef(settings.targetLang);
   useEffect(()=>{
     if(syncedTarget.current===settings.targetLang)return;
     syncedTarget.current=settings.targetLang;
-    setDraft(settings.targetLang);
-    setCustom(!TARGET_LANGS.includes(settings.targetLang));
+    setDraft(targetLanguageName(settings.targetLang));
+    setCustom(!isKnownTargetLanguage(settings.targetLang));
   },[settings.targetLang]);
   const panel = useRef<HTMLDivElement>(null);
   const openerRef = useRef<HTMLElement|null>(document.activeElement instanceof HTMLElement ? document.activeElement : null);
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
+  const [customError,setCustomError]=useState(false);
   const applyCustom = () => {
     const value = draft.trim();
-    if (value && value !== settings.targetLang) onChange({targetLang: value});
-    else if (!value) setDraft(settings.targetLang);
+    if(!value){setDraft(targetLanguageName(settings.targetLang));setCustomError(false);return;}
+    if(!isValidCustomTarget(value)){setCustomError(true);return;}
+    setCustomError(false);
+    const canonical=normalizeTargetLanguage(value);
+    if(canonical!==settings.targetLang)onChange({targetLang:canonical});
+    if(isKnownTargetLanguage(canonical))setCustom(false);
   };
   const asrPreset = findAsr(settings.asrProvider);
   const trPreset = findTr(settings.translateProvider);
@@ -628,21 +633,21 @@ export function Settings({ initialPage, settings, onChange, onUpdateOverlay, onR
                     value={custom ? '__custom__' : settings.targetLang}
                     title={t("译文翻成哪种语言")}
                     onChange={(e) => {
-                      if (e.target.value === '__custom__') { setCustom(true); setDraft(''); }
-                      else { setCustom(false); setDraft(e.target.value); onChange({ targetLang: e.target.value }); }
+                      if (e.target.value === '__custom__') { setCustom(true); setDraft(''); setCustomError(false); }
+                      else { setCustom(false); setCustomError(false); setDraft(targetLanguageName(e.target.value)); onChange({ targetLang: e.target.value }); }
                     }}
                   >
-                    {TARGET_LANGS.map((l) => (
-                      <option key={l} value={l} dir="auto">
-                        {l}
+                    {TARGET_LANGUAGES.map((l) => (
+                      <option key={l.id} value={l.id} lang={l.id} dir={l.direction}>
+                        {l.label}
                       </option>
                     ))}
                   <option value="__custom__">{t("其他语言…")}</option>
                   </select>
                   <Icon name="chevronDown" size={14} className="select-chev" />
                 </div>
-                {custom && <input className="input custom-language" aria-label={t("自定义目标语言")} placeholder={t("输入语言名称，如 Wolof")} dir="auto" maxLength={64} value={draft} onChange={e => setDraft(e.target.value)} onBlur={applyCustom} onKeyDown={e => { if(e.key === 'Enter') e.currentTarget.blur(); }} />}
-
+                {custom && <input className="input custom-language" aria-label={t("自定义目标语言")} placeholder={t("输入语言名称，如 Wolof")} dir="auto" maxLength={64} value={draft} aria-invalid={customError||undefined} onChange={e => {setDraft(e.target.value);setCustomError(false)}} onBlur={applyCustom} onKeyDown={e => { if(e.key === 'Enter'){if(isValidCustomTarget(draft))e.currentTarget.blur();else applyCustom();} }} />}
+                {custom&&customError&&<small className="hub-error" role="alert">{t("请输入有效的语言名称（最多 64 个字符）")}</small>}
               </div>
             </div>
 

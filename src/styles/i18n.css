@@ -41,3 +41,7 @@ html[dir=rtl] :is(.folio-orig,.folio-tr,.ov-line,.ov-tr,.song-title) {unicode-bi
 html[dir=rtl] .folio-player .folio-range {direction:ltr}
 html[dir=rtl] .folio-player .volume-popover {direction:ltr}
 html[dir=rtl] .folio-record-type {text-align:start}
+
+html[dir=rtl] .settings-hub :is(.input.mono,.key-mask,.advanced-model) {direction:ltr;text-align:start;unicode-bidi:isolate}
+html[dir=rtl] .settings-hub .row > .seg[dir=ltr] {direction:ltr}
+html[dir=rtl] .folio-toolbar .language-link bdi {unicode-bidi:isolate}

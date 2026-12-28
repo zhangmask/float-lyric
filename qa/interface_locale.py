@@ -1,5 +1,5 @@
 """Actual production UI locale/RTL/compact geometry checks (synthetic data only)."""
-import argparse, functools, json, pathlib, threading
+import argparse, functools, json, pathlib, threading, re
 from urllib.parse import urlsplit
 from http.server import ThreadingHTTPServer
 from playwright.sync_api import sync_playwright, expect
@@ -15,7 +15,7 @@ MEASURE="""()=>{
 }"""
 def main():
  ap=argparse.ArgumentParser();ap.add_argument('out',type=pathlib.Path);ap.add_argument('--chromium',required=True);ap.add_argument('--locales',nargs='*');ap.add_argument('--assert-clean',action='store_true');a=ap.parse_args();a.out.mkdir(parents=True,exist_ok=True)
- langs=a.locales or ['en','zh-Hans','zh-Hant','ar','es','pt','de','pl','ru','it','fr']
+ langs=a.locales or ['en','zh-Hans','zh-Hant','ar','es','pt','de','pl','ru','it','fr','ja','ko']
  server=ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Handler,directory=str(ROOT/'dist')));threading.Thread(target=server.serve_forever,daemon=True).start();origin=f'http://127.0.0.1:{server.server_port}'
  issues=[];checks=[];external=[];errors=[]
  state=fixture('normal');state['settings'].update(targetLang='العربية')
@@ -38,7 +38,12 @@ def main():
     btn=lambda key,scope=pg:scope.get_by_role('button',name=t(key),exact=True)
     def check(label,shot=False):
      metric=pg.evaluate(MEASURE)
-     if metric['documentOverflow']>0 or metric['contentOverflow']>1 or metric['over']:issues.append({'locale':lang,'width':w,'page':label,**metric})
+     if lang not in ['zh-Hans','zh-Hant','ja','ko']:
+      leak=pg.evaluate(r"""()=>{const r=document.querySelector('.settings-hub')||document.querySelector('.folio-toolbar');return [...r.querySelectorAll('*')].filter(e=>e.getClientRects().length&&!e.closest('select,option')&&e.children.length===0).map(e=>e.innerText||'').filter(s=>/\p{Script=Han}/u.test(s))}""")
+      # Native target language names are intentionally in their own script.
+      leak=[x for x in leak if x not in ['简体中文','繁體中文','日本語']]
+      if leak:metric['unlocalized']=leak
+     if metric['documentOverflow']>0 or metric['contentOverflow']>1 or metric['over'] or metric.get('unlocalized'):issues.append({'locale':lang,'width':w,'page':label,**metric})
      if shot:
       pg.mouse.move(0,0);pg.screenshot(path=str(a.out/f'{lang}-{w}-{label}.png'))
     check('player',True)
@@ -61,6 +66,19 @@ def main():
     open_page('显示与动效');loc=dlg.locator('#ui-locale');expect(loc).to_have_value('system');loc.select_option(lang);expect(loc).to_have_value(lang)
     assert pg.evaluate("localStorage.getItem('floatlyric-ui-locale-v1')")==lang
     btn('关闭设置',dlg).click();expect(btn('设置')).to_be_focused()
+    if w==1080:
+     pg.get_by_role('combobox',name=t('译文语言')).select_option('de')
+     pg.locator('.translation-action').click();prompt=pg.get_by_role('alertdialog')
+     expect(prompt.get_by_role('button',name=t('取消'),exact=True)).to_be_focused()
+     expect(prompt.get_by_text(t('替换现有译文？'),exact=True)).to_be_visible()
+     prompt.get_by_role('button',name=t('取消'),exact=True).click()
+     pg.get_by_role('button',name=t('更多字幕操作')).click();pg.get_by_role('menuitem',name=t('编辑字幕')).click()
+     editor=pg.get_by_role('dialog',name=t('编辑字幕'))
+     editor.get_by_role('textbox',name=t('时间戳')).first.fill('invalid')
+     editor.get_by_title(t('保存修改')).click()
+     expect(editor.get_by_role('alert')).to_have_text(t('第 {0} 行时间格式不对，应像 01:23.45').replace('{0}','1'))
+     editor.get_by_role('button',name=t('关闭'),exact=True).click()
+     pg.get_by_role('alertdialog').get_by_role('button',name=t('放弃'),exact=True).click()
     pg.reload();expect(pg.locator('html')).to_have_attribute('lang',lang);expect(btn('设置')).to_be_visible()
     # UI locale must not modify lyric content or target setting.
     expect(pg.locator('.folio-orig').first).to_have_text('Das Fenster ist offen.')

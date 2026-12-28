@@ -501,5 +501,6 @@
   "本机文件或数据无法读取": "No se han podido leer el archivo o los datos locales.",
   "服务拒绝请求，请检查地址、模型及密钥。": "El servicio rechazó la solicitud. Comprueba la dirección, el modelo y la clave.",
   "API 密钥": "Clave API",
-  "空格": "Espacio"
+  "空格": "Espacio",
+  "请输入有效的语言名称（最多 64 个字符）": "Introduce un nombre de idioma válido (hasta 64 caracteres)"
 }

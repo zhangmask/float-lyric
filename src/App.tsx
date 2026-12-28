@@ -1,4 +1,5 @@
 import { t, nativeMessage, getUiLocalePreference, setUiLocalePreference, useUiLocale } from "./lib/i18n";
+import { targetLanguageName } from "./lib/languages";
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type {
   JobProgress,
@@ -105,8 +106,8 @@ function consentCopy(req: ServiceApproval) {
     if(req.action==='translate')return t("将原文、歌名与歌手交给已配置的本机翻译端点 {0}。不发送音频或调用外部服务。{1}", textRoute, req.replace?t("成功后替换现有译文，时间轴不变。"):'');
     return t("仅向已配置的本机识别端点 {0}（{1}）提交这首音频。{2}", t(asr.name), destination(s.asrBaseUrl,asr.baseUrl), req.skipTranslate?t("离线模式不调用外部翻译服务；原文识别后保存，稍后可配置本机翻译。"):s.autoTranslate?t("随后使用本机翻译端点 {0}。", textRoute):t("不自动翻译。"));
   }
-  if (req.action === 'translate') return t("只将歌词原文、歌名与歌手发送给 {0}，翻译为 {1}。不发送音频。可能按服务商标准计费。{2}", textRoute, s.targetLang, req.replace ? t("成功后替换现有译文，原文和时间轴不变。") : '');
-  return t("{0}继续会将此音频发送给 {1}（{2}）进行识别。{3}服务可能计费；请仅提交你获准处理的内容。{4}", req.replace ? t("将重新识别，并覆盖这首歌的现有字幕。") : t("本机未找到可用的同步歌词。"), t(asr.name), destination(s.asrBaseUrl, asr.baseUrl), s.autoTranslate ? t("随后把歌词文本发送给 {0}，翻译为 {1}。", textRoute, s.targetLang) : t("不会自动翻译。"), s.asrProvider==='audioshake' ? t("AudioShake 每开始一分钟约 1 credit{0}，以服务商结算和账号余额为准。", req.durationMs ? t("，本曲预计 {0} credit", Math.ceil(req.durationMs/60000)) : '') : '');
+  if (req.action === 'translate') return t("只将歌词原文、歌名与歌手发送给 {0}，翻译为 {1}。不发送音频。可能按服务商标准计费。{2}", textRoute, targetLanguageName(s.targetLang), req.replace ? t("成功后替换现有译文，原文和时间轴不变。") : '');
+  return t("{0}继续会将此音频发送给 {1}（{2}）进行识别。{3}服务可能计费；请仅提交你获准处理的内容。{4}", req.replace ? t("将重新识别，并覆盖这首歌的现有字幕。") : t("本机未找到可用的同步歌词。"), t(asr.name), destination(s.asrBaseUrl, asr.baseUrl), s.autoTranslate ? t("随后把歌词文本发送给 {0}，翻译为 {1}。", textRoute, targetLanguageName(s.targetLang)) : t("不会自动翻译。"), s.asrProvider==='audioshake' ? t("AudioShake 每开始一分钟约 1 credit{0}，以服务商结算和账号余额为准。", req.durationMs ? t("，本曲预计 {0} credit", Math.ceil(req.durationMs/60000)) : '') : '');
 }
 
 function MainApp() {

@@ -501,5 +501,6 @@
   "本机文件或数据无法读取": "Local file or data could not be read.",
   "服务拒绝请求，请检查地址、模型及密钥。": "The service rejected the request. Check the endpoint, model and key.",
   "API 密钥": "API Key",
-  "空格": "Space"
+  "空格": "Space",
+  "请输入有效的语言名称（最多 64 个字符）": "Enter a valid language name (up to 64 characters)"
 }

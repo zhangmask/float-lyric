@@ -80,7 +80,7 @@ export function Editor({ doc, onClose, onSave }: Props) {
             <div className="ed-row" key={i}>
               <div className="ed-gutter">
                 <input
-                  className="ed-time"
+                  className="ed-time" dir="ltr"
                   value={r.t}
                   spellCheck={false}
                   title={t("时间戳 mm:ss.xx 或 mm:ss.xxx")}
@@ -98,7 +98,7 @@ export function Editor({ doc, onClose, onSave }: Props) {
               </div>
               <div className="ed-fields">
                 <textarea
-                  className="ed-textarea orig"
+                  className="ed-textarea orig" dir="auto"
                   rows={1}
                   value={r.text}
                   placeholder={t("原文")}
@@ -106,7 +106,7 @@ export function Editor({ doc, onClose, onSave }: Props) {
                   onChange={(e) => update(i, { text: e.target.value })}
                 />
                 <textarea
-                  className="ed-textarea tr"
+                  className="ed-textarea tr" dir="auto"
                   rows={1}
                   value={r.translation}
                   placeholder={t("译文")}
@@ -116,7 +116,7 @@ export function Editor({ doc, onClose, onSave }: Props) {
               </div>
             </div>
           ))}
-          {error && <div className="ed-error">{nativeMessage(error)}</div>}
+          {error && <div className="ed-error" role="alert">{nativeMessage(error)}</div>}
         </div>
 
         <div className="drawer-foot">

@@ -50,8 +50,8 @@ def main():
   btn('曲目列表').focus();pg.keyboard.press('Enter');expect(pg.get_by_role('dialog',name='曲目列表')).to_be_visible();expect(pg.locator('.folio-library-song[aria-current=true]')).to_be_focused()
   expect(pg.get_by_role('dialog',name='曲目列表').get_by_role('button',name='导入',exact=True)).to_be_visible()
   pg.keyboard.press('Escape');expect(btn('曲目列表')).to_be_focused();yes('library/import keyboard and focus recovery')
-  l=pg.get_by_role('combobox',name='译文语言');l.select_option('English');expect(pg.locator('.translation-action')).to_contain_text('English');expect(pg.locator('.folio-tr').first).to_have_text('النافذة مفتوحة.')
-  l.select_option('العربية');yes('single target language control does not alter existing translation')
+  l=pg.get_by_role('combobox',name='译文语言');l.select_option('en');expect(pg.locator('.translation-action')).to_contain_text('English');expect(pg.locator('.folio-tr').first).to_have_text('النافذة مفتوحة.')
+  l.select_option('ar');yes('single target language control does not alter existing translation')
   btn('更多字幕操作').focus();pg.keyboard.press('Enter');menu=pg.get_by_role('menu',name='歌词工具');expect(menu).to_be_visible();expect(pg.get_by_role('menuitem',name='编辑字幕')).to_be_focused()
   box=menu.bounding_box();assert box['x']>=0 and box['x']+box['width']<=360
   pg.keyboard.press('ArrowDown');pg.keyboard.press('Enter');expect(pg.get_by_role('dialog',name='歌词校时')).to_be_visible();pg.keyboard.press('Escape');pg.keyboard.press('Escape');expect(btn('更多字幕操作')).to_be_focused()

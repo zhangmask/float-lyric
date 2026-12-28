@@ -27,7 +27,7 @@ export function PrefChoices<T extends string | number>({label,value,options,onCh
   label:string;value:T;options:readonly Choice<T>[];onChange:(value:T)=>void;
 }) {
   return <div className="row hub-row"><span className="row-label">{label}</span>
-    <div className="seg" role="group" aria-label={label}>
+    <div className="seg" role="group" aria-label={label} dir={typeof options[0]?.[0]==='number'?'ltr':undefined}>
       {options.map(([id,text])=><button key={id} type="button" className={value===id?'active':''}
         aria-pressed={value===id} onClick={()=>onChange(id)}>{text}</button>)}
     </div>
