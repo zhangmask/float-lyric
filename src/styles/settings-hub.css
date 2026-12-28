@@ -142,3 +142,70 @@
 /* Preserve the available reading width for long local file paths instead of
    wrapping them at the midpoint simply because the trailing action is short. */
 .settings-hub .hub-action-row {grid-template-columns:minmax(0,1fr) auto}
+
+/* One stable control rail throughout Settings. Equal cells avoid a jagged
+   segmented control when the Chinese labels or numeric speeds differ in length. */
+.settings-hub {
+  --hub-control-width:216px;
+  --hub-control-height:36px;
+  --hub-action-width:84px;
+}
+.settings-hub .pref-content {scrollbar-gutter:stable}
+.settings-hub .row > :is(.seg,.range-ctl) {
+  width:min(100%,var(--hub-control-width));max-width:100%;justify-self:end;align-self:center;
+}
+.settings-hub .row > .seg {
+  display:flex;flex-wrap:nowrap;gap:2px;padding:2px;align-items:stretch;
+}
+.settings-hub .row > .seg button {
+  display:grid;place-items:center;flex:1 1 0;min-width:0;min-height:calc(var(--hub-control-height) - 4px);
+  height:calc(var(--hub-control-height) - 4px);padding:0 3px;line-height:1.25;
+  white-space:nowrap;text-align:center;
+}
+.settings-hub .row > .range-ctl {height:var(--hub-control-height);gap:12px}
+.settings-hub .range-ctl .pct {flex:none;width:38px;text-align:end;line-height:1.5}
+.settings-hub .row > .btn,.settings-hub .hub-action {
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-width:var(--hub-action-width);height:var(--hub-control-height);padding-inline:9px;line-height:1.25;
+}
+.settings-hub .row > .btn svg,.settings-hub .test-row svg {flex:none;display:block}
+.settings-hub .hub-row-copy:has(small) {
+  display:grid;grid-template-rows:var(--hub-control-height) auto;align-items:center;
+}
+.settings-hub .hub-action-row:has(.hub-row-copy small) > .hub-action {align-self:start}
+.settings-hub .row > kbd {width:54px;display:grid;place-items:center;height:24px;padding:0 5px}
+.settings-hub .row-text:has(+ .seg) {grid-column:1;grid-row:1;padding:0}
+.settings-hub .switch::after {top:2px;left:2px;width:18px;height:18px}
+.settings-hub .switch.on::after {transform:translateX(18px)}
+.settings-hub .key-edit .input,.settings-hub .key-edit .btn {
+  height:var(--hub-control-height);min-height:var(--hub-control-height);
+}
+.settings-hub .key-edit .btn {min-width:56px;justify-content:center}
+.settings-hub .test-row {justify-content:flex-end;gap:8px;align-items:center}
+.settings-hub .test-row > .btn {
+  order:2;flex:none;min-width:105px;height:var(--hub-control-height);justify-content:center;gap:6px;
+}
+.settings-hub .service-link,.settings-hub .hub-link-row {padding-inline:0}
+.settings-hub .service-back {display:inline-flex;align-items:center}
+.settings-hub :is(.select-chev) {left:auto;right:auto;inset-inline-end:10px}
+.settings-hub:dir(rtl) .switch::after {left:auto;right:2px}
+.settings-hub:dir(rtl) .switch.on::after {transform:translateX(-18px)}
+.settings-hub:dir(rtl) :is(.hub-back,.service-back) svg,
+.settings-hub:dir(rtl) .hub-nav-chevron,
+.settings-hub:dir(rtl) .service-link>svg:last-child {transform:scaleX(-1)}
+.settings-hub:dir(rtl) .setting-range::-webkit-slider-runnable-track {
+  background:linear-gradient(to left,var(--key) var(--p),#dbd7ce var(--p))
+}
+@media(max-width:440px) {
+  .settings-hub {--hub-control-width:194px;--hub-action-width:84px}
+  .settings-hub .row:has(> :is(.seg,.range-ctl)) {grid-template-columns:minmax(0,1fr) minmax(0,var(--hub-control-width))}
+  .settings-hub .row > .seg button {font-size:11.5px;padding-inline:3px}
+}
+@media(any-pointer:coarse) {
+  .settings-hub {--hub-control-height:42px}
+}
+/* Preserve the existing overview density after the controls share a height. */
+.settings-hub .row {padding-block:4px}
+.settings-hub .key-saved .btn {min-width:56px;height:var(--hub-control-height);min-height:var(--hub-control-height);justify-content:center}
+.settings-hub .hub-data-confirm .confirm-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.settings-hub .hub-data-confirm .confirm-actions .btn {width:100%;min-width:0;height:var(--hub-control-height);justify-content:center}
