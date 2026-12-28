@@ -9,13 +9,13 @@ CATS=['播放','歌词','悬浮窗','显示与动效','服务连接','数据与�
 MEASURE="""()=>{
  const root=document.querySelector('.settings-hub')||document.querySelector('.folio');
  const visible=e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden'&&getComputedStyle(e).display!=='none';
- const nodes=[...root.querySelectorAll('.pref-nav button,.pref-nav span,.seg button,.row-label,.field-label,.service-link strong,.service-link small,.service-link em,.btn,.hub-link-row,.hub-about-identity,.pane-heading h3')].filter(visible);
+ const nodes=[...root.querySelectorAll('.pref-nav button,.pref-nav span,.language-option,.language-entry,.seg button,.row-label,.field-label,.service-link strong,.service-link small,.service-link em,.btn,.hub-link-row,.hub-about-identity,.pane-heading h3')].filter(visible);
  const over=nodes.filter(e=>e.clientWidth>0&&(e.scrollWidth>e.clientWidth+2||(e.matches('button')&&e.scrollHeight>e.clientHeight+2))).map(e=>({text:e.textContent.trim(),className:String(e.className),w:e.clientWidth,scroll:e.scrollWidth,h:e.clientHeight,scrollH:e.scrollHeight}));
- return {documentOverflow:document.documentElement.scrollWidth-innerWidth,contentOverflow:Math.max(...[...root.querySelectorAll('.pref-content,.pref-nav,.folio-page,.folio-player,.folio-body')].filter(visible).map(e=>e.scrollWidth-e.clientWidth),0),over};
+ return {documentOverflow:document.documentElement.scrollWidth-innerWidth,contentOverflow:Math.max(...[...root.querySelectorAll('.pref-content,.pref-nav,.language-list,.folio-page,.folio-player,.folio-body')].filter(visible).map(e=>e.scrollWidth-e.clientWidth),0),over};
 }"""
 def main():
  ap=argparse.ArgumentParser();ap.add_argument('out',type=pathlib.Path);ap.add_argument('--chromium',required=True);ap.add_argument('--locales',nargs='*');ap.add_argument('--assert-clean',action='store_true');a=ap.parse_args();a.out.mkdir(parents=True,exist_ok=True)
- langs=a.locales or ['en','zh-Hans','zh-Hant','ar','es','pt','de','pl','ru','it','fr','ja','ko']
+ langs=a.locales or ['en','zh-Hans','zh-Hant','ar','es','pt','de','pl','ru','it','fr','ja','ko','id','vi','th','ms','fil']
  server=ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Handler,directory=str(ROOT/'dist')));threading.Thread(target=server.serve_forever,daemon=True).start();origin=f'http://127.0.0.1:{server.server_port}'
  issues=[];checks=[];external=[];errors=[]
  state=fixture('normal');state['settings'].update(targetLang='العربية')
@@ -58,6 +58,10 @@ def main():
     if w==360:check('index',True)
     for i,key in enumerate(CATS):
      open_page(key);check(str(i),lang in ['en','ar','de','pl'] or (w==1080 and i==0))
+     if key=='歌词':
+      dlg.locator('#target-lang').click();check('target-picker',lang in ['ar','th','vi'] and w==1080)
+      expect(dlg.get_by_role('listbox').get_by_role('option')).to_have_count(34)
+      pg.keyboard.press('Escape');expect(dlg.locator('#target-lang')).to_be_focused()
      if key=='服务连接':
       for service in ['asr','translate']:
        dlg.locator(f'[data-service={service}]').click();check(service,lang in ['en','ar'] and w==1080)
@@ -66,7 +70,10 @@ def main():
      if key=='数据与隐私':
       row=dlg.locator('.hub-action-row').filter(has_text=t('导出备份'));row.get_by_role('button').click()
       prompt=pg.get_by_role('alertdialog',name=t('导出备份'));expect(btn('取消',prompt)).to_be_focused();btn('取消',prompt).click()
-    open_page('显示与动效');loc=dlg.locator('#ui-locale');expect(loc).to_have_value('system');loc.select_option(lang);expect(loc).to_have_value(lang)
+    open_page('显示与动效');loc=dlg.locator('#ui-locale');loc.click();lst=dlg.get_by_role('listbox')
+    expect(lst.locator('[aria-selected=true]')).to_have_attribute('data-language-option','system')
+    check('ui-picker',lang in ['en','ar','id','vi','th','ms','fil'])
+    lst.locator(f'[data-language-option="{lang}"]').click();expect(lst.locator('[aria-selected=true]')).to_have_attribute('data-language-option',lang)
     assert pg.evaluate("localStorage.getItem('floatlyric-ui-locale-v1')")==lang
     btn('关闭设置',dlg).click();expect(btn('设置')).to_be_focused()
     if w==1080:

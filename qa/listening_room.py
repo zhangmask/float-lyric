@@ -38,7 +38,7 @@ def main():
         expect(pg.locator('#target-lang')).to_be_visible()
         assert pg.locator('#asr-provider').count() == 0
         pg.screenshot(path=str(args.out/'preferences.png'))
-        pg.locator('#target-lang').select_option('ar'); btn('关闭设置').click()
+        pg.locator('#target-lang').click();pg.locator('[data-language-option=ar]').click(); btn('关闭设置').click()
         expect(btn('设置')).to_be_focused()
         expect(pg.locator('.folio-tr').first).to_have_text(text[0][1])
         pg.locator('.translation-action').click(); expect(btn('取消')).to_be_focused()
@@ -47,7 +47,7 @@ def main():
         expect(pg.locator('.folio-tr').first).to_contain_text('العربية')
         expect(pg.locator('.folio-orig').first).to_have_text(text[0][0])
         pg.reload(); expect(pg.locator('.language-link')).to_contain_text('العربية')
-        btn('设置').click(); btn('歌词').click(); pg.locator('#target-lang').select_option('__custom__')
+        btn('设置').click(); btn('歌词').click(); pg.locator('#target-lang').click();pg.locator('[data-language-option=__custom__]').click()
         field = pg.get_by_role('textbox', name='自定义目标语言')
         field.fill('Wolof'); field.press('Enter'); btn('关闭设置').click()
         pg.reload(); btn('设置').click(); btn('歌词').click(); expect(field).to_have_value('Wolof')

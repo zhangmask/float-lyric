@@ -8,10 +8,10 @@ const flags=import.meta.glob<string>('../assets/flags/*.svg',{eager:true,import:
 
 /** Region marks identify a regional locale, never the entirety of a language.
  * Generic/region-neutral standards intentionally use the same quiet globe. */
-export function RegionMark({region}:{region?:string}) {
+export function RegionMark({region,symbol}:{region?:string;symbol?:"gear"|"plus"}) {
   const src=region&&flags[`../assets/flags/${region.toLowerCase()}.svg`];
   return src?<span className="language-mark" data-region={region}><img src={src} alt="" aria-hidden="true" draggable={false}/></span>:
-    <span className="language-mark neutral" data-region="neutral" aria-hidden="true"><Icon name="globe" size={18}/></span>;
+    <span className="language-mark neutral" data-region="neutral" aria-hidden="true"><Icon name={symbol??"globe"} size={18}/></span>;
 }
 
 export function LanguageEntry({id,label,value,onOpen,title}:{
@@ -34,7 +34,7 @@ export function LanguagePicker({label,choices,selected,onSelect}:{
   const elements=useRef(new Map<string,HTMLButtonElement>());
   const list=useRef<HTMLDivElement>(null);
   useEffect(()=>{
-    const row=initial&&elements.current.get(initial);
+    const row=initial?elements.current.get(initial):undefined;
     row?.focus({preventScroll:true});row?.scrollIntoView({block:'nearest'});
   },[]);
   const key=(e:KeyboardEvent<HTMLButtonElement>,id:string)=>{
@@ -56,7 +56,7 @@ export function LanguagePicker({label,choices,selected,onSelect}:{
       ref={node=>{if(node)elements.current.set(choice.id,node);else elements.current.delete(choice.id)}}
       onFocus={()=>setFocused(choice.id)} onKeyDown={e=>key(e,choice.id)}
       onClick={()=>{setFocused(choice.id);onSelect(choice.id)}}>
-      <RegionMark region={choice.region}/>
+      <RegionMark region={choice.region} symbol={choice.id==='system'?'gear':choice.id==='__custom__'?'plus':undefined}/>
       <span className="language-native"><bdi lang={choice.lang}>{choice.label}</bdi></span>
       <span className="language-selection" aria-hidden="true">{choice.id===selected&&<Icon name="check" size={18}/>}</span>
     </button>)}

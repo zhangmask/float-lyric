@@ -24,7 +24,10 @@
 }
 .settings-hub .language-option:first-child {border-top:0}
 .settings-hub .language-option:last-child {border-bottom:0}
-.settings-hub .language-option:hover {background:#f0ece4;border-radius:6px}
+@media(hover:hover) {
+ .settings-hub .language-option:hover {background:#f0ece4;border-radius:6px}
+}
+.settings-hub :is(.language-option,.language-entry):is(:active,[data-pressed=true]) {background:#e7e2d8;border-radius:6px}
 .settings-hub .language-option[aria-selected=true] {color:var(--ink);font-weight:600}
 .settings-hub .language-native {min-width:0;overflow-wrap:anywhere}
 .settings-hub .language-mark {
@@ -46,3 +49,20 @@
 @media(any-pointer:coarse) {
  .settings-hub .language-option,.settings-hub .language-entry {min-height:48px}
 }
+.settings-hub .custom-target-field {grid-template-columns:minmax(0,1fr)}
+.settings-hub .custom-target-field .input.custom-language {margin-top:0;width:100%}
+.settings-hub .language-back {max-width:100%;overflow-wrap:anywhere}
+/* Keep the nested heading/back affordance visible while choosing from a
+   long list, including an already-selected language near the end. */
+.settings-hub .pref-content[data-language-page] {
+  display:flex;flex-direction:column;overflow:hidden;scrollbar-gutter:auto;
+}
+.settings-hub .pref-content[data-language-page] .pane-heading {flex:none}
+.settings-hub .language-list {
+  flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;
+  overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#c8c2b5 transparent;
+  scrollbar-gutter:stable;
+}
+.settings-hub .language-list::-webkit-scrollbar {width:6px}
+.settings-hub .language-list::-webkit-scrollbar-thumb {background:#c8c2b5;border-radius:8px}
+.settings-hub .language-list::-webkit-scrollbar-button {display:none}

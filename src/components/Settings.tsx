@@ -10,6 +10,12 @@ import { PrivacyPreferences, AboutPreferences } from './DataPreferences';
 import { isLocalService } from '../lib/playbackPreferences';
 import { Confirm } from './Confirm';
 import { OverlayPreview } from './Overlay';
+import { LanguageEntry, LanguagePicker, type LanguageChoice } from './LanguagePicker';
+
+/** These particular UI translations are national-standard localizations.
+ * Generic multilingual standards (including MSA, English and script variants)
+ * use a globe rather than claiming one country represents a language. */
+const interfaceRegions:Partial<Record<string,string>>={ja:'JP',ko:'KR',pl:'PL',id:'ID',vi:'VN',th:'TH',fil:'PH'};
 
 type Notify = (text: string, kind?: 'info' | 'error') => void;
 
@@ -396,6 +402,7 @@ export function Settings({ initialPage, settings, onChange, onUpdateOverlay, onR
   const [page, setPage] = useState<Page>(initialPage === 'asr' || initialPage === 'translate' ? 'api' : initialPage === 'custom-language' ? 'listening' : initialPage);
   const [compact,setCompact] = useState(()=>window.matchMedia('(max-width:620px)').matches);
   const [indexOpen,setIndexOpen] = useState(initialPage==='playback'||initialPage==='listening');
+  const [languagePage,setLanguagePage]=useState<'ui'|'target'|null>(null);
   const navOnly=compact&&indexOpen;
   const navRef=useRef<HTMLElement|null>(null);
   const heading=useRef<HTMLHeadingElement|null>(null);
@@ -410,13 +417,21 @@ export function Settings({ initialPage, settings, onChange, onUpdateOverlay, onR
   const [serviceStatus, setServiceStatus] = useState<Record<string, string>>({});
   const content = useRef<HTMLDivElement>(null);
   const openPage = (next: Page) => {
-    setPage(next);setService(null);setIndexOpen(false);
+    setPage(next);setService(null);setLanguagePage(null);setIndexOpen(false);
     if(compact) requestAnimationFrame(()=>heading.current?.focus());
   };
   const backToIndex=()=>{
-    setService(null);setIndexOpen(true);
+    setService(null);setLanguagePage(null);setIndexOpen(true);
     requestAnimationFrame(()=>navRef.current?.querySelector<HTMLButtonElement>('[aria-current="page"]')?.focus());
   };
+  const closeLanguagePage=()=>{
+    const previous=languagePage;
+    setLanguagePage(null);
+    requestAnimationFrame(()=>content.current?.querySelector<HTMLButtonElement>(previous==='ui'?'#ui-locale':'#target-lang')?.focus());
+  };
+  const languagePageRef=useRef(languagePage);languagePageRef.current=languagePage;
+  const languageBackRef=useRef(closeLanguagePage);languageBackRef.current=closeLanguagePage;
+  const openLanguagePage=(next:'ui'|'target')=>{setLanguagePage(next);setIndexOpen(false);};
   const openService = (next: 'asr'|'translate'|null) => {
     const previous = service;
     setService(next);
@@ -480,10 +495,10 @@ export function Settings({ initialPage, settings, onChange, onUpdateOverlay, onR
     else navRef.current?.querySelector<HTMLButtonElement>('[aria-current="page"]')?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (document.querySelector('.confirm-backdrop')) return;
-      if (e.key === 'Escape') { e.preventDefault(); closeRef.current(); }
+      if (e.key === 'Escape') { e.preventDefault(); if(languagePageRef.current)languageBackRef.current();else closeRef.current(); }
       if (e.key === 'Tab') {
         const visible = Array.from(panel.current?.querySelectorAll<HTMLElement>('button:not(:disabled),input:not(:disabled),select:not(:disabled),summary') ?? [])
-          .filter(el => el.getClientRects().length && !el.closest('[hidden]'));
+          .filter(el => el.tabIndex>=0 && el.getClientRects().length && !el.closest('[hidden]'));
         const first = visible[0], last = visible.at(-1);
         if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); }
         else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
@@ -546,6 +561,20 @@ export function Settings({ initialPage, settings, onChange, onUpdateOverlay, onR
     onUpdateOverlay(patch);
   };
 
+  const uiPreference=getUiLocalePreference();
+  const uiChoices:LanguageChoice[]=[{id:'system',label:t("跟随系统语言")},...UI_LOCALES.map(([id,label])=>({id,label,lang:id,region:interfaceRegions[id]}))];
+  const targetChoices:LanguageChoice[]=[...TARGET_LANGUAGES.map(l=>({id:l.id,label:l.label,lang:l.id,region:l.region})),{id:'__custom__',label:t("其他语言…")}];
+  const chooseTarget=(id:string)=>{
+    setCustomError(false);
+    if(id==='__custom__'){
+      setCustom(true);setDraft(isKnownTargetLanguage(settings.targetLang)?'':targetLanguageName(settings.targetLang));
+      setLanguagePage(null);
+      requestAnimationFrame(()=>content.current?.querySelector<HTMLInputElement>('.custom-language')?.focus());
+      return;
+    }
+    setCustom(false);setDraft(targetLanguageName(id));onChange({targetLang:id});
+  };
+  const languageBackLabel=languagePage==='ui'?t("返回显示与动效"):t("返回歌词");
   const opacityPct = Math.round(opacityDraft * 100);
   const opacityFill = Math.min(100, Math.max(0, ((opacityDraft * 100 - 30) / 70) * 100));
 
@@ -560,7 +589,8 @@ export function Settings({ initialPage, settings, onChange, onUpdateOverlay, onR
         role="dialog" aria-modal="true" aria-label={t("设置")}>
         <header className="pref-titlebar">
           <div className="hub-title-leading">
-            {compact&&!navOnly&&<button className="quiet-close hub-back" onClick={backToIndex} title={t("返回设置分类")} aria-label={t("返回设置分类")}><Icon name="chevronLeft" size={18}/></button>}
+            {compact&&!navOnly&&<button className="quiet-close hub-back" onClick={languagePage?closeLanguagePage:backToIndex}
+              title={languagePage?languageBackLabel:t("返回设置分类")} aria-label={languagePage?languageBackLabel:t("返回设置分类")}><Icon name="chevronLeft" size={18}/></button>}
             <h2>{t("设置")}</h2>
           </div>
           <button className="quiet-close" onClick={onClose} title={t("关闭（Esc）")} aria-label={t("关闭设置")}><Icon name="x" size={17}/></button>
@@ -578,12 +608,17 @@ export function Settings({ initialPage, settings, onChange, onUpdateOverlay, onR
               </button>
             </div>
           </nav>
-          <div className="modal-body pref-content" ref={content} key={page+(service||'')} hidden={navOnly}>
+          <div className="modal-body pref-content" data-language-page={languagePage||undefined} ref={content} key={page+(service||'')+(languagePage||'')} hidden={navOnly}>
             <div className="pane-heading">
+              {languagePage&&!compact&&<button className="service-back language-back" aria-label={languageBackLabel} onClick={closeLanguagePage}><Icon name="chevronLeft" size={13}/>{languagePage==='ui'?t("显示与动效"):t("歌词")}</button>}
               {page==='api'&&service&&<button className="service-back" onClick={()=>openService(null)}><Icon name="chevronLeft" size={13}/>{t("服务连接")}</button>}
-              <h3 ref={heading} tabIndex={-1}>{page==='api'&&service?(service==='asr'?t("歌词识别"):t("歌词翻译")):t(sections.find(([id])=>id===page)?.[1]??'设置')}</h3>
+              <h3 ref={heading} tabIndex={-1}>{languagePage?(languagePage==='ui'?t("界面语言"):t("目标语言")):page==='api'&&service?(service==='asr'?t("歌词识别"):t("歌词翻译")):t(sections.find(([id])=>id===page)?.[1]??'设置')}</h3>
               {service&&page==='api'&&<p>{service==='asr'?t("上传音频前逐首确认。"):t("仅发送歌词文本，保留时间轴。")}</p>}
             </div>
+            {languagePage?<LanguagePicker label={languagePage==='ui'?t("界面语言"):t("目标语言")}
+              choices={languagePage==='ui'?uiChoices:targetChoices}
+              selected={languagePage==='ui'?uiPreference:custom?'__custom__':settings.targetLang}
+              onSelect={languagePage==='ui'?id=>setUiLocalePreference(id):chooseTarget}/>:<>
             {page==='playback'&&<PlaybackPreferences settings={settings} onChange={onChange}/>}
             {page==='privacy'&&<PrivacyPreferences settings={settings} onChange={onChange} notify={notify} onBeforeRestore={onBeforeRestore} onAfterRestore={onAfterRestore}/>}
             {page==='about'&&<AboutPreferences notify={notify}/>}
@@ -622,34 +657,16 @@ export function Settings({ initialPage, settings, onChange, onUpdateOverlay, onR
           {page === 'listening' && <>
           <LyricDisplayPreferences settings={settings} onChange={onChange}/>
           <PrefGroup label={t("翻译")}>
-            <div className="field">
-              <label className="field-label" htmlFor="target-lang">
-                {t("目标语言")}</label>
+            <LanguageEntry id="target-lang" label={t("目标语言")} value={targetLanguageName(settings.targetLang)}
+              title={t("译文翻成哪种语言")} onOpen={()=>openLanguagePage('target')}/>
+            {custom&&<div className="field custom-target-field">
               <div className="field-ctl">
-                <div className="select-wrap">
-                  <select
-                    id="target-lang"
-                    className="input select"
-                    value={custom ? '__custom__' : settings.targetLang}
-                    title={t("译文翻成哪种语言")}
-                    onChange={(e) => {
-                      if (e.target.value === '__custom__') { setCustom(true); setDraft(''); setCustomError(false); }
-                      else { setCustom(false); setCustomError(false); setDraft(targetLanguageName(e.target.value)); onChange({ targetLang: e.target.value }); }
-                    }}
-                  >
-                    {TARGET_LANGUAGES.map((l) => (
-                      <option key={l.id} value={l.id} lang={l.id} dir={l.direction}>
-                        {l.label}
-                      </option>
-                    ))}
-                  <option value="__custom__">{t("其他语言…")}</option>
-                  </select>
-                  <Icon name="chevronDown" size={14} className="select-chev" />
-                </div>
-                {custom && <input className="input custom-language" aria-label={t("自定义目标语言")} placeholder={t("输入语言名称，如 Wolof")} dir="auto" maxLength={64} value={draft} aria-invalid={customError||undefined} onChange={e => {setDraft(e.target.value);setCustomError(false)}} onBlur={applyCustom} onKeyDown={e => { if(e.key === 'Enter'){if(isValidCustomTarget(draft))e.currentTarget.blur();else applyCustom();} }} />}
-                {custom&&customError&&<small className="hub-error" role="alert">{t("请输入有效的语言名称（最多 64 个字符）")}</small>}
+                <input className="input custom-language" aria-label={t("自定义目标语言")} placeholder={t("输入语言名称，如 Wolof")} dir="auto" maxLength={64}
+                  value={draft} aria-invalid={customError||undefined} onChange={e=>{setDraft(e.target.value);setCustomError(false)}}
+                  onBlur={applyCustom} onKeyDown={e=>{if(e.key==='Enter'){if(isValidCustomTarget(draft))e.currentTarget.blur();else applyCustom();}}}/>
+                {customError&&<small className="hub-error" role="alert">{t("请输入有效的语言名称（最多 64 个字符）")}</small>}
               </div>
-            </div>
+            </div>}
 
 
             <div className="row">
@@ -775,15 +792,8 @@ export function Settings({ initialPage, settings, onChange, onUpdateOverlay, onR
           </section>}
           {page === 'appearance' && <>
           <PrefGroup>
-            <div className="field hub-locale-field">
-              <label className="field-label" htmlFor="ui-locale">{t("界面语言")}</label>
-              <div className="field-ctl"><div className="select-wrap">
-                <select id="ui-locale" className="input select" value={getUiLocalePreference()} onChange={e=>setUiLocalePreference(e.target.value)}>
-                  <option value="system">{t("跟随系统语言")}</option>
-                  {UI_LOCALES.map(([id,name])=><option key={id} value={id} lang={id} dir="auto">{name}</option>)}
-                </select><Icon name="chevronDown" size={14} className="select-chev"/>
-              </div></div>
-            </div>
+            <LanguageEntry id="ui-locale" label={t("界面语言")} value={uiChoices.find(x=>x.id===uiPreference)?.label??t("跟随系统语言")}
+              onOpen={()=>openLanguagePage('ui')}/>
           </PrefGroup>
           <PrefGroup label={t("动效")}>
             <MotionPreview motion={motion}/>
@@ -811,6 +821,7 @@ export function Settings({ initialPage, settings, onChange, onUpdateOverlay, onR
               </div>
             </div>
           </PrefGroup></>}
+          </>}
         </div>
         </div>
       </div>

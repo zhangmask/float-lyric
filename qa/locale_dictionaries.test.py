@@ -1,7 +1,7 @@
 """Static exact coverage / placeholder contract across all interface dictionaries."""
 import collections,json,pathlib,re
 ROOT=pathlib.Path(__file__).resolve().parents[1]
-catalog={'en','zh-Hant','ar','es','pt','de','pl','ru','it','fr','ja','ko'}
+catalog={'en','zh-Hant','ar','es','pt','de','pl','ru','it','fr','ja','ko','id','vi','th','ms','fil'}
 files={f.stem:f for f in (ROOT/'src/lib/locales').glob('*.json')}
 assert set(files)==catalog,(set(files),catalog)
 source=json.loads(files['en'].read_text(encoding='utf-8'))

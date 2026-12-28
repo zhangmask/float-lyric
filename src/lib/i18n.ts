@@ -8,10 +8,11 @@ import { useSyncExternalStore } from 'react';
  */
 export const UI_LANGUAGE_KEY = 'floatlyric-ui-locale-v1';
 const catalog = [
-  ['en','English'], ['zh-Hans','简体中文'], ['zh-Hant','繁體中文'], ['ar','العربية'],
-  ['es','Español'], ['pt','Português'], ['de','Deutsch'], ['pl','Polski'],
-  ['ru','Русский'], ['it','Italiano'], ['fr','Français'], ['ja','日本語'], ['ko','한국어'],
-  ['id','Bahasa Indonesia'], ['vi','Tiếng Việt'], ['th','ไทย'], ['ms','Bahasa Melayu'], ['fil','Filipino'],
+  ['en','English'], ['zh-Hans','简体中文'], ['zh-Hant','繁體中文'],
+  ['ja','日本語'], ['ko','한국어'], ['id','Bahasa Indonesia'], ['vi','Tiếng Việt'],
+  ['th','ไทย'], ['ms','Bahasa Melayu'], ['fil','Filipino'],
+  ['ar','العربية'], ['es','Español'], ['pt','Português'], ['de','Deutsch'],
+  ['fr','Français'], ['it','Italiano'], ['pl','Polski'], ['ru','Русский'],
 ] as const;
 export type UiLocale = typeof catalog[number][0];
 export type UiLocalePreference = UiLocale | 'system';
