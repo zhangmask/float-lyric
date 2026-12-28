@@ -38,4 +38,4 @@ With cloud transcription, your chosen service receives the track; cloud translat
 
 On Windows, install Node.js 22+, stable Rust with the MSVC toolchain, the Visual Studio C++ desktop workload and WebView2. In the desired checkout, run `npm ci`, then `npm run tauri dev`. To build the installer, run `npm run tauri build`.
 
-[Design notes](docs/Listening-Room.md) · [Historical tests and limitations](docs/TESTING-LOG.md) · [Technical manual from the earlier revision](https://github.com/zhangmask/float-lyric/blob/279d743e643cd57a7555528f3952893dfad8139b/README.md) · [Build the two-language project site](website/README.md)
+[Design notes](docs/Listening-Room.md) · [Historical tests and limitations](docs/TESTING-LOG.md) · [Technical manual from the earlier revision](https://github.com/zhangmask/float-lyric/blob/279d743e643cd57a7555528f3952893dfad8139b/README.md) · [Build the multilingual project site](website/README.md)

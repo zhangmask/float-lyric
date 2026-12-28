@@ -56,4 +56,4 @@ npm run tauri dev
 npm run tauri build
 ```
 
-[界面说明](docs/Listening-Room.md) · [查找与授权流程](docs/Local-First-Routing.md) · [历史测试记录与限制](docs/TESTING-LOG.md) · [历史完整技术手册](https://github.com/zhangmask/float-lyric/blob/279d743e643cd57a7555528f3952893dfad8139b/README.md) · [双语静态项目站构建说明](website/README.md)
+[界面说明](docs/Listening-Room.md) · [查找与授权流程](docs/Local-First-Routing.md) · [历史测试记录与限制](docs/TESTING-LOG.md) · [历史完整技术手册](https://github.com/zhangmask/float-lyric/blob/279d743e643cd57a7555528f3952893dfad8139b/README.md) · [多语种静态项目站构建说明](website/README.md)

@@ -1,6 +1,6 @@
 # FloatLyric public listening guides
 
-This directory builds a small public-facing project site; it is **not** the Tauri frontend. There are four independent, static HTML pages: English and simplified Chinese overviews and listening guides. They work without JavaScript or fonts, trackers, advertisements, third-party requests, or an API key. The only script element contains descriptive JSON-LD, not executable code.
+This directory builds a small public-facing project site; it is **not** the Tauri frontend. There are 26 independent, static HTML pages: an overview and a listening guide in each of 13 website locales. The locale is the language of the public website, not a claim about the language of the shipped app or the provider's model coverage. They work without JavaScript or fonts, trackers, advertisements, third-party requests, or an API key. The only script element contains descriptive JSON-LD, not executable code.
 
 ## Build and preview (does not publish)
 
@@ -19,15 +19,38 @@ Edit the real content in `content.json`, not in generated HTML. Review the Chine
 ## What to deploy, when the maintainer is ready
 
 1. Review all generated public text and images, then build with the confirmed production base URL. Publish **only the contents of `website/dist/`** as a static artifact, never the whole working tree, private notes, or an installer. GitHub Pages can [deploy a custom static artifact](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages). No deployment workflow or publication is enabled by these changes.
-2. Once live, check all four pages, the release button, `/float-lyric/sitemap.xml` under the chosen base and both language switches. Check the final URLs return 200 and HTML can be read without JavaScript. Only then set the repository's About → Website to the verified homepage and link to the live pages from the READMEs. The repository already has relevant topics; no extra keyword list is needed.
+2. Once live, check all 26 pages, the release button, `/float-lyric/sitemap.xml` under the chosen base and reciprocal language switches. Check the final URLs return 200 and HTML can be read without JavaScript. Only then set the repository's About → Website to the verified homepage and link to the live pages from the READMEs. The repository already has relevant topics; no extra keyword list is needed.
 3. A project-site `robots.txt` at `/float-lyric/robots.txt` **does not control the origin**. Check the actual hostname's `/robots.txt` and hosting/CDN policy for desired access; coordinate with the hostname owner before making an origin-wide change. Search access and model-training preferences are separate. Nothing in this repository changes them.
 4. Verify ownership before submitting the sitemap to Google Search Console and/or Bing Webmaster Tools. Inspect one page from each language after publication. Evaluate index coverage, branded and use-case queries, click-through and subsequent release asset downloads over a meaningful period. Downloads do not equal unique users, installs or MAU. Do not add cross-site user tracking to attribute conversions.
 5. Do not promise search rankings, rich results or inclusion in generated answers. Query-locale variants, a concrete timestamp guide and versioned public evidence are the work; `llms.txt` is an optional summary, not a ranking signal or search protocol.
 
+## Language and search-intent matrix
+
+All pages provide real localized answers, a workflow and practical FAQs rather than copied keyword lists. The phrases below are editorial examples of the questions listeners may type in their own language or ask an AI assistant. They are not measured search volumes, popularity estimates, a list of guaranteed queries, or hidden keyword metadata. Use this matrix when reviewing terminology with native speakers.
+
+| Locale | Route | Listener's natural query / intent |
+| --- | --- | --- |
+| English | / | How can I follow translated lyrics while listening to my own music on Windows? |
+| 简体中文 | /zh/ | 找不到外语歌的中文翻译，怎样让双语歌词跟着播放走？ |
+| 繁體中文 | /zh-hant/ | 日文歌曲找不到中文字幕，怎麼匯入同步歌詞？ |
+| Deutsch | /de/ | Wie sehe ich englische Songtexte mit deutscher Übersetzung synchron zur Musik? |
+| Français | /fr/ | Comment afficher les paroles d’une chanson et leur traduction française en même temps ? |
+| Español | /es/ | ¿Cómo ver la letra de una canción con traducción al español mientras suena? |
+| Português (Brasil) | /pt-br/ | Como acompanhar a letra traduzida de uma música sem perder a sincronia? |
+| Polski | /pl/ | Jak wyświetlić tekst piosenki z polskim tłumaczeniem w trakcie słuchania? |
+| Русский | /ru/ | Как читать текст песни с переводом на русский во время прослушивания? |
+| Italiano | /it/ | Come leggere il testo di una canzone con la traduzione italiana mentre la ascolto? |
+| العربية | /ar/ | كيف أعرض كلمات أغنية أجنبية وترجمتها العربية بالتزامن مع الموسيقى؟ |
+| 日本語 | /ja/ | 洋楽の歌詞と和訳を曲に合わせて表示するには？ |
+| 한국어 | /ko/ | 외국 노래 가사와 한국어 번역을 음악에 맞춰 동시에 보는 방법은? |
+
+Every locale also has a `guide/` child page. Arabic is written in Modern Standard Arabic and laid out from right to left; its FAQ discusses target dialects without claiming separate dialect websites or reliable dialect translation. Spanish uses broadly understandable language rather than duplicated country pages; Brazilian Portuguese is explicit, not presented as reviewed European Portuguese. Additional locale variants should be added only with meaningful native-language editorial review and maintenance. No country-specific install, quota, pricing or provider claims are inferred from these locales.
+
 ## Source rationale
 
 - [Google Search Essentials](https://developers.google.com/search/docs/essentials) and [Google's generative search guidance](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide): useful, accessible content with ordinary search eligibility, not special AI markup or ranking guarantees.
-- [Google: tell Google about localized versions](https://developers.google.com/search/docs/specialty/international/localized-versions): each version points to itself and the other language, with the same alternate set.
+- [Google: multilingual and regional site management](https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites): independent URLs, visible localized content, no automatic locale redirects.
+- [Google: tell Google about localized versions](https://developers.google.com/search/docs/specialty/international/localized-versions): each version points to itself and all other versions of the same page type, with the identical reciprocal alternate set and an English x-default. Each localized page is self-canonical.
 - [OpenAI crawler overview](https://developers.openai.com/api/docs/bots): search crawling and model training are separately configurable at the host level.
 - [GitHub release v0.1.3](https://github.com/zhangmask/float-lyric/releases/tag/v0.1.3) and [software license](https://github.com/zhangmask/float-lyric/blob/main/LICENSE): primary references for the Windows download and app licensing.
 
@@ -35,4 +58,4 @@ Optional browser regression (requires Playwright for Python and a Chromium execu
 ```sh
 python website/browser_smoke.py --chromium /path/to/chromium
 ```
-This loads the generated pages on a loopback-only server under a project subpath, with JavaScript disabled, and checks both language directions, images and viewport widths at 390 px and 1080 px. No production or external services are contacted.
+This loads the generated pages on a loopback-only server under a project subpath, with JavaScript disabled, and checks all 26 URLs, both language directions, responsive language-pickers, images and viewport widths at 390 px and 1080 px. No production or external services are contacted.

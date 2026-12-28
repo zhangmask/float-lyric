@@ -5,7 +5,7 @@ from urllib.parse import urljoin, urlsplit
 from xml.etree import ElementTree
 
 sys.dont_write_bytecode = True
-from build import build, ROUTES, RELEASE
+from build import build, ROUTES, RELEASE, DATA
 
 
 class Page(HTMLParser):
@@ -47,19 +47,32 @@ class SiteTest(unittest.TestCase):
                         html=path.read_text(encoding="utf-8")
                         p=Page(); p.feed(html)
                         self.assertEqual(p.tagged("html")[0]["lang"],lang)
+                        self.assertEqual(p.tagged("html")[0]["dir"],DATA[lang].get("dir","ltr"))
+                        self.assertEqual({x["hreflang"]:urljoin(base+route,x["href"]) for x in p.tagged("a") if x.get("hreflang")},{k:base+v[typ] for k,v in ROUTES.items()})
+                        self.assertEqual([x["hreflang"] for x in p.tagged("a") if x.get("aria-current")=="page"],[lang])
+                        self.assertEqual(len(p.tagged("dt")),5 if not typ else 0)
+                        self.assertGreaterEqual(len(html),3500)
                         self.assertEqual(len(p.tagged("h1")),1)
                         self.assertEqual(len(p.tagged("title")),1)
                         self.assertEqual(p.tagged("main")[0]["id"],"main")
                         links=p.tagged("link")
                         self.assertEqual([x['href'] for x in links if x.get("rel")=="canonical"],[base+route])
-                        self.assertEqual({x["hreflang"]:x["href"] for x in links if x.get("rel")=="alternate"},{"en":base+ROUTES["en"][typ],"zh-Hans":base+ROUTES["zh-Hans"][typ],"x-default":base+ROUTES["en"][typ]})
+                        self.assertEqual({x["hreflang"]:x["href"] for x in links if x.get("rel")=="alternate"},{**{k:base+v[typ] for k,v in ROUTES.items()},"x-default":base+ROUTES["en"][typ]})
                         self.assertTrue(any(m.get("name")=="description" and len(m.get("content",""))>20 for m in p.tagged("meta")))
                         self.assertEqual(len(p.scripts),1)
                         self.assertEqual(p.tagged("script")[0]["type"],"application/ld+json")
                         data=json.loads(p.scripts[0])
                         app=data.get("mainEntity",data.get("about"))
                         self.assertEqual(app["softwareVersion"],"0.1.3"); self.assertEqual(app["downloadUrl"],RELEASE)
-                        self.assertEqual(data["url"],base+route); self.assertIn("v0.1.3",html)
+                        self.assertEqual(data["url"],base+route)
+                        self.assertEqual(data["inLanguage"],lang)
+                        self.assertEqual(data["name"],DATA[lang]["guideTitle" if typ else "title"])
+                        self.assertEqual(data["description"],DATA[lang]["guideDesc" if typ else "description"])
+                        self.assertIn("v0.1.3",html)
+                        meta=p.tagged("meta")
+                        self.assertEqual([m["content"] for m in meta if m.get("property")=="og:locale"],[DATA[lang]["ogLocale"]])
+                        self.assertEqual({m["content"] for m in meta if m.get("property")=="og:locale:alternate"},{v["ogLocale"] for k,v in DATA.items() if k!=lang})
+                        self.assertEqual([m["content"] for m in meta if m.get("name")=="description"],[data["description"]])
                         for el,field in [(a,"href") for a in p.tagged("a")]+[(i,"src") for i in p.tagged("img")]+[(x,"href") for x in links]:
                             url=urljoin(base+route,el[field])
                             if url.startswith(base):
@@ -72,6 +85,17 @@ class SiteTest(unittest.TestCase):
             sitemap=ElementTree.parse(root/"sitemap.xml")
             self.assertEqual({x.text for x in sitemap.findall(".//{*}loc")},{base+r for rr in ROUTES.values() for r in rr})
             self.assertTrue((root/"llms.txt").is_file())
+
+    def test_localized_content_is_full_and_unique(self):
+        self.assertEqual(len(ROUTES),13)
+        self.assertEqual(len({r for pair in ROUTES.values() for r in pair}),2*len(DATA))
+        for k in ["title","description","lead","guideTitle","guideDesc","guideLead"]:
+            self.assertEqual(len({d[k] for d in DATA.values()}),len(DATA),k)
+        for lang,d in DATA.items():
+            self.assertEqual((len(d["facts"]),len(d["steps"]),len(d["sections"])),(5,3,4),lang)
+            self.assertGreaterEqual(sum(len(q)+len(a) for q,a in d["facts"]),300,lang)
+            for field in ["lead","guideLead","cap","alt","languageLabel","nativeName"]:
+                self.assertTrue(d[field].strip(),(lang,field))
 
     def test_reject_bad_production_urls(self):
         for u in ["file:///tmp/", "http://example.org/", "https://user@host.example/", "https://x.test/?a=1"]:

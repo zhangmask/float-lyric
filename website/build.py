@@ -10,8 +10,9 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 REPO = "https://github.com/zhangmask/float-lyric"
 RELEASE = REPO + "/releases/tag/v0.1.3"
-ROUTES = {"en": ("", "guide/"), "zh-Hans": ("zh/", "zh/guide/")}
 DATA = json.loads((HERE / "content.json").read_text(encoding="utf-8"))
+ROUTES = {lang: (d["route"], d["route"] + "guide/") for lang, d in DATA.items()}
+
 
 def build(out, base):
     u = urlsplit(base)
@@ -25,26 +26,29 @@ def build(out, base):
         shutil.copyfile(source, assets/name)
     sitemap = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
     for lang,d in DATA.items():
-        other = next(x for x in DATA if x != lang)
+        direction = d.get("dir", "ltr")
         for typ,route in enumerate(ROUTES[lang]):
             def rel(dst):
                 path = posixpath.relpath(dst or ".", route or ".")
                 return ("./" if path == "." else path.rstrip("/") + "/") if dst in sum((list(v) for v in ROUTES.values()),[]) else path
             can = urljoin(base,route)
             title,desc = (d["guideTitle"], d["guideDesc"]) if typ else (d["title"],d["description"])
-            altlinks = "".join(f'<link rel="alternate" hreflang="{language}" href="{h(urljoin(base,ROUTES[l][typ]))}">' for language,l in [("en","en"),("zh-Hans","zh-Hans"),("x-default","en")])
-            altpage = rel(ROUTES[other][typ]); home = rel(ROUTES[lang][0]); guide = rel(ROUTES[lang][1])
+            altlinks = "".join(f'<link rel="alternate" hreflang="{language}" href="{h(urljoin(base,ROUTES[l][typ]))}">' for language,l in [(k,k) for k in DATA]+[("x-default","en")])
+            ogalternates = "".join(f'<meta property="og:locale:alternate" content="{h(v["ogLocale"])}">' for k,v in DATA.items() if k!=lang)
+            home = rel(ROUTES[lang][0]); guide = rel(ROUTES[lang][1])
+            language_links = "".join(f'<a lang="{h(k)}" dir="{v.get("dir","ltr")}" hreflang="{h(k)}" href="{rel(ROUTES[k][typ])}"{" aria-current=page" if k==lang else ""}>{h(v["nativeName"])}</a>' for k,v in DATA.items())
+            language_picker = f'<details class="language-picker"><summary aria-label="{h(d["languageLabel"])}"><span aria-hidden="true">◎</span> <bdi>{h(d["nativeName"])}</bdi></summary><div class="language-grid">{language_links}</div></details>'
             ld = {"@context":"https://schema.org","@type":"WebPage" if not typ else "TechArticle","url":can,"inLanguage":lang,"name":title,"description":desc}
             app = {"@type":"SoftwareApplication","name":"FloatLyric","alternateName":"浮词","operatingSystem":"Windows 10/11 x64","applicationCategory":"MultimediaApplication","softwareVersion":"0.1.3","downloadUrl":RELEASE,"license":REPO+"/blob/main/LICENSE","sameAs":REPO}
             if not typ: ld["mainEntity"] = app
             else: ld["about"] = app
             head = f'''<!doctype html>
-<html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="{lang}" dir="{direction}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{h(title)}</title><meta name="description" content="{h(desc)}"><link rel="canonical" href="{h(can)}">{altlinks}
-<meta property="og:type" content="{'article' if typ else 'website'}"><meta property="og:site_name" content="FloatLyric"><meta property="og:locale" content="{'zh_CN' if lang=='zh-Hans' else 'en_US'}"><meta property="og:title" content="{h(title)}"><meta property="og:description" content="{h(desc)}"><meta property="og:url" content="{h(can)}"><meta property="og:image" content="{h(urljoin(base,'assets/player.png'))}"><meta property="og:image:alt" content="{h(d['alt'])}"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="{'article' if typ else 'website'}"><meta property="og:site_name" content="FloatLyric"><meta property="og:locale" content="{h(d['ogLocale'])}">{ogalternates}<meta property="og:title" content="{h(title)}"><meta property="og:description" content="{h(desc)}"><meta property="og:url" content="{h(can)}"><meta property="og:image" content="{h(urljoin(base,'assets/player.png'))}"><meta property="og:image:alt" content="{h(d['alt'])}"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="{rel('assets/icon.png')}"><link rel="stylesheet" href="{rel('assets/style.css')}">
 <script type="application/ld+json">{json.dumps(ld,ensure_ascii=False).replace('<',chr(92)+'u003c')}</script></head>'''
-            header = f'''<body><a class="skip" href="#main">{h(d['skip'])}</a><header><a href="{home}" class="brand"><img src="{rel('assets/icon.png')}" width="28" height="28" alt="">{h(d['brand'])}</a><nav aria-label="{'主导航' if lang=='zh-Hans' else 'Main navigation'}"><a href="{guide}">{h(d['guide'])}</a><a lang="{other}" hreflang="{other}" href="{altpage}">{h(d['other'])}</a></nav></header><main id="main">'''
+            header = f'''<body><a class="skip" href="#main">{h(d['skip'])}</a><header><a href="{home}" class="brand"><img src="{rel('assets/icon.png')}" width="28" height="28" alt="">{h(d['brand'])}</a><nav aria-label="{h(d['navLabel'])}"><a href="{guide}">{h(d['guide'])}</a>{language_picker}</nav></header><main id="main">'''
             heading = h(d["guideH1" if typ else "headline"]).replace("\n","<br>")
             hero = f'''<div class="hero"><p class="kicker">{h(d['guideKicker' if typ else 'eyebrow'])}</p><h1>{heading}</h1><p class="lead">{h(d['guideLead' if typ else 'lead'])}</p>'''
             if typ:
@@ -61,7 +65,13 @@ def build(out, base):
             dest.write_text(head+header+body+footer+"\n",encoding="utf-8")
             ET.SubElement(ET.SubElement(sitemap,"url"),"loc").text=can
     ET.ElementTree(sitemap).write(out/"sitemap.xml",encoding="utf-8",xml_declaration=True)
-    shutil.copyfile(ROOT/"llms.txt", out/"llms.txt")
+    # This optional reader aid is generated with the chosen production base;
+    # the repository copy remains valid even before a site is deployed.
+    summary = (ROOT/"llms.txt").read_text(encoding="utf-8")
+    summary += "\n## Localized listening guides\n\n"
+    for lang,d in DATA.items():
+        summary += f"- [{d['nativeName']}: {d['home'] if 'home' in d else d['brand']}]({urljoin(base,ROUTES[lang][0])}) · [{d['guide']}]({urljoin(base,ROUTES[lang][1])})\n"
+    (out/"llms.txt").write_text(summary,encoding="utf-8")
     (out/".nojekyll").touch()
 
 if __name__ == "__main__":
