@@ -10,7 +10,6 @@ import {
   overlayFitHeight,
   overlayHide,
   overlaySavePosition,
-  overlaySetLocked,
   overlayUpdate,
 } from '../lib/api';
 import { Icon, type IconName } from './Icon';
@@ -44,6 +43,7 @@ export function Overlay() {
   ovRef.current = ov;
   const [error, setError] = useState('');
   const writes = useRef<Promise<unknown>>(Promise.resolve());
+  const pending=useRef(0);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const moveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const fitTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -86,9 +86,10 @@ export function Overlay() {
     const unsubs: Array<() => void> = [];
     let disposed = false;
     (async () => {
-      const u1 = await onEvent<OverlaySettings>('overlay:settings', (s) =>
-        setOv((prev) => ({ ...DEFAULT_OVERLAY, ...prev, ...s })),
-      );
+      const u1 = await onEvent<OverlaySettings>('overlay:settings', (s) => {
+        if(pending.current>0) return;
+        setOv((prev) => ({ ...DEFAULT_OVERLAY, ...prev, ...s }));
+      });
       if (disposed) {
         u1();
         return;
@@ -146,6 +147,7 @@ export function Overlay() {
     ovRef.current = next;
     setOv(next);
     setError('');
+    pending.current++;
     const write = writes.current.catch(()=>undefined).then(()=>overlayUpdate(patch));
     writes.current = write;
     try {
@@ -154,8 +156,10 @@ export function Overlay() {
       if (writes.current===write) setOv((p)=>({...DEFAULT_OVERLAY,...p,...saved}));
     } catch(e) {
       setError(String(e));
-      try { const s=await getSettings(); setOv({...DEFAULT_OVERLAY,...s.overlay}); } catch { /* preserve current view */ }
-    }
+      if(writes.current===write) {
+        try { const s=await getSettings(); setOv({...DEFAULT_OVERLAY,...s.overlay}); } catch { /* preserve current view */ }
+      }
+    } finally {pending.current--;}
   };
 
   const cycleSize = () => {
@@ -182,13 +186,7 @@ export function Overlay() {
     if (next === 'card' && cur.opacity < 0.7) patch.opacity = 0.94;
     void update(patch);
   };
-  const lock = async () => {
-    setError('');
-    try {
-      const saved = await overlaySetLocked(true);
-      setOv((p) => ({ ...p, ...saved }));
-    } catch(e) { setError(String(e)); }
-  };
+  const lock = () => {void update({locked:true});};
   const close = () => {
     overlayHide().catch(e=>setError(String(e)));
   };

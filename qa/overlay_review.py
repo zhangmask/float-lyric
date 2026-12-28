@@ -22,7 +22,7 @@ if(cmd==='plugin:event|listen'){const id=seq++;listeners.set(id,args);return id;
 if(cmd==='plugin:event|unlisten'){listeners.delete(args.eventId);return;}
 if(cmd==='plugin:event|emit'){if(args.event==='overlay:ready')window.qaEmit('subtitle:line',window.qaInitialLine);return;}
 if(cmd==='get_settings')return structuredClone(state);
-if(cmd==='overlay_update'){state.overlay={...state.overlay,...args.overlay};window.qaEmit('overlay:settings',state.overlay);return structuredClone(state.overlay);}
+if(cmd==='overlay_update'){if(window.qaDelayNextUpdate){window.qaDelayNextUpdate=false;await new Promise(r=>window.qaReleaseUpdate=r);}state.overlay={...state.overlay,...args.overlay};window.qaEmit('overlay:settings',state.overlay);return structuredClone(state.overlay);}
 if(cmd==='overlay_set_locked'){state.overlay.locked=args.locked;return structuredClone(state.overlay);}
 if(['overlay_fit_height','overlay_save_position','overlay_hide'].includes(cmd))return;
 throw Error('unexpected overlay QA IPC '+cmd);
@@ -65,7 +65,14 @@ def main():
   expect(pg.locator('.ov-tr')).to_have_text(LINE['translation'])
   btn('切换显示内容').click();expect(pg.locator('.ov-orig')).to_be_visible()
   yes('three display modes')
+  pg.evaluate('window.qaDelayNextUpdate=true')
   btn('切换字号').click();expect(pg.locator('.overlay-card')).to_have_class('overlay-card size-l bg-card')
+  pg.wait_for_function('Boolean(window.qaReleaseUpdate)')
+  btn('切换字号').click();expect(pg.locator('.overlay-card')).to_have_class('overlay-card size-xl bg-card')
+  pg.evaluate('window.qaReleaseUpdate()')
+  pg.wait_for_function("window.qaMockSettings.overlay.fontSize==='xl'")
+  expect(pg.locator('.overlay-card')).to_have_class('overlay-card size-xl bg-card')
+  yes('delayed earlier settings event does not roll back two rapid changes')
   pg.evaluate("()=>window.qaEmit('overlay:settings',{width:380,fontSize:'s',alignment:'start'})")
   pg.set_viewport_size({'width':380,'height':300});pg.evaluate('document.activeElement.blur()');pg.mouse.move(1,295)
   expect(pg.locator('.ov-tr')).to_have_css('text-align','start')
@@ -81,8 +88,13 @@ def main():
   pg.evaluate('document.activeElement.blur()');pg.mouse.move(1,295);screenshot(pg,'overlay-text-light-dark')
   yes('keyboard revealed controls',btn('切换悬浮窗背景').focus() is None)
   expect(pg.locator('.ov-controls')).to_have_css('opacity','1')
+  pg.evaluate('window.qaDelayNextUpdate=true;window.qaReleaseUpdate=null')
+  btn('切换悬浮窗宽度').press('Enter');pg.wait_for_function('Boolean(window.qaReleaseUpdate)')
   btn('锁定悬浮窗').press('Enter')
   expect(pg.locator('.overlay-root')).to_have_attribute('data-locked','true');expect(pg.locator('.ov-controls')).to_have_count(0)
+  pg.evaluate('window.qaReleaseUpdate()')
+  pg.wait_for_function('window.qaMockSettings.overlay.locked===true')
+  yes('lock is queued after prior width update',pg.evaluate("window.qaCalls.filter(x=>x.cmd==='overlay_update').slice(-2).map(x=>Object.keys(x.args.overlay)[0]).join(',')==='width,locked'"))
   pg.evaluate("()=>window.qaEmit('overlay:settings',{locked:false})");expect(pg.locator('.ov-controls')).to_have_count(1)
   btn('关闭悬浮字幕').focus();pg.keyboard.press('Escape');yes('keyboard hide IPC',pg.evaluate("window.qaCalls.some(x=>x.cmd==='overlay_hide')"))
   yes('click-through main recovery event')
