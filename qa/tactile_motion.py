@@ -84,7 +84,7 @@ def main():
         yes('volume native keyboard values, focus and immediate close')
         # Settings disclosure and switch press visual state are independent from
         # settings changes; no network and no lingering active state.
-        button('设置').click();dlg=pg.get_by_role('dialog',name='设置')
+        button('设置').click();dlg=pg.get_by_role('dialog',name='设置');dlg.get_by_role('button',name='歌词',exact=True).click()
         switch=dlg.get_by_role('switch',name='识别后翻译');old=switch.get_attribute('aria-checked')
         tx,ty=center(switch);pg.mouse.move(tx,ty);pg.mouse.down();expect(switch).to_have_attribute('data-pressed','true')
         yes('switch press before activation',switch.get_attribute('aria-checked')==old)

@@ -10,6 +10,7 @@ import './styles/transport.css';
 import './styles/overlay.css';
 import './styles/interaction.css';
 import './styles/header.css';
+import './styles/settings-hub.css';
 import { installPressFeedback } from './lib/pressFeedback';
 
 const removePressFeedback = installPressFeedback();

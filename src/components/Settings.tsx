@@ -1,18 +1,23 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import type { KeyStatus, OverlaySettings, Settings as SettingsType } from '../lib/types';
 import { TARGET_LANGS } from '../lib/types';
 import { apiKeyDelete, apiKeySet, apiKeyStatus, testConnection } from '../lib/api';
 import { ASR_LANGUAGES, ASR_PROVIDERS, TR_PROVIDERS, findAsr, findTr, type ProviderPreset } from '../lib/providers';
-import { Icon } from './Icon';
+import { Icon, type IconName } from './Icon';
+import { PrefGroup, PlaybackPreferences, LyricDisplayPreferences, MotionPreview } from './PreferencePages';
+import { PrivacyPreferences, AboutPreferences } from './DataPreferences';
+import { isLocalService } from '../lib/playbackPreferences';
 import { Confirm } from './Confirm';
 import { OverlayPreview } from './Overlay';
 
 type Notify = (text: string, kind?: 'info' | 'error') => void;
 
-type Page = 'listening' | 'api' | 'overlay' | 'appearance';
+type Page = 'playback' | 'listening' | 'overlay' | 'appearance' | 'api' | 'privacy' | 'about';
 export type SettingsPage = Page | 'asr' | 'translate' | 'custom-language';
-const sections: ReadonlyArray<[Page, string, 'lyrics' | 'key' | 'sliders' | 'pip']> = [
-  ['listening', '歌词翻译', 'lyrics'], ['api', '服务连接', 'key'], ['overlay','悬浮窗','pip'], ['appearance', '显示与动效', 'sliders'],
+const sections: ReadonlyArray<[Page, string, IconName]> = [
+  ['playback','播放','play'], ['listening','歌词','lyrics'], ['overlay','悬浮窗','pip'],
+  ['appearance','显示与动效','sliders'], ['api','服务连接','key'], ['privacy','数据与隐私','shield'],
+  ['about','关于','info'],
 ];
 
 interface Props {
@@ -23,6 +28,7 @@ interface Props {
   onResetOverlayPosition: () => void;
   overlayOpen: boolean;
   onToggleOverlay: () => void;
+  onBeforeRestore?: () => Promise<void>;
   onClose: () => void;
   notify: Notify;
 }
@@ -185,6 +191,7 @@ interface SectionProps {
   preset: ProviderPreset;
   model: string;
   baseUrl: string;
+  offlineMode?: boolean;
   /** Only for ASR: ISO-639-1 hint for the recognition service; '' = auto detect. */
   language?: string;
   onChange: (patch: { provider?: string; model?: string; baseUrl?: string; language?: string }) => void;
@@ -197,26 +204,29 @@ function ProviderSection({
   preset,
   model,
   baseUrl,
+  offlineMode=false,
   language,
   onChange,
   notify,
 }: SectionProps) {
   const keyRef = `${kind === 'asr' ? 'asr' : 'tr'}:${preset.id}`;
   const optional=preset.id==='custom';
+  const offlineBlocked=offlineMode&&!isLocalService(preset.id,baseUrl);
   const format=kind==='translate'?'OpenAI Chat Completions':preset.id==='audioshake'?'AudioShake 原生歌词 Alignment Tasks':preset.id==='elevenlabs'?'ElevenLabs 原生 Speech to Text':preset.id==='gemini'?'Gemini 原生 generateContent':'OpenAI 兼容 Audio Transcriptions';
   const [testing, setTesting] = useState(false);
   const [result, setResult] = useState<{ ok: boolean; msg: string } | null>(null);
   const [hasKey, setHasKey] = useState(false);
-  const route = [preset.id, baseUrl, model, hasKey].join('\u001f');
+  const route = [preset.id, baseUrl, model, hasKey, offlineBlocked].join('\u001f');
   const routeRef = useRef(route);
   routeRef.current = route;
 
   useEffect(() => {
     setResult(null);
-  }, [preset.id, model, baseUrl, hasKey]);
+  }, [preset.id, model, baseUrl, hasKey, offlineBlocked]);
   useEffect(() => {setHasKey(false);}, [keyRef,baseUrl]);
 
   const test = async () => {
+    if(offlineBlocked)return;
     setTesting(true);
     setResult(null);
     try {
@@ -355,9 +365,9 @@ function ProviderSection({
             <button
               className="btn sm"
               onClick={test}
-              disabled={testing||(!hasKey&&!optional)||(optional&&!baseUrl.trim())||(kind==='translate'&&!model.trim())}
+              disabled={offlineBlocked||testing||(!hasKey&&!optional)||(optional&&!baseUrl.trim())||(kind==='translate'&&!model.trim())}
               title={
-                hasKey || optional
+                offlineBlocked ? '仅使用本机已开启，外部连接测试停用' : hasKey || optional
                   ? '向当前服务商发一次最小请求，验证 Key 与地址是否可用'
                   : '请先填写并保存 API Key'
               }
@@ -365,7 +375,7 @@ function ProviderSection({
               {testing ? <Icon name="spinner" size={13} className="spin" /> : <Icon name="zap" size={13} />}
               {testing ? '测试中…' : '测试连接'}
             </button>
-            {kind==='translate'&&<small className="fee-note">可能计费</small>}
+            {offlineBlocked?<small className="fee-note">仅使用本机</small>:kind==='translate'&&<small className="fee-note">可能计费</small>}
             {result && (
               <span className={`test-result ${result.ok ? 'ok' : 'err'}`}>
                 <Icon name={result.ok ? 'check' : 'x'} size={13} />
@@ -387,13 +397,31 @@ function ProviderSection({
   );
 }
 
-export function Settings({ initialPage, settings, onChange, onUpdateOverlay, onResetOverlayPosition, overlayOpen, onToggleOverlay, onClose, notify }: Props) {
+export function Settings({ initialPage, settings, onChange, onUpdateOverlay, onResetOverlayPosition, overlayOpen, onToggleOverlay, onBeforeRestore, onClose, notify }: Props) {
   const [page, setPage] = useState<Page>(initialPage === 'asr' || initialPage === 'translate' ? 'api' : initialPage === 'custom-language' ? 'listening' : initialPage);
+  const [compact,setCompact] = useState(()=>window.matchMedia('(max-width:620px)').matches);
+  const [indexOpen,setIndexOpen] = useState(initialPage==='playback'||initialPage==='listening');
+  const navOnly=compact&&indexOpen;
+  const navRef=useRef<HTMLElement|null>(null);
+  const heading=useRef<HTMLHeadingElement|null>(null);
+  useEffect(()=>{
+    const mq=window.matchMedia('(max-width:620px)');
+    const sync=()=>setCompact(mq.matches);
+    mq.addEventListener('change',sync);
+    return()=>mq.removeEventListener('change',sync);
+  },[]);
   const [service, setService] = useState<'asr'|'translate'|null>(initialPage === 'asr' || initialPage === 'translate' ? initialPage : null);
   const [custom, setCustom] = useState(initialPage === 'custom-language' || !TARGET_LANGS.includes(settings.targetLang));
   const [serviceStatus, setServiceStatus] = useState<Record<string, string>>({});
   const content = useRef<HTMLDivElement>(null);
-  const openPage = (next: Page) => { setPage(next); setService(null); };
+  const openPage = (next: Page) => {
+    setPage(next);setService(null);setIndexOpen(false);
+    if(compact) requestAnimationFrame(()=>heading.current?.focus());
+  };
+  const backToIndex=()=>{
+    setService(null);setIndexOpen(true);
+    requestAnimationFrame(()=>navRef.current?.querySelector<HTMLButtonElement>('[aria-current="page"]')?.focus());
+  };
   const openService = (next: 'asr'|'translate'|null) => {
     const previous = service;
     setService(next);
@@ -416,6 +444,7 @@ export function Settings({ initialPage, settings, onChange, onUpdateOverlay, onR
   }, [page, service, settings.asrProvider, settings.asrBaseUrl, settings.translateProvider, settings.translateBaseUrl]);
   const [draft, setDraft] = useState(initialPage === 'custom-language' ? '' : settings.targetLang);
   const panel = useRef<HTMLDivElement>(null);
+  const openerRef = useRef<HTMLElement|null>(document.activeElement instanceof HTMLElement ? document.activeElement : null);
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
   const applyCustom = () => {
@@ -436,10 +465,12 @@ export function Settings({ initialPage, settings, onChange, onUpdateOverlay, onR
   }, [ov.opacity]);
 
   useEffect(() => {
-    const opener = document.activeElement as HTMLElement | null;
+    const opener = openerRef.current;
     if (initialPage === 'custom-language') panel.current?.querySelector<HTMLInputElement>('.custom-language')?.focus();
     else if (initialPage === 'asr' || initialPage === 'translate') panel.current?.querySelector<HTMLSelectElement>(`#${initialPage}-provider`)?.focus();
-    else panel.current?.querySelector<HTMLButtonElement>('.pref-nav [aria-current="page"]')?.focus();
+    else if(navOnly) navRef.current?.querySelector<HTMLButtonElement>('[aria-current="page"]')?.focus();
+    else if(compact) heading.current?.focus();
+    else navRef.current?.querySelector<HTMLButtonElement>('[aria-current="page"]')?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (document.querySelector('.confirm-backdrop')) return;
       if (e.key === 'Escape') { e.preventDefault(); closeRef.current(); }
@@ -454,6 +485,13 @@ export function Settings({ initialPage, settings, onChange, onUpdateOverlay, onR
     window.addEventListener('keydown', onKey);
     return () => { window.removeEventListener('keydown', onKey); if (opener?.isConnected) opener.focus(); };
   }, []);
+
+  useLayoutEffect(()=>{
+    const active=document.activeElement;
+    if(active&&panel.current?.contains(active)&&active.getClientRects().length) return;
+    if(navOnly) navRef.current?.querySelector<HTMLButtonElement>('[aria-current="page"]')?.focus();
+    else heading.current?.focus();
+  },[navOnly,compact]);
 
   const asrChange = (patch: { provider?: string; model?: string; baseUrl?: string; language?: string }) => {
     onChange({
@@ -511,16 +549,37 @@ export function Settings({ initialPage, settings, onChange, onUpdateOverlay, onR
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div ref={panel} className="modal pref-sheet" role="dialog" aria-modal="true" aria-label="设置">
-        <header className="pref-titlebar"><h2>设置</h2><button className="quiet-close" onClick={onClose} title="关闭（Esc）" aria-label="关闭设置"><Icon name="x" size={17}/></button></header>
-        <div className="pref-layout">
-        <nav className="pref-nav" aria-label="设置分类">{sections.map(([id,label,icon]) => <button key={id} type="button" aria-current={id === page ? 'page' : undefined} onClick={() => openPage(id)}><Icon name={icon} size={16}/><span>{label}</span></button>)}</nav>
-        <div className="modal-body pref-content" ref={content} key={page + (service || '')}>
-          <div className="pane-heading">
-            {page === 'api' && service && <button className="service-back" onClick={() => openService(null)}><Icon name="chevronLeft" size={13}/>服务连接</button>}
-            <h3>{page === 'api' && service ? (service === 'asr' ? '歌词识别' : '歌词翻译') : sections.find(([id]) => id === page)?.[1]}</h3>
-            {service&&page==='api'&&<p>{service==='asr'?'上传音频前逐首确认。':'仅发送歌词文本，保留时间轴。'}</p>}
+      <div ref={panel} className="modal pref-sheet settings-hub" data-compact={compact} data-index={navOnly}
+        role="dialog" aria-modal="true" aria-label="设置">
+        <header className="pref-titlebar">
+          <div className="hub-title-leading">
+            {compact&&!navOnly&&<button className="quiet-close hub-back" onClick={backToIndex} title="返回设置分类" aria-label="返回设置分类"><Icon name="chevronLeft" size={18}/></button>}
+            <h2>设置</h2>
           </div>
+          <button className="quiet-close" onClick={onClose} title="关闭（Esc）" aria-label="关闭设置"><Icon name="x" size={17}/></button>
+        </header>
+        <div className="pref-layout">
+          <nav ref={navRef} className="pref-nav" aria-label="设置分类" hidden={compact&&!navOnly}>
+            <div className="hub-nav-main">
+              {sections.slice(0,-1).map(([id,label,icon])=><button key={id} type="button" aria-current={id===page?'page':undefined} onClick={()=>openPage(id)}>
+                <Icon name={icon} size={17}/><span>{label}</span><Icon name="chevronRight" className="hub-nav-chevron" size={15}/>
+              </button>)}
+            </div>
+            <div className="hub-nav-footer">
+              <button type="button" aria-current={page==='about'?'page':undefined} onClick={()=>openPage('about')}>
+                <Icon name="info" size={17}/><span>关于</span><Icon name="chevronRight" className="hub-nav-chevron" size={15}/>
+              </button>
+            </div>
+          </nav>
+          <div className="modal-body pref-content" ref={content} key={page+(service||'')} hidden={navOnly}>
+            <div className="pane-heading">
+              {page==='api'&&service&&<button className="service-back" onClick={()=>openService(null)}><Icon name="chevronLeft" size={13}/>服务连接</button>}
+              <h3 ref={heading} tabIndex={-1}>{page==='api'&&service?(service==='asr'?'歌词识别':'歌词翻译'):sections.find(([id])=>id===page)?.[1]}</h3>
+              {service&&page==='api'&&<p>{service==='asr'?'上传音频前逐首确认。':'仅发送歌词文本，保留时间轴。'}</p>}
+            </div>
+            {page==='playback'&&<PlaybackPreferences settings={settings} onChange={onChange}/>}
+            {page==='privacy'&&<PrivacyPreferences settings={settings} onChange={onChange} notify={notify} onBeforeRestore={onBeforeRestore}/>}
+            {page==='about'&&<AboutPreferences notify={notify}/>}
           {page === 'api' && <>
           {!service && <div className="service-list">{([
             ['translate', '歌词翻译', trPreset.name, serviceStatus.tr, 'globe'],
@@ -532,6 +591,7 @@ export function Settings({ initialPage, settings, onChange, onUpdateOverlay, onR
             preset={trPreset}
             model={settings.translateModel}
             baseUrl={settings.translateBaseUrl}
+            offlineMode={settings.offlineMode}
             onChange={trChange}
             notify={notify}
           />
@@ -544,6 +604,7 @@ export function Settings({ initialPage, settings, onChange, onUpdateOverlay, onR
             preset={asrPreset}
             model={settings.asrModel}
             baseUrl={settings.asrBaseUrl}
+            offlineMode={settings.offlineMode}
             language={settings.asrLanguage}
             onChange={asrChange}
             notify={notify}
@@ -552,7 +613,8 @@ export function Settings({ initialPage, settings, onChange, onUpdateOverlay, onR
           }
           </>}
           {page === 'listening' && <>
-          <section className="settings-section">
+          <LyricDisplayPreferences settings={settings} onChange={onChange}/>
+          <PrefGroup label="翻译">
             <div className="field">
               <label className="field-label" htmlFor="target-lang">
                 目标语言
@@ -596,9 +658,9 @@ export function Settings({ initialPage, settings, onChange, onUpdateOverlay, onR
                 onClick={() => onChange({ autoTranslate: !settings.autoTranslate })}
               />
             </div>
-          </section>
+          </PrefGroup>
 
-          <p className="pref-footnote">联网识别或翻译前会询问。</p>
+          <p className="hub-essential-note">联网识别或翻译前会询问。</p>
           </>}
           {page === 'overlay' && <section className="settings-section overlay-preferences">
             <OverlayPreview settings={{...ov,opacity:opacityDraft,width:widthDraft}}/>
@@ -705,7 +767,8 @@ export function Settings({ initialPage, settings, onChange, onUpdateOverlay, onR
               <button className="btn sm" onClick={onResetOverlayPosition} title="将悬浮字幕移回屏幕下方中央"><Icon name="refresh" size={13}/>重置</button>
             </div>
           </section>}
-          {page === 'appearance' && <section className="settings-section">
+          {page === 'appearance' && <PrefGroup label="动效">
+            <MotionPreview motion={motion}/>
             <div className="row">
               <div className="row-text">
                 <div className="row-label">动效</div>
@@ -729,7 +792,7 @@ export function Settings({ initialPage, settings, onChange, onUpdateOverlay, onR
                 ))}
               </div>
             </div>
-          </section>}
+          </PrefGroup>}
         </div>
         </div>
       </div>
