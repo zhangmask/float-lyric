@@ -6,6 +6,7 @@ use std::{fs, io::Read, path::Path};
 const LIMIT: u64 = 2 * 1024 * 1024;
 
 fn sidecar(song: &Song) -> Result<Option<SubtitleDoc>, String> {
+    if song.path.is_empty(){return Ok(None)}
     let audio = Path::new(&song.path);
     for ext in ["lrc", "srt", "LRC", "SRT"] {
         let path = audio.with_extension(ext);

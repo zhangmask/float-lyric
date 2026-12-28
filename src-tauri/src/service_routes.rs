@@ -33,9 +33,28 @@ pub fn credential_ref(key_ref: &str, custom: &str) -> Result<String, String> {
     Ok(format!("{key_ref}:endpoint:{digest:x}"))
 }
 
+pub fn offline_allowed(provider:&str,base:&str)->bool {
+    provider=="custom" && normalize_base(base).ok().and_then(|b|Url::parse(&b).ok())
+        .is_some_and(|u|matches!(u.host_str(),Some("127.0.0.1"|"[::1]"|"localhost")))
+}
+pub fn require_route(offline:bool,provider:&str,base:&str)->Result<(),String>{
+    if offline&&!offline_allowed(provider,base){Err("离线模式：外部服务已暂停，请确认本机服务或关闭离线模式。".into())}
+    else{Ok(())}
+}
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn offline_mode_only_allows_explicit_custom_loopback() {
+        for base in ["http://127.0.0.1:9000/v1","http://localhost/v1","https://[::1]/v1"]{
+            assert!(require_route(true,"custom",base).is_ok());
+            assert!(require_route(true,"openai",base).is_err());
+        }
+        for base in ["https://example.invalid/v1","http://localhost.evil.invalid/test","http://127.0.0.1/?q=x","http://localhost@evil.invalid/v1"] {
+            assert!(require_route(true,"custom",base).is_err());
+        }
+        assert!(require_route(false,"openai","https://api.openai.com/v1").is_ok());
+    }
     #[test]
     fn canonical_base_is_stable_but_new_destination_and_legacy_are_distinct() {
         assert_ne!(credential_ref("tr:openrouter", "").unwrap(), "tr:openrouter");

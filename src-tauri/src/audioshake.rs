@@ -74,7 +74,7 @@ pub async fn test_connection(base: &str,key:&str) -> Result<String,String> {
     Ok("AudioShake 凭据连接成功（未上传音频、未创建收费任务）".into())
 }
 
-pub async fn transcribe(base: &str,key:&str,path:&Path,duration_ms:u64,language:&str) -> Result<(String,Vec<Line>),String> {
+pub async fn transcribe_guarded(base: &str,key:&str,path:&Path,duration_ms:u64,language:&str,guard:&(dyn Fn()->Result<(),String>+Sync)) -> Result<(String,Vec<Line>),String> {
     if duration_ms == 0 || duration_ms > 45*60*1000 { return Err("AudioShake 歌词识别需要已知时长且不超过 45 分钟的音频".into()); }
     let mut target = json!({"model":"alignment","formats":["json"]});
     if !language.is_empty() {
@@ -94,10 +94,12 @@ pub async fn transcribe(base: &str,key:&str,path:&Path,duration_ms:u64,language:
     let part = reqwest::multipart::Part::bytes(bytes).file_name(format!("audio.{}",ext.to_ascii_lowercase()))
         .mime_str(mime).map_err(|_|"音频格式不正确")?;
     let client = http_client(120,base)?;
+    guard()?;
     let upload = client.post(format!("{base}/assets")).header("x-api-key",key)
         .multipart(reqwest::multipart::Form::new().part("file",part)).send().await.map_err(net_err)?;
     let upload = response_json(upload).await?;
     let asset = id(&upload)?;
+    guard()?;
     let response = client.post(format!("{base}/tasks")).header("x-api-key",key)
         .json(&json!({"assetId":asset,"targets":[target]})).send().await.map_err(|_|"AudioShake 创建任务未确认，可能已受理；请先查看服务商任务记录，不要直接重试".to_string())?;
     let task = response_json(response).await?;
@@ -105,6 +107,7 @@ pub async fn transcribe(base: &str,key:&str,path:&Path,duration_ms:u64,language:
     let deadline = Instant::now()+Duration::from_secs(300);
     loop {
         if Instant::now() >= deadline { return Err("AudioShake 任务未在 5 分钟内完成；可能仍在服务商处理，请先查看任务记录，避免重复收费。".into()); }
+        guard()?;
         let resp = client.get(format!("{base}/tasks/{task_id}")).header("x-api-key",key)
             .send().await.map_err(|_|"AudioShake 查询失败；请先查看服务商任务记录，避免重复收费".to_string())?;
         let v = response_json(resp).await?;
@@ -114,6 +117,7 @@ pub async fn transcribe(base: &str,key:&str,path:&Path,duration_ms:u64,language:
             Some("completed") => {
                 let url = signed_result_url(target)?;
                 // New client, no auth header; signed URL already authorizes this object.
+                guard()?;
                 let download = http_client(90,url.as_str())?.get(url).send().await.map_err(net_err)?;
                 let data = response_json(download).await?;
                 return parse_alignment(&data,duration_ms);

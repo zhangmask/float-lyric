@@ -7,6 +7,7 @@ mod models;
 mod pipeline;
 mod providers;
 mod storage;
+mod data_management;
 mod service_routes;
 
 use models::*;
@@ -50,6 +51,7 @@ fn save_settings(state: State<AppState>, mut settings: Settings) -> Result<Setti
     let _guard = state.settings_lock.lock().map_err(|_| "设置状态异常")?;
     // General settings edits must not overwrite a detached window's newer controls or location.
     settings.overlay = storage::load_settings(&state.data_dir).overlay;
+    settings.normalize_preferences();
     storage::save_settings(&state.data_dir, &settings)?;
     Ok(settings)
 }
@@ -75,6 +77,7 @@ fn import_songs(
     state: State<AppState>,
     paths: Vec<String>,
 ) -> Result<Vec<SongView>, String> {
+    let _guard = state.settings_lock.lock().map_err(|_| "数据状态异常")?;
     let dir = &state.data_dir;
     let mut lib = storage::load_library(dir);
     let now = std::time::SystemTime::now()
@@ -96,7 +99,14 @@ fn import_songs(
         }
         let hash = meta::audio_hash(&path)?;
         let _ = app.asset_protocol_scope().allow_file(&path);
-        if lib.iter().any(|s| s.id == hash) {
+        if let Some(existing)=lib.iter_mut().find(|s|s.id==hash) {
+            // A pathless restored index is a placeholder, not permission to read
+            // the imported backup's private path. Explicit re-import relinks it.
+            if existing.path.is_empty() || !Path::new(&existing.path).is_file() {
+                existing.path=p;
+                existing.file_name=path.file_name().map(|s|s.to_string_lossy().into_owned()).unwrap_or_default();
+                changed=true;
+            }
             continue;
         }
         let m = meta::read_meta(&path);
@@ -118,6 +128,7 @@ fn import_songs(
     }
     if changed {
         storage::save_library(dir, &lib)?;
+        let _=app.emit("library:updated",());
     }
     Ok(lib
         .into_iter()
@@ -127,6 +138,7 @@ fn import_songs(
 
 #[tauri::command]
 fn remove_song(state: State<AppState>, id: String) -> Result<Vec<SongView>, String> {
+    let _guard=state.settings_lock.lock().map_err(|_|"数据状态异常")?;
     let mut lib = storage::load_library(&state.data_dir);
     lib.retain(|s| s.id != id);
     storage::save_library(&state.data_dir, &lib)?;
@@ -134,6 +146,107 @@ fn remove_song(state: State<AppState>, id: String) -> Result<Vec<SongView>, Stri
         .into_iter()
         .map(|s| view_of(&state.data_dir, s))
         .collect())
+}
+
+// ---------------------------------------------------------------------------
+// Local data and playback preferences
+// ---------------------------------------------------------------------------
+
+fn main_only(window:&tauri::WebviewWindow)->Result<(),String>{
+    if window.label()!="main"{Err("此操作只能从主窗口执行".into())}else{Ok(())}
+}
+
+#[tauri::command]
+fn get_playback_state(state:State<AppState>)->PlaybackState{
+    let _guard=state.settings_lock.lock().unwrap_or_else(|e|e.into_inner());
+    storage::load_playback(&state.data_dir)
+}
+#[tauri::command]
+fn save_playback_state(window:tauri::WebviewWindow, app:AppHandle,state:PlaybackState)->Result<PlaybackState,String>{
+    main_only(&window)?;let st=app.state::<AppState>();let _guard=st.settings_lock.lock().map_err(|_|"播放状态异常")?;
+    storage::save_playback(&st.data_dir,state)
+}
+#[tauri::command]
+fn data_usage(window:tauri::WebviewWindow,state:State<AppState>)->Result<data_management::DataUsage,String>{
+    main_only(&window)?;let _guard=state.settings_lock.lock().map_err(|_|"数据状态异常")?;
+    data_management::data_usage(&state.data_dir)
+}
+fn launch_local_target(target:&std::ffi::OsStr,is_url:bool)->Result<(),String>{
+    // No shell expansion; URLs are selected only from the hard-coded official list.
+    #[cfg(target_os="windows")]
+    let mut command=if is_url{let mut c=std::process::Command::new("rundll32.exe");c.arg("url.dll,FileProtocolHandler");c}else{std::process::Command::new("explorer.exe")};
+    #[cfg(target_os="macos")] let mut command=std::process::Command::new("open");
+    #[cfg(target_os="linux")] let mut command=std::process::Command::new("xdg-open");
+    #[cfg(any(target_os="windows",target_os="macos",target_os="linux"))]
+    {let _=is_url;command.arg(target).spawn().map_err(|_|"系统未能打开此位置或链接")?;Ok(())}
+    #[cfg(not(any(target_os="windows",target_os="macos",target_os="linux")))]
+    {let _=(target,is_url);Err("此平台尚未支持打开外部位置".into())}
+}
+#[tauri::command]
+fn open_data_directory(window:tauri::WebviewWindow,state:State<AppState>)->Result<(),String>{
+    main_only(&window)?;
+    std::fs::create_dir_all(&state.data_dir).map_err(|_|"无法打开数据目录")?;
+    launch_local_target(state.data_dir.as_os_str(),false)
+}
+#[tauri::command]
+fn export_data_backup(window:tauri::WebviewWindow,state:State<AppState>,path:String,include_paths:bool)->Result<data_management::BackupCounts,String>{
+    main_only(&window)?;
+    let running=state.running.lock().map_err(|_|"数据状态异常")?;
+    if !running.is_empty(){return Err("请等待当前识别或字幕操作完成后再备份".into());}
+    let _guard=state.settings_lock.lock().map_err(|_|"数据状态异常")?;
+    data_management::export_backup(&state.data_dir,Path::new(&path),include_paths)
+}
+#[tauri::command]
+fn preview_data_backup(window:tauri::WebviewWindow,state:State<AppState>,path:String)->Result<data_management::Preview,String>{
+    main_only(&window)?;
+    let running=state.running.lock().map_err(|_|"数据状态异常")?;
+    if !running.is_empty(){return Err("请等待当前字幕操作完成后再恢复".into());}
+    let _guard=state.settings_lock.lock().map_err(|_|"数据状态异常")?;
+    data_management::preview_backup(&state.data_dir,Path::new(&path))
+}
+#[tauri::command]
+fn restore_data_backup(window:tauri::WebviewWindow,app:AppHandle,path:String,confirmation_token:String,restore_settings:bool)->Result<data_management::RestoreResult,String>{
+    main_only(&window)?;let state=app.state::<AppState>();
+    let result={
+        let running=state.running.lock().map_err(|_|"数据状态异常")?;
+        if !running.is_empty(){return Err("请等待当前字幕操作完成后再恢复".into());}
+        let _guard=state.settings_lock.lock().map_err(|_|"数据状态异常")?;
+        data_management::restore_backup(&state.data_dir,Path::new(&path),&confirmation_token,restore_settings)?
+    };
+    let _=app.emit("library:updated",());
+    if restore_settings{let _=app.emit("settings:restored",());}
+    Ok(result)
+}
+#[tauri::command]
+async fn scan_audio_folder(window:tauri::WebviewWindow,path:String)->Result<data_management::FolderScan,String>{
+    main_only(&window)?;
+    tauri::async_runtime::spawn_blocking(move||data_management::scan_audio_folder(Path::new(&path))).await.map_err(|_|"文件夹扫描未完成".to_string())?
+}
+#[tauri::command]
+fn batch_export_subtitles(window:tauri::WebviewWindow,state:State<AppState>,path:String,format:String)->Result<data_management::BatchExport,String>{
+    main_only(&window)?;
+    let running=state.running.lock().map_err(|_|"数据状态异常")?;
+    if !running.is_empty(){return Err("请等待字幕操作完成后再导出".into())}
+    let _guard=state.settings_lock.lock().map_err(|_|"数据状态异常")?;
+    data_management::batch_export_subtitles(&state.data_dir,Path::new(&path),&format)
+}
+#[tauri::command]
+fn clear_temporary_cache(window:tauri::WebviewWindow)->Result<data_management::CacheResult,String>{
+    main_only(&window)?;Ok(data_management::clear_temporary_cache())
+}
+#[tauri::command]
+fn app_info(window:tauri::WebviewWindow)->Result<data_management::AppInfo,String>{main_only(&window)?;Ok(data_management::app_info())}
+#[tauri::command]
+fn diagnostic_info(window:tauri::WebviewWindow)->Result<String,String>{main_only(&window)?;Ok(data_management::diagnostic_info(env!("CARGO_PKG_VERSION")))}
+#[tauri::command]
+fn save_diagnostic(window:tauri::WebviewWindow,path:String)->Result<(),String>{
+    main_only(&window)?;data_management::save_diagnostic(Path::new(&path),env!("CARGO_PKG_VERSION"))
+}
+#[tauri::command]
+fn open_official_link(window:tauri::WebviewWindow,kind:String)->Result<(),String>{
+    main_only(&window)?;let info=data_management::app_info();
+    let url=match kind.as_str(){"release"=>info.release_url,"feedback"=>info.feedback_url,"help"=>info.help_url,_=>return Err("无效的官方链接".into())};
+    launch_local_target(std::ffi::OsStr::new(&url),true)
 }
 
 // ---------------------------------------------------------------------------
@@ -151,6 +264,8 @@ fn import_subtitle(
     id: String,
     path: String,
 ) -> Result<SubtitleDoc, String> {
+    let _guard=state.settings_lock.lock().map_err(|_|"数据状态异常")?;
+    if !storage::valid_id(&id){return Err("无效的歌曲编号".into())}
     let content =
         std::fs::read_to_string(&path).map_err(|e| format!("读取字幕文件失败：{e}"))?;
     let ext = Path::new(&path)
@@ -190,6 +305,8 @@ fn import_subtitle(
 
 #[tauri::command]
 fn save_subtitle(state: State<AppState>, mut doc: SubtitleDoc) -> Result<SubtitleDoc, String> {
+    let _guard=state.settings_lock.lock().map_err(|_|"数据状态异常")?;
+    if !storage::valid_id(&doc.hash){return Err("无效的歌曲编号".into())}
     doc.lines = lrc::finalize_lines(doc.lines);
     storage::save_subtitle(&state.data_dir, &doc)?;
     Ok(doc)
@@ -197,6 +314,8 @@ fn save_subtitle(state: State<AppState>, mut doc: SubtitleDoc) -> Result<Subtitl
 
 #[tauri::command]
 fn delete_subtitle(state: State<AppState>, id: String) -> Result<(), String> {
+    let _guard=state.settings_lock.lock().map_err(|_|"数据状态异常")?;
+    if !storage::valid_id(&id){return Err("无效的歌曲编号".into())}
     storage::delete_subtitle(&state.data_dir, &id);
     Ok(())
 }
@@ -208,7 +327,7 @@ fn export_subtitle(
     format: String,
     path: String,
 ) -> Result<String, String> {
-    let doc = storage::load_subtitle(&state.data_dir, &id)
+    let doc = storage::load_subtitle_checked(&state.data_dir, &id)?
         .ok_or_else(|| "这首歌还没有字幕可以导出".to_string())?;
     let content = match format.as_str() {
         "srt" => lrc::to_srt(&doc)?,
@@ -326,6 +445,7 @@ fn api_key_delete(key_ref: String, base_url: Option<String>) -> Result<KeyStatus
 
 #[tauri::command]
 async fn test_connection(
+    app: AppHandle,
     kind: String,
     provider: String,
     base_url: String,
@@ -337,11 +457,13 @@ async fn test_connection(
     if key_ref != expected { return Err("服务凭据不匹配".into()); }
     let scoped = service_routes::credential_ref(&expected,&base_url)?;
     let base = service_routes::effective_base(&provider,&base_url)?;
+    service_routes::require_route(storage::network_offline(&app.state::<AppState>().data_dir)?,&provider,&base)?;
     let key = match keys::get_key(&scoped) {
         Ok(k) => k,
         Err(_) if provider == "custom" => String::new(),
         Err(e) => return Err(e),
     };
+    service_routes::require_route(storage::network_offline(&app.state::<AppState>().data_dir)?,&provider,&base)?;
     match kind.as_str() {
         "asr" => providers::test_asr(&provider, &base, &model, &key).await,
         "translate" => providers::test_llm(&provider, &base, &model, &key).await,
@@ -554,6 +676,7 @@ pub fn run() {
                 .app_data_dir()
                 .unwrap_or_else(|_| PathBuf::from("."));
             let _ = std::fs::create_dir_all(dir.join("subs"));
+            data_management::recover_pending(&dir).map_err(std::io::Error::other)?;
             app.manage(AppState {
                 data_dir: dir,
                 running: Mutex::new(HashSet::new()),
@@ -581,6 +704,20 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             get_settings,
             save_settings,
+            get_playback_state,
+            save_playback_state,
+            data_usage,
+            open_data_directory,
+            export_data_backup,
+            preview_data_backup,
+            restore_data_backup,
+            clear_temporary_cache,
+            scan_audio_folder,
+            batch_export_subtitles,
+            app_info,
+            diagnostic_info,
+            save_diagnostic,
+            open_official_link,
             list_songs,
             get_song_artwork,
             import_songs,

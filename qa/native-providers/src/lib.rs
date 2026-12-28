@@ -51,6 +51,18 @@ mod contract_tests {
         assert_eq!(input["lines"][0]["id"],1);
         assert_eq!(input["lines"][1]["text"],"Der Schlüssel ist grün.");
     }
+    #[tokio::test] async fn guarded_translation_stops_before_next_request() {
+        use std::sync::atomic::{AtomicUsize,Ordering};
+        let rows:Vec<_>=(1..=50).map(|id|json!({"id":id,"translation":"fixture"})).collect();
+        let (base,worker)=fixture(200,"",completion(json!(rows)));
+        let count=AtomicUsize::new(0);
+        let guard=||if count.fetch_add(1,Ordering::SeqCst)==0{Ok(())}else{Err("offline fixture".into())};
+        let texts=vec!["fixture".into();51];
+        let result=providers::translate_guarded("custom",&base,"fixture","","en","","",&texts,&guard).await;
+        assert_eq!(result.unwrap_err(),"offline fixture");
+        assert_eq!(count.load(Ordering::SeqCst),2);
+        worker.join().unwrap();
+    }
     #[tokio::test] async fn invalid_response_does_not_guess_or_retry() {
         for bad in [json!([{"id":1,"translation":"a"},{"id":1,"translation":"b"}]),json!([{"id":1,"translation":"a"},{"id":3,"translation":"b"}]),json!([{"id":1,"translation":""},{"id":2,"translation":"b"}]),json!(["a","b"])]{
             let (base,worker)=fixture(200,"",completion(bad));
@@ -89,3 +101,5 @@ mod contract_tests {
         w.join().unwrap();
     }
 }
+
+#[path = "../../../src-tauri/src/data_management.rs"] pub mod data_management;

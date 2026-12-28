@@ -141,6 +141,14 @@ pub struct Settings {
     /// system | on | off — whether UI motion follows the OS "reduce motion" setting
     pub motion: String,
     pub overlay: OverlaySettings,
+    pub resume_playback: bool,
+    pub playback_volume: f64,
+    pub playback_rate: f64,
+    pub end_action: String,
+    pub lyric_font_size: String,
+    pub lyric_show: String,
+    pub lyric_alignment: String,
+    pub offline_mode: bool,
 }
 
 impl Default for Settings {
@@ -158,6 +166,14 @@ impl Default for Settings {
             auto_translate: true,
             motion: "system".into(),
             overlay: OverlaySettings::default(),
+            resume_playback: true,
+            playback_volume: 1.0,
+            playback_rate: 1.0,
+            end_action: "next".into(),
+            lyric_font_size: "m".into(),
+            lyric_show: "bilingual".into(),
+            lyric_alignment: "start".into(),
+            offline_mode: false,
         }
     }
 }
@@ -194,4 +210,28 @@ pub struct JobProgress {
     pub stage: String,
     pub percent: u32,
     pub message: String,
+}
+impl Settings {
+    /// Sanitize old or hand-edited persisted preferences without changing service routes.
+    pub fn normalize_preferences(&mut self) {
+        if !self.playback_volume.is_finite() { self.playback_volume=1.0; }
+        if !self.playback_rate.is_finite() { self.playback_rate=1.0; }
+        self.playback_volume=self.playback_volume.clamp(0.0,1.0);
+        self.playback_rate=self.playback_rate.clamp(0.5,2.0);
+        if !["next","stop"].contains(&self.end_action.as_str()) {self.end_action="next".into();}
+        if !["s","m","l","xl"].contains(&self.lyric_font_size.as_str()) {self.lyric_font_size="m".into();}
+        if !["bilingual","original","translation"].contains(&self.lyric_show.as_str()) {self.lyric_show="bilingual".into();}
+        if !["start","center"].contains(&self.lyric_alignment.as_str()) {self.lyric_alignment="start".into();}
+        if !["system","on","off"].contains(&self.motion.as_str()) {self.motion="system".into();}
+    }
+    pub fn require_online(&self) -> Result<(), String> {
+        if self.offline_mode { Err("离线模式已开启；关闭后可手动确认联网操作。".into()) } else { Ok(()) }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[serde(rename_all="camelCase", default)]
+pub struct PlaybackState {
+    pub track_id: Option<String>,
+    pub position_ms: u64,
 }

@@ -1,4 +1,4 @@
-use crate::models::{Settings, Song, SubtitleDoc};
+use crate::models::{PlaybackState, Settings, Song, SubtitleDoc};
 use std::path::{Path, PathBuf};
 
 pub fn library_path(dir: &Path) -> PathBuf {
@@ -32,21 +32,28 @@ pub fn load_library(dir: &Path) -> Vec<Song> {
 pub fn save_library(dir: &Path, lib: &[Song]) -> Result<(), String> {
     std::fs::create_dir_all(dir).map_err(|e| format!("创建数据目录失败: {e}"))?;
     let s = serde_json::to_string_pretty(lib).map_err(|e| e.to_string())?;
-    std::fs::write(library_path(dir), s).map_err(|e| format!("写入媒体库失败: {e}"))
+    atomic_write(&library_path(dir), s.as_bytes()).map_err(|e| format!("写入媒体库失败: {e}"))
 }
 
 pub fn load_settings(dir: &Path) -> Settings {
     let p = settings_path(dir);
-    match std::fs::read_to_string(&p) {
-        Ok(s) => serde_json::from_str::<Settings>(&s).unwrap_or_default(),
-        Err(_) => Settings::default(),
+    let mut settings = std::fs::read_to_string(&p).ok().and_then(|s| serde_json::from_str::<Settings>(&s).ok()).unwrap_or_default();
+    settings.normalize_preferences();
+    settings
+}
+
+pub fn network_offline(dir:&Path)->Result<bool,String>{
+    match std::fs::read(settings_path(dir)){
+        Ok(bytes)=>serde_json::from_slice::<Settings>(&bytes).map(|s|s.offline_mode).map_err(|_|"无法确认网络偏好，已暂停发送".into()),
+        Err(e) if e.kind()==std::io::ErrorKind::NotFound=>Ok(false),
+        Err(_)=>Err("无法读取网络偏好，已暂停发送".into()),
     }
 }
 
 pub fn save_settings(dir: &Path, st: &Settings) -> Result<(), String> {
     std::fs::create_dir_all(dir).map_err(|e| format!("创建数据目录失败: {e}"))?;
     let s = serde_json::to_string_pretty(st).map_err(|e| e.to_string())?;
-    std::fs::write(settings_path(dir), s).map_err(|e| format!("保存设置失败: {e}"))
+    atomic_write(&settings_path(dir), s.as_bytes()).map_err(|e| format!("保存设置失败: {e}"))
 }
 
 pub fn load_subtitle(dir: &Path, id: &str) -> Option<SubtitleDoc> {
@@ -101,6 +108,51 @@ pub fn delete_subtitle(dir: &Path, id: &str) {
     let _ = std::fs::remove_file(subtitle_json_path(dir, id));
     let _ = std::fs::remove_file(subtitle_lrc_path(dir, id));
 }
+pub fn valid_id(id: &str) -> bool {
+    id.len()==40 && id.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+}
+
+pub fn atomic_write(path: &Path, data: &[u8]) -> std::io::Result<()> {
+    use std::io::Write;
+    use std::sync::atomic::{AtomicU64, Ordering};
+    static SEQ: AtomicU64=AtomicU64::new(0);
+    let parent=path.parent().ok_or_else(||std::io::Error::other("invalid parent"))?;
+    std::fs::create_dir_all(parent)?;
+    let stamp=std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_nanos();
+    let temp=parent.join(format!(".floatlyric-write-{}-{stamp}-{}.tmp",std::process::id(),SEQ.fetch_add(1,Ordering::Relaxed)));
+    let result=(||{
+        let mut f=std::fs::OpenOptions::new().write(true).create_new(true).open(&temp)?;
+        f.write_all(data)?;
+        f.sync_all()?;
+        drop(f);
+        std::fs::rename(&temp,path)?;
+        #[cfg(unix)] { let _=std::fs::File::open(parent).and_then(|f|f.sync_all()); }
+        Ok(())
+    })();
+    if result.is_err() {let _=std::fs::remove_file(temp);}
+    result
+}
+
+pub fn load_playback(dir:&Path) -> PlaybackState {
+    let mut state: PlaybackState=std::fs::read(dir.join("playback.json")).ok().and_then(|s|serde_json::from_slice(&s).ok()).unwrap_or_default();
+    normalize_playback(dir,&mut state);
+    state
+}
+
+fn normalize_playback(dir:&Path, state:&mut PlaybackState) {
+    if let Some(song)=state.track_id.as_deref().filter(|id|valid_id(id)).and_then(|id|load_library(dir).into_iter().find(|s|s.id==id)) {
+        if song.duration_ms>0 {state.position_ms=state.position_ms.min(song.duration_ms);}
+        else {state.position_ms=state.position_ms.min(24*60*60*1000);}
+    } else {state.track_id=None;state.position_ms=0;}
+}
+
+pub fn save_playback(dir:&Path,mut state:PlaybackState)->Result<PlaybackState,String>{
+    normalize_playback(dir,&mut state);
+    let bytes=serde_json::to_vec(&state).map_err(|_|"播放进度格式异常")?;
+    atomic_write(&dir.join("playback.json"),&bytes).map_err(|_|"保存播放进度失败")?;
+    Ok(state)
+}
+
 #[cfg(test)]
 mod subtitle_checked_tests {
     use super::*;

@@ -27,6 +27,10 @@ fn resolve_key(provider: &str, key_ref: &str, base_url: &str, what: &str) -> Res
     }
 }
 
+fn check_current(dir:&std::path::Path,provider:&str,base:&str)->Result<(),String>{
+    service_routes::require_route(storage::network_offline(dir)?,provider,base)
+}
+
 fn same_translation(a: &Settings, b: &Settings) -> bool {
     a.translate_provider == b.translate_provider && a.translate_model == b.translate_model
         && a.translate_base_url == b.translate_base_url && a.target_lang == b.target_lang
@@ -63,13 +67,16 @@ pub async fn run_pipeline(
             return Ok(PipelineResult { subtitle: doc, warning: None });
         }
     }
+    if song.path.is_empty(){return Err("请先重新导入此歌曲的原始音频文件。".into())}
     let key_ref = format!("asr:{}", settings.asr_provider);
     let key = resolve_key(&settings.asr_provider, &key_ref, &settings.asr_base_url, "识别服务的 API Key")?;
     let base = service_routes::effective_base(&settings.asr_provider, &settings.asr_base_url)?;
     emit(&app, &id, "asr", 28, "正在向已确认的服务发送音频…");
-    let (source_lang, lines) = providers::transcribe(
+    let asr_guard=||check_current(&dir,&settings.asr_provider,&base);
+    asr_guard()?;
+    let (source_lang, lines) = providers::transcribe_guarded(
         &settings.asr_provider, &base, &settings.asr_model, &key,
-        std::path::Path::new(&song.path), song.duration_ms, &settings.asr_language,
+        std::path::Path::new(&song.path), song.duration_ms, &settings.asr_language,&asr_guard,
     ).await?;
     let source = format!("asr:{}", settings.asr_provider);
     emit(&app, &id, "asr", 66, "识别完成");
@@ -101,6 +108,10 @@ pub async fn run_pipeline(
             .map(|(i, _)| i)
             .collect();
         if !needs.is_empty() {
+            let translate_base=service_routes::effective_base(&settings.translate_provider,&settings.translate_base_url);
+            if let Err(e)=translate_base.as_ref().map_err(|e|e.clone()).and_then(|base|check_current(&dir,&settings.translate_provider,base)){
+                return Ok(PipelineResult{subtitle:doc,warning:Some(format!("已保留识别原文，未发送译文请求：{e}"))});
+            }
             let key_ref = format!("tr:{}", settings.translate_provider);
             match resolve_key(
                 &settings.translate_provider,
@@ -118,7 +129,7 @@ pub async fn run_pipeline(
                     emit(&app, &id, "translate", 76, "正在翻译歌词…");
                     let texts: Vec<String> =
                         needs.iter().map(|&i| doc.lines[i].text.clone()).collect();
-                    match providers::translate(
+                    match providers::translate_guarded(
                         &settings.translate_provider,
                         &base,
                         &settings.translate_model,
@@ -127,6 +138,7 @@ pub async fn run_pipeline(
                         &doc.title,
                         &doc.artist,
                         &texts,
+                        &||check_current(&dir,&settings.translate_provider,&base),
                     )
                     .await
                     {
@@ -199,7 +211,8 @@ pub async fn translate_existing(
     let base = service_routes::effective_base(&settings.translate_provider, &settings.translate_base_url)?;
     emit(&app, &id, "translate", 30, "正在翻译歌词…");
     let texts: Vec<String> = needs.iter().map(|&i| doc.lines[i].text.clone()).collect();
-    let trs = providers::translate(
+    check_current(&dir,&settings.translate_provider,&base)?;
+    let trs = providers::translate_guarded(
         &settings.translate_provider,
         &base,
         &settings.translate_model,
@@ -208,6 +221,7 @@ pub async fn translate_existing(
         &doc.title,
         &doc.artist,
         &texts,
+        &||check_current(&dir,&settings.translate_provider,&base),
     )
     .await?;
     if trs.len() != needs.len() || trs.iter().any(|s| s.trim().is_empty()) {
