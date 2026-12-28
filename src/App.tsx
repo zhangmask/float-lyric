@@ -119,6 +119,7 @@ function MainApp() {
   const [playing, setPlaying] = useState(false);
   const [currentMs, setCurrentMs] = useState(0);
   const [seekVersion, setSeekVersion] = useState(0);
+  const [trackArrival,setTrackArrival]=useState<{id:string;direction:-1|0|1}|null>(null);
   const [durationMs, setDurationMs] = useState(0);
   const [speed, setSpeed] = useState(1);
   const [volume,setVolume]=useState(1);
@@ -417,9 +418,10 @@ function MainApp() {
   const skipBy = useCallback((deltaMs: number) => seek(currentMs + deltaMs), [seek, currentMs]);
 
   // Pick a song; keeps playing when the caller was playing (drawer, prev/next, auto-advance).
-  const selectSong = useCallback((id: string, autoplay: boolean) => {
+  const selectSong = useCallback((id: string, autoplay: boolean, direction:-1|0|1=0) => {
     if (id === selectedIdRef.current) return;
     autoplayRef.current = autoplay;
+    setTrackArrival({id,direction});
     setSelectedId(id);
   }, []);
 
@@ -430,7 +432,7 @@ function MainApp() {
       let idx = list.findIndex((s) => s.id === selectedIdRef.current);
       if (idx < 0) idx = dir > 0 ? -1 : 0;
       const next = list[(idx + dir + list.length) % list.length];
-      selectSong(next.id, playing);
+      selectSong(next.id, playing,dir);
     },
     [selectSong, playing],
   );
@@ -493,6 +495,7 @@ function MainApp() {
         setSongs(list);
         const added = list.find((s) => !prevIds.has(s.id));
         if (added) {
+          setTrackArrival(null);
           setSelectedId(added.id);
           setSettingsOpen(false);
           setLibraryOpen(false);
@@ -547,6 +550,7 @@ function MainApp() {
         setSongs(list);
         if (selectedIdRef.current === id) {
           const neighbor = list[Math.min(Math.max(oldIdx, 0), Math.max(list.length - 1, 0))] ?? null;
+          setTrackArrival(null);
           setSelectedId(neighbor?.id ?? null);
         }
         notify('已从媒体库移除（原文件未删除）');
@@ -801,7 +805,7 @@ function MainApp() {
     try {
       await overlayOpen();
       setOverlayOpenState(true);
-      void broadcast('subtitle:line', payloadRef.current);
+      void broadcast('subtitle:line', payloadRef.current).then(()=>broadcast('overlay:shown'));
     } catch (e) {
       notify(String(e), 'error');
     }
@@ -842,8 +846,7 @@ function MainApp() {
           const list = songsRef.current;
           const idx = list.findIndex((s) => s.id === selectedIdRef.current);
           if (idx >= 0 && idx + 1 < list.length) {
-            autoplayRef.current = true;
-            setSelectedId(list[idx + 1].id);
+            selectSong(list[idx+1].id,true,1);
           }
         }}
         onError={() => {
@@ -866,6 +869,7 @@ function MainApp() {
             playing={playing}
             currentMs={currentMs}
             seekVersion={seekVersion}
+            trackDirection={trackArrival?.id===song.id?trackArrival.direction:0}
             durationMs={durationMs}
             activeIndex={highlightIndex}
             focusIndex={focusIndex}

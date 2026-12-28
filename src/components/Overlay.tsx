@@ -45,12 +45,17 @@ export function Overlay() {
   const writes = useRef<Promise<unknown>>(Promise.resolve());
   const pending=useRef(0);
   const rootRef = useRef<HTMLDivElement | null>(null);
+  const showMotion=useRef<Animation|null>(null);
   const moveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const fitTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     document.documentElement.classList.add('overlay-window');
+    const mq=matchMedia('(prefers-reduced-motion: reduce)');
+    const change=()=>{if(mq.matches&&document.documentElement.dataset.motion!=='on')showMotion.current?.cancel();};
+    mq.addEventListener('change',change);
     return () => {
+      mq.removeEventListener('change',change);
       document.documentElement.classList.remove('overlay-window');
     };
   }, []);
@@ -103,12 +108,25 @@ export function Overlay() {
       }
       unsubs.push(u2);
 
-      const u4 = await onEvent<string>('motion:changed', (pref) => applyMotion(pref));
+      const u4 = await onEvent<string>('motion:changed', (pref) => { applyMotion(pref);showMotion.current?.cancel(); });
       if (disposed) {
         u4();
         return;
       }
       unsubs.push(u4);
+
+      // The actual native window has already been shown. Only fade current
+      // painted content, not the HWND or its measured height; hide is immediate.
+      const u5=await onEvent<void>('overlay:shown',()=>{
+        showMotion.current?.cancel();
+        const motion=document.documentElement.dataset.motion;
+        if(motion==='off'||(motion!=='on'&&matchMedia('(prefers-reduced-motion: reduce)').matches))return;
+        const card=rootRef.current?.querySelector<HTMLElement>('.overlay-card');
+        if(card)showMotion.current=card.animate([{opacity:.76},{opacity:1}],{duration:180,easing:'ease-out'});
+      });
+      if(disposed){u5();return;}unsubs.push(u5);
+      const u6=await onEvent<void>('overlay:hidden',()=>showMotion.current?.cancel());
+      if(disposed){u6();return;}unsubs.push(u6);
 
       try {
         const s = await getSettings();
@@ -137,6 +155,7 @@ export function Overlay() {
     })();
     return () => {
       disposed = true;
+      showMotion.current?.cancel();
       unsubs.forEach((u) => u());
       if (moveTimer.current) clearTimeout(moveTimer.current);
     };

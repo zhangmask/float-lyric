@@ -12,6 +12,7 @@ import { FolioBrand, RecordArt } from './FolioArt';
 import { useCoverArtwork } from '../hooks/useCoverArtwork';
 import { MusicTransport } from './MusicTransport';
 import { useLyricFollow } from '../hooks/useLyricFollow';
+import { useTrackArrival, type TrackDirection } from '../hooks/useTrackArrival';
 
 interface Props {
   song: SongView;
@@ -24,6 +25,7 @@ interface Props {
   playing: boolean;
   currentMs: number;
   seekVersion: number;
+  trackDirection: TrackDirection;
   durationMs: number;
   activeIndex: number;
   focusIndex: number;
@@ -58,6 +60,7 @@ export function Player(props: Props) {
   const [editing, setEditing] = useState(false);
   const [confirmKind, setConfirmKind] = useState<'delete' | null>(null);
   const listRef = useRef<HTMLDivElement | null>(null);
+  const rootRef=useRef<HTMLElement|null>(null);
   const [compactWidth,setCompactWidth]=useState(()=>window.matchMedia('(max-width: 740px)').matches);
   const [wideHidden,setWideHidden]=useState(false);
   const [narrowReveal,setNarrowReveal]=useState(false);
@@ -73,6 +76,7 @@ export function Player(props: Props) {
 
   useLyricFollow(listRef,{song:song.id,doc,active:activeIndex,focus:focusIndex,seek:props.seekVersion,
     playing,speed:props.speed,motion:settings.motion,compact:compactWidth,coverHidden,ready:props.readState==='ready'});
+  useTrackArrival(rootRef,song.id,props.trackDirection,props.readState==='ready',settings.motion);
 
   useEffect(() => {
     setEditing(false); setConfirmKind(null);
@@ -122,7 +126,7 @@ export function Player(props: Props) {
   );
 
   return (
-    <section className="folio folio-player" data-cover={coverHidden?"hidden":"shown"} style={{ '--art-tint': artwork.accent || undefined } as CSSProperties}>
+    <section ref={rootRef} className="folio folio-player" data-cover={coverHidden?"hidden":"shown"} style={{ '--art-tint': artwork.accent || undefined } as CSSProperties}>
       <header className="folio-head">
         <div className="folio-identity">
           <button className="folio-tool pane-toggle" aria-controls="record-pane" aria-expanded={!coverHidden} aria-label={coverHidden?'显示封面':'收起封面'} title={coverHidden?'显示封面':'收起封面，专注歌词'} onClick={toggleCover}>
