@@ -45,3 +45,8 @@ html[dir=rtl] .folio-record-type {text-align:start}
 html[dir=rtl] .settings-hub :is(.input.mono,.key-mask,.advanced-model) {direction:ltr;text-align:start;unicode-bidi:isolate}
 html[dir=rtl] .settings-hub .row > .seg[dir=ltr] {direction:ltr}
 html[dir=rtl] .folio-toolbar .language-link bdi {unicode-bidi:isolate}
+/* Japanese compound labels need enough room for the complete final mora.
+   Avoid leaving a solitary long-vowel mark on the next line. */
+@media(min-width:621px) {
+ html[lang=ja] .settings-hub .pref-layout {grid-template-columns:208px minmax(0,1fr)}
+}

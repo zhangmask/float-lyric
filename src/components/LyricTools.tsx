@@ -57,7 +57,7 @@ export function LyricTools({busy,pipelineBusy,offset,onOffset,onEdit,onExport,tr
       <hr/><button role="menuitem" className="danger" onClick={()=>action(onDelete)}><Icon name="trash"/>{t("删除字幕")}</button>
     </>:<>
       <button role={view==='export'?'menuitem':undefined} aria-label={t("返回歌词工具")} className="tools-back" onClick={back}><Icon name="chevronLeft"/>{view==='export'?t("导出字幕"):t("歌词校时")}</button>
-      {view==='export'?(['lrc','srt','txt'] as const).map((f,i)=><button key={f} role="menuitem" onClick={()=>action(()=>onExport(f))}>{t("导出")}{f.toUpperCase()}<small>{[t("同步歌词"),t("视频字幕"),t("纯文本")][i]}</small></button>):<>
+      {view==='export'?(['lrc','srt','txt'] as const).map((f,i)=><button key={f} role="menuitem" onClick={()=>action(()=>onExport(f))}>{t("导出") + " " + f.toUpperCase()}<small>{[t("同步歌词"),t("视频字幕"),t("纯文本")][i]}</small></button>):<>
         <p>{t("每次调整 0.2 秒，只影响这首歌。")}</p>
         <div className="folio-offset">
           <button aria-label={t("歌词提前 0.2 秒")} onClick={()=>onOffset(offset-200)}><Icon name="minus"/></button>

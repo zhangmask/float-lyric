@@ -10,7 +10,7 @@ MEASURE="""()=>{
  const root=document.querySelector('.settings-hub')||document.querySelector('.folio');
  const visible=e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden'&&getComputedStyle(e).display!=='none';
  const nodes=[...root.querySelectorAll('.pref-nav button,.pref-nav span,.seg button,.row-label,.field-label,.service-link strong,.service-link small,.service-link em,.btn,.hub-link-row,.hub-about-identity,.pane-heading h3')].filter(visible);
- const over=nodes.filter(e=>e.clientWidth>0&&e.scrollWidth>e.clientWidth+2).map(e=>({text:e.textContent.trim(),className:String(e.className),w:e.clientWidth,scroll:e.scrollWidth}));
+ const over=nodes.filter(e=>e.clientWidth>0&&(e.scrollWidth>e.clientWidth+2||(e.matches('button')&&e.scrollHeight>e.clientHeight+2))).map(e=>({text:e.textContent.trim(),className:String(e.className),w:e.clientWidth,scroll:e.scrollWidth,h:e.clientHeight,scrollH:e.scrollHeight}));
  return {documentOverflow:document.documentElement.scrollWidth-innerWidth,contentOverflow:Math.max(...[...root.querySelectorAll('.pref-content,.pref-nav,.folio-page,.folio-player,.folio-body')].filter(visible).map(e=>e.scrollWidth-e.clientWidth),0),over};
 }"""
 def main():
@@ -43,6 +43,9 @@ def main():
       # Native target language names are intentionally in their own script.
       leak=[x for x in leak if x not in ['简体中文','繁體中文','日本語']]
       if leak:metric['unlocalized']=leak
+     if lang=='ja' and w==1080 and label in [str(i) for i in range(7)]:
+      nav=pg.locator('.pref-nav button span').filter(has_text=t('数据与隐私'))
+      assert nav.evaluate("e=>{const s=getComputedStyle(e);return e.getBoundingClientRect().height<=parseFloat(s.lineHeight)+1}"),'Japanese privacy label orphan'
      if metric['documentOverflow']>0 or metric['contentOverflow']>1 or metric['over'] or metric.get('unlocalized'):issues.append({'locale':lang,'width':w,'page':label,**metric})
      if shot:
       pg.mouse.move(0,0);pg.screenshot(path=str(a.out/f'{lang}-{w}-{label}.png'))
