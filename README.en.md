@@ -12,7 +12,7 @@
 
 - **Released:** [v0.1.3 for Windows 10/11 x64](https://github.com/zhangmask/float-lyric/releases/tag/v0.1.3). The asset is `FloatLyric_0.1.3_x64-setup.exe`. It is unsigned; verify the project owner and version. WebView2 Runtime is required. There are no official macOS, Linux or mobile installers.
 - **In v0.1.3:** play local audio, import LRC/SRT, edit text and cue times, view a desktop overlay and export LRC/SRT/TXT. The recognition workflow can look up track metadata on LRCLIB and fall back to your configured recognizer. Check settings before running a cloud job.
-- **In the current source, not the published installer:** the refined listening toolbar, lyrics-only layout, floating-window settings, local cache and adjacent same-name LRC/SRT discovery, per-track confirmation before sending audio or text, and Arabic or a custom translation target. [Routing notes](docs/Local-First-Routing.md)
+- **In the current source, not the published installer:** the refined listening toolbar, lyrics-only layout, floating-window settings, local cache and adjacent same-name LRC/SRT discovery, per-track confirmation before sending audio or text, and 26 translation target choices or a custom target. [Routing notes](docs/Local-First-Routing.md)
 
 **Development service update:** AudioShake song lyric alignment is available with your own account key and provider credits (no bundled trial); the app retains source line timings. Endpoint-bound credential storage requires re-saving keys once after upgrading; a changed endpoint never reuses the old key. Recognition must return timestamps. The legacy OpenAI `whisper-1` supports the current format but is scheduled to retire on February 26, 2027. Local compatible endpoints require a separately installed service and model.
 
@@ -21,6 +21,8 @@ Verified with original synthetic fixtures: AudioShake timed originals, official 
 [API verification and configuration](docs/API-Verification.md): the native AudioShake adapter passed one synthetic recording test with timed lines, cache and SRT export. A separately installed local English-to-Chinese text model and official hosted DeepSeek Flash German-to-Arabic text translation also passed small synthetic-fixture tests. Other hosted text routes did not pass this verification round; model availability, quality and pricing cannot be inferred from a preset or a single test.
 
 **Development preferences:** resume a previous position while paused, configure lyric display and floating lyrics, and use the offline mode to block external recognition/translation routes. Data controls include local folder import, subtitle export, sanitized diagnostics and backup. Backups contain library indexes, lyrics and portable settings, not audio or API keys; restore merges new entries without overwriting existing data or automatically opening paths from the backup.
+
+**Development multilingual support:** 13 app interface languages (EN, Simplified/Traditional Chinese, Arabic RTL, ES, PT, DE, PL, RU, IT, FR, JA, KO), 26 lyric translation targets plus custom names (including Arabic, Spanish and Portuguese regional choices), and a separate 13-locale public-site source with 26 static pages. The site is not deployed; none of these new UI capabilities is a claim about the v0.1.3 installer. Switching interface language or target does not rewrite cached lyrics or send a paid request. Model coverage and dialect fluency vary. [Interface languages](docs/Interface-Languages.md) · [Translation targets](docs/Translation-Languages.md)
 
 ## A first listening session
 

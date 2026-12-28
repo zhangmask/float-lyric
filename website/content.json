@@ -38,7 +38,7 @@
     "facts": [
       [
         "Which version is available?",
-        "The public installer is v0.1.3 for Windows 10/11 x64. The newer player shown above and the per-track cloud confirmation flow are development changes, not part of that installer. This translated website is not a promise of a localized app interface."
+        "The public installer is v0.1.3 for Windows 10/11 x64. The newer player shown above and the per-track cloud confirmation flow are development changes, not part of that installer. The development source has 13 interface languages and 26 lyric target choices, separate from this website’s 13 locales. These do not guarantee model accuracy or dialect fluency."
       ],
       [
         "Does the app come with music or credits?",
@@ -74,7 +74,7 @@
       [
         "02",
         "I have the words, but not my language.",
-        "If your German recording already has timed German lyrics, keep those timings and translate the text. There is no need to send the recording for speech recognition. The development version adds Arabic and a custom target-language entry. A model's language coverage and translation quality still vary. Untimed text alone cannot tell the player when to show a line."
+        "If your German recording already has timed German lyrics, keep those timings and translate the text. There is no need to send the recording for speech recognition. The development source offers 26 target choices, including Arabic regional variants, plus a custom target-language entry. A model's language coverage and translation quality still vary. Untimed text alone cannot tell the player when to show a line."
       ],
       [
         "03",
@@ -134,7 +134,7 @@
     "facts": [
       [
         "现在能下载哪个版本？",
-        "公开安装包是 Windows 10/11 x64 的 v0.1.3。上图新版播放器以及逐曲确认云处理的流程仍是开发版变更，不在该安装包中。 网站页面语言不代表已发布对应语言的应用界面。"
+        "公开安装包是 Windows 10/11 x64 的 v0.1.3。上图新版播放器以及逐曲确认云处理的流程仍是开发版变更，不在该安装包中。 开发版源码新增 13 种界面语言和 26 个歌词译文目标选项；本站的 13 种页面语言与这两类设置独立。具体译文质量及方言表现取决于所选模型。"
       ],
       [
         "软件自带音乐、曲库或免费云额度吗？",
@@ -170,7 +170,7 @@
       [
         "02",
         "有德语原词，但没有想看的译文。",
-        "若已有德语同步歌词，保留时间戳，翻译文本即可，不必把音频送去识别。开发版新增阿拉伯语及自定义目标语，不需要先翻成英文再转译。语种覆盖和译文质量取决于所选模型。只有纯文本而没有时间戳时，播放器还不知道每行该在哪一刻出现。"
+        "若已有德语同步歌词，保留时间戳，翻译文本即可，不必把音频送去识别。开发版源码提供 26 个译文目标（含阿拉伯语地区变体）及自定义目标语，不需要先翻成英文再转译。语种覆盖和译文质量取决于所选模型。只有纯文本而没有时间戳时，播放器还不知道每行该在哪一刻出现。"
       ],
       [
         "03",
@@ -242,7 +242,7 @@
     "facts": [
       [
         "目前可下載什麼？",
-        "正式安裝程式為 Windows 10/11 x64 的 v0.1.3。上圖新版介面與逐首確認上傳的流程屬於開發版，尚未包含於此安裝程式。網站語言不代表已發行相同語言的應用程式介面。"
+        "正式安裝程式為 Windows 10/11 x64 的 v0.1.3。上圖新版介面與逐首確認上傳的流程屬於開發版，尚未包含於此安裝程式。開發版原始碼提供 13 種介面語言及 26 個歌詞譯文目標選項，與本站的 13 種頁面語言互相獨立。譯文品質及方言表現取決於所選模型。"
       ],
       [
         "需要付費或註冊嗎？",
@@ -335,7 +335,7 @@
     "facts": [
       [
         "Welche Version ist verfügbar?",
-        "Das veröffentlichte Installationsprogramm v0.1.3 unterstützt Windows 10/11 x64. Die gezeigte neuere Oberfläche sowie die Bestätigung pro Track vor Cloud-Verarbeitung gehören zum Entwicklungsstand, nicht zu diesem Installer. Die Website-Sprache garantiert keine lokalisierte Programmoberfläche."
+        "Das veröffentlichte Installationsprogramm v0.1.3 unterstützt Windows 10/11 x64. Die gezeigte neuere Oberfläche sowie die Bestätigung pro Track vor Cloud-Verarbeitung gehören zum Entwicklungsstand, nicht zu diesem Installer. Der Entwicklungsstand bietet 13 Oberflächensprachen und 26 Zieloptionen für Liedübersetzungen, unabhängig von den 13 Sprachversionen dieser Website. Das garantiert weder Übersetzungsqualität noch Dialektkenntnis des Modells."
       ],
       [
         "Ist die Software kostenlos?",
@@ -428,7 +428,7 @@
     "facts": [
       [
         "Quelle version télécharger ?",
-        "v0.1.3 est le programme d’installation public pour Windows 10/11 x64. L’interface présentée et la confirmation morceau par morceau avant traitement à distance sont des évolutions du développement. La langue de ce site ne garantit pas celle de l’application publiée."
+        "v0.1.3 est le programme d’installation public pour Windows 10/11 x64. L’interface présentée et la confirmation morceau par morceau avant traitement à distance sont des évolutions du développement. Le code en développement propose 13 langues d’interface et 26 choix de langues cibles pour les paroles, indépendamment des 13 versions linguistiques de ce site. La qualité et la maîtrise des variantes régionales dépendent du modèle."
       ],
       [
         "L’application inclut-elle un catalogue musical ?",
@@ -521,7 +521,7 @@
     "facts": [
       [
         "¿Qué versión puedo instalar?",
-        "La descarga pública es v0.1.3 para Windows 10/11 x64. La nueva pantalla de la imagen y la confirmación por canción antes del tratamiento en la nube pertenecen a la versión en desarrollo. Esta web en español no implica una interfaz publicada en español."
+        "La descarga pública es v0.1.3 para Windows 10/11 x64. La nueva pantalla de la imagen y la confirmación por canción antes del tratamiento en la nube pertenecen a la versión en desarrollo. El código en desarrollo ofrece 13 idiomas de interfaz y 26 opciones de destino para las letras, independientes de los 13 idiomas de este sitio. No garantiza la calidad ni el dominio de dialectos por parte del modelo."
       ],
       [
         "¿Incluye música o créditos gratuitos?",
@@ -614,7 +614,7 @@
     "facts": [
       [
         "Qual versão está disponível?",
-        "O instalador público v0.1.3 é para Windows 10/11 x64. A interface acima e a confirmação faixa a faixa antes do processamento remoto são mudanças da versão em desenvolvimento. Esta página em português não garante interface publicada nesse idioma."
+        "O instalador público v0.1.3 é para Windows 10/11 x64. A interface acima e a confirmação faixa a faixa antes do processamento remoto são mudanças da versão em desenvolvimento. O código em desenvolvimento oferece 13 idiomas de interface e 26 opções de idioma de destino para as letras, independentes dos 13 idiomas deste site. A qualidade e o domínio de variantes regionais dependem do modelo."
       ],
       [
         "O aplicativo é grátis?",
@@ -707,7 +707,7 @@
     "facts": [
       [
         "Którą wersję można pobrać?",
-        "Publiczny instalator v0.1.3 jest przeznaczony dla Windows 10/11 x64. Widoczny nowszy interfejs oraz potwierdzanie wysyłki każdej piosenki są częścią rozwoju, nie tego wydania. Polska strona nie oznacza wydanego polskiego interfejsu aplikacji."
+        "Publiczny instalator v0.1.3 jest przeznaczony dla Windows 10/11 x64. Widoczny nowszy interfejs oraz potwierdzanie wysyłki każdej piosenki są częścią rozwoju, nie tego wydania. Kod w fazie rozwoju oferuje 13 języków interfejsu i 26 opcji języka docelowego tłumaczeń piosenek, niezależnie od 13 wersji językowych tej witryny. Nie gwarantuje to jakości tłumaczeń ani znajomości dialektów przez model."
       ],
       [
         "Czy aplikacja jest płatna?",
@@ -800,7 +800,7 @@
     "facts": [
       [
         "Какую версию можно скачать?",
-        "Общедоступный установщик v0.1.3 предназначен для Windows 10/11 x64. Интерфейс на изображении и подтверждение отправки каждой песни — изменения разработки, отсутствующие в данном установщике. Язык сайта не гарантирует локализацию выпущенного приложения."
+        "Общедоступный установщик v0.1.3 предназначен для Windows 10/11 x64. Интерфейс на изображении и подтверждение отправки каждой песни — изменения разработки, отсутствующие в данном установщике. В разрабатываемом исходном коде доступны 13 языков интерфейса и 26 вариантов языка перевода песен, отдельно от 13 языковых версий сайта. Качество и владение диалектами зависят от модели."
       ],
       [
         "Программа бесплатная?",
@@ -893,7 +893,7 @@
     "facts": [
       [
         "Quale versione posso installare?",
-        "Il programma di installazione pubblico v0.1.3 funziona su Windows 10/11 x64. L’interfaccia mostrata e la conferma per ogni traccia prima dell’elaborazione remota fanno parte dello sviluppo. Il sito in italiano non garantisce un’interfaccia italiana nell’installer pubblicato."
+        "Il programma di installazione pubblico v0.1.3 funziona su Windows 10/11 x64. L’interfaccia mostrata e la conferma per ogni traccia prima dell’elaborazione remota fanno parte dello sviluppo. Il codice in sviluppo offre 13 lingue dell’interfaccia e 26 opzioni di lingua di destinazione per i testi, indipendenti dalle 13 versioni linguistiche del sito. Qualità e padronanza delle varianti regionali dipendono dal modello."
       ],
       [
         "Il programma è gratuito?",
@@ -986,7 +986,7 @@
     "facts": [
       [
         "ما الإصدار المتاح للتنزيل؟",
-        "برنامج التثبيت المنشور هو v0.1.3 لأجهزة Windows 10/11 x64. الواجهة الأحدث المعروضة وخطوة تأكيد إرسال كل أغنية من خصائص نسخة التطوير وليستا ضمن هذا المثبّت. تعريب الموقع لا يعني صدور واجهة تطبيق عربية."
+        "برنامج التثبيت المنشور هو v0.1.3 لأجهزة Windows 10/11 x64. الواجهة الأحدث المعروضة وخطوة تأكيد إرسال كل أغنية من خصائص نسخة التطوير وليستا ضمن هذا المثبّت. يوفر الكود قيد التطوير 13 لغة للواجهة و26 خيارًا للغة المستهدفة لترجمة الكلمات، وهي خيارات مستقلة عن لغات الموقع الـ13. لا يضمن ذلك دقة النموذج أو إتقانه للهجات."
       ],
       [
         "هل يتضمن التطبيق أغاني أو رصيداً مجانياً؟",
@@ -1079,7 +1079,7 @@
     "facts": [
       [
         "どのバージョンを入手できますか？",
-        "公開インストーラーはWindows 10/11 x64用のv0.1.3です。画像の新しい画面と曲ごとのクラウド送信確認は開発版の変更です。この日本語サイトは、公開アプリの日本語UIを保証するものではありません。"
+        "公開インストーラーはWindows 10/11 x64用のv0.1.3です。画像の新しい画面と曲ごとのクラウド送信確認は開発版の変更です。開発版のソースコードには、ウェブサイトの13言語とは別に、13の画面表示言語と26の歌詞翻訳先の選択肢があります。翻訳の品質や方言の再現性はモデルによって異なります。"
       ],
       [
         "音楽や無料枠は付いていますか？",
@@ -1172,7 +1172,7 @@
     "facts": [
       [
         "현재 어떤 버전을 설치할 수 있나요?",
-        "공개 설치 파일은 Windows 10/11 x64용 v0.1.3입니다. 이미지의 새 인터페이스와 곡별 클라우드 전송 확인 절차는 개발 버전의 변경 사항이며 공개 설치 파일에 포함되지 않았습니다. 한국어 웹사이트가 공개 앱의 한국어 UI를 보장하는 것은 아닙니다."
+        "공개 설치 파일은 Windows 10/11 x64용 v0.1.3입니다. 이미지의 새 인터페이스와 곡별 클라우드 전송 확인 절차는 개발 버전의 변경 사항이며 공개 설치 파일에 포함되지 않았습니다. 개발 소스는 이 웹사이트의 13개 언어와 별도로 13개 인터페이스 언어와 26개 가사 번역 대상 옵션을 제공합니다. 번역 품질과 지역 방언의 자연스러움은 모델에 따라 다릅니다."
       ],
       [
         "음악이나 무료 이용량이 포함되나요?",
