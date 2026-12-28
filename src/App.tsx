@@ -1,3 +1,4 @@
+import { t, nativeMessage, getUiLocalePreference, setUiLocalePreference, useUiLocale } from "./lib/i18n";
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type {
   JobProgress,
@@ -75,17 +76,17 @@ function EmptyState({
       <header className="folio-head folio-toolbar standby-toolbar">
         <FolioBrand />
         <div className="toolbar-title-space" data-tauri-drag-region />
-        <button className="folio-tool toolbar-settings" disabled={status !== 'ready'} onClick={onOpenSettings} title="设置" aria-label="设置"><Icon name="gear" size={18}/></button>
+        <button className="folio-tool toolbar-settings" disabled={status !== 'ready'} onClick={onOpenSettings} title={t("设置")} aria-label={t("设置")}><Icon name="gear" size={18}/></button>
       </header>
       <div className="folio-welcome">
         <div className="folio-welcome-art"><div className="sleeve-object"><i className="sleeve-vinyl" aria-hidden="true"/><RecordArt src={null} /></div></div>
         <div className="folio-welcome-copy">
           {status === 'ready' ? <>
-          <h1>从一首歌开始。</h1>
-          <p>拖入歌曲，或从本机导入。</p>
-          <button className="btn primary" onClick={onImport} title="导入本地歌曲（可多选：MP3、FLAC、WAV、M4A、OGG 等）"><Icon name="plus" size={17} />导入歌曲</button>
-          </> : status === 'loading' ? <div role="status" aria-busy="true"><h1>正在打开曲库…</h1><p>读取本机的歌曲与设置。</p></div>
-          : <div role="alert"><h1>曲库暂未打开。</h1><p>读取失败，没有更改已有歌曲。</p><button className="btn" onClick={onRetry}>重新读取曲库</button></div>}
+          <h1>{t("从一首歌开始。")}</h1>
+          <p>{t("拖入歌曲，或从本机导入。")}</p>
+          <button className="btn primary" onClick={onImport} title={t("导入本地歌曲（可多选：MP3、FLAC、WAV、M4A、OGG 等）")}><Icon name="plus" size={17} />{t("导入歌曲")}</button>
+          </> : status === 'loading' ? <div role="status" aria-busy="true"><h1>{t("正在打开曲库…")}</h1><p>{t("读取本机的歌曲与设置。")}</p></div>
+          : <div role="alert"><h1>{t("曲库暂未打开。")}</h1><p>{t("读取失败，没有更改已有歌曲。")}</p><button className="btn" onClick={onRetry}>{t("重新读取曲库")}</button></div>}
         </div>
       </div>
 
@@ -95,17 +96,17 @@ function EmptyState({
 
 type ServiceApproval = { id: string; generation: number; settings: AppSettings; action: 'asr' | 'translate'; replace: boolean; durationMs?: number; skipTranslate?:boolean };
 function destination(raw: string, fallback: string) {
-  try { return new URL(raw.trim() || fallback).host || '自定义接口'; } catch { return '未配置的接口'; }
+  try { return new URL(raw.trim() || fallback).host || t("自定义接口"); } catch { return t("未配置的接口"); }
 }
 function consentCopy(req: ServiceApproval) {
   const s = req.settings, tr = findTr(s.translateProvider), asr = findAsr(s.asrProvider);
-  const textRoute = `${tr.name}（${destination(s.translateBaseUrl, tr.baseUrl)}）`;
+  const textRoute = `${t(tr.name)} (${destination(s.translateBaseUrl, tr.baseUrl)})`;
   if(s.offlineMode){
-    if(req.action==='translate')return `将原文、歌名与歌手交给已配置的本机翻译端点 ${textRoute}。不发送音频或调用外部服务。${req.replace?'成功后替换现有译文，时间轴不变。':''}`;
-    return `仅向已配置的本机识别端点 ${asr.name}（${destination(s.asrBaseUrl,asr.baseUrl)}）提交这首音频。${req.skipTranslate?'离线模式不调用外部翻译服务；原文识别后保存，稍后可配置本机翻译。':s.autoTranslate?`随后使用本机翻译端点 ${textRoute}。`:'不自动翻译。'}`;
+    if(req.action==='translate')return t("将原文、歌名与歌手交给已配置的本机翻译端点 {0}。不发送音频或调用外部服务。{1}", textRoute, req.replace?t("成功后替换现有译文，时间轴不变。"):'');
+    return t("仅向已配置的本机识别端点 {0}（{1}）提交这首音频。{2}", t(asr.name), destination(s.asrBaseUrl,asr.baseUrl), req.skipTranslate?t("离线模式不调用外部翻译服务；原文识别后保存，稍后可配置本机翻译。"):s.autoTranslate?t("随后使用本机翻译端点 {0}。", textRoute):t("不自动翻译。"));
   }
-  if (req.action === 'translate') return `只将歌词原文、歌名与歌手发送给 ${textRoute}，翻译为 ${s.targetLang}。不发送音频。可能按服务商标准计费。${req.replace ? '成功后替换现有译文，原文和时间轴不变。' : ''}`;
-  return `${req.replace ? '将重新识别，并覆盖这首歌的现有字幕。' : '本机未找到可用的同步歌词。'}继续会将此音频发送给 ${asr.name}（${destination(s.asrBaseUrl, asr.baseUrl)}）进行识别。${s.autoTranslate ? `随后把歌词文本发送给 ${textRoute}，翻译为 ${s.targetLang}。` : '不会自动翻译。'}服务可能计费；请仅提交你获准处理的内容。${s.asrProvider==='audioshake' ? `AudioShake 每开始一分钟约 1 credit${req.durationMs ? `，本曲预计 ${Math.ceil(req.durationMs/60000)} credit` : ''}，以服务商结算和账号余额为准。` : ''}`;
+  if (req.action === 'translate') return t("只将歌词原文、歌名与歌手发送给 {0}，翻译为 {1}。不发送音频。可能按服务商标准计费。{2}", textRoute, s.targetLang, req.replace ? t("成功后替换现有译文，原文和时间轴不变。") : '');
+  return t("{0}继续会将此音频发送给 {1}（{2}）进行识别。{3}服务可能计费；请仅提交你获准处理的内容。{4}", req.replace ? t("将重新识别，并覆盖这首歌的现有字幕。") : t("本机未找到可用的同步歌词。"), t(asr.name), destination(s.asrBaseUrl, asr.baseUrl), s.autoTranslate ? t("随后把歌词文本发送给 {0}，翻译为 {1}。", textRoute, s.targetLang) : t("不会自动翻译。"), s.asrProvider==='audioshake' ? t("AudioShake 每开始一分钟约 1 credit{0}，以服务商结算和账号余额为准。", req.durationMs ? t("，本曲预计 {0} credit", Math.ceil(req.durationMs/60000)) : '') : '');
 }
 
 function MainApp() {
@@ -181,7 +182,7 @@ function MainApp() {
   );
   const dismissToast = useCallback(() => setToast(null), []);
   const memory=useRef<PlaybackMemory|null>(null);
-  if(!memory.current)memory.current=new PlaybackMemory(savePlaybackState,()=>notify('未能保存本机播放位置；可继续播放，稍后重试。','error'));
+  if(!memory.current)memory.current=new PlaybackMemory(savePlaybackState,()=>notify(t("未能保存本机播放位置；可继续播放，稍后重试。"),'error'));
   const recordClock=useCallback((ms:number,id:string|null,urgency:'tick'|'seek'|'now'='tick')=>{
     if(id!==selectedIdRef.current||clockRef.current.trackId!==id||!Number.isFinite(ms))return;
     const positionMs=Math.max(0,durationRef.current>0?Math.min(ms,durationRef.current):ms);
@@ -202,14 +203,14 @@ function MainApp() {
     if(!reachable&&a.readyState<3)return; // local metadata can precede a seekable range
     if(Math.abs(a.currentTime*1000-ms)<1){pendingResume.current=null;recordClock(a.currentTime*1000,restore.trackId,'now');return;}
     restore.attempts++;
-    try{a.currentTime=ms/1000;}catch{pendingResume.current=null;recordClock(a.currentTime*1000,restore.trackId,'now');notify('无法定位到上次播放位置，已保留实际可播放位置。','error');}
+    try{a.currentTime=ms/1000;}catch{pendingResume.current=null;recordClock(a.currentTime*1000,restore.trackId,'now');notify(t("无法定位到上次播放位置，已保留实际可播放位置。"),'error');}
   },[notify,recordClock]);
   const completePendingResume=useCallback(()=>{
     const a=audioRef.current,restore=pendingResume.current;
     if(!a||!restore||restore.trackId!==selectedIdRef.current||a.currentSrc!==mediaSource.current)return;
     if(Math.abs(a.currentTime*1000-restore.positionMs)>45&&restore.attempts===0){applyPendingResume();return;}
     pendingResume.current=null;recordClock(a.currentTime*1000,restore.trackId,'now');
-    if(Math.abs(a.currentTime*1000-restore.positionMs)>45)notify('无法定位到上次播放位置，已保留实际可播放位置。','error');
+    if(Math.abs(a.currentTime*1000-restore.positionMs)>45)notify(t("无法定位到上次播放位置，已保留实际可播放位置。"),'error');
   },[notify,recordClock,applyPendingResume]);
 
 
@@ -265,7 +266,7 @@ function MainApp() {
         if(list.length>0)setSelectedId(cur=>cur??initialResume.current?.trackId??list[0].id);
         else memory.current?.record({...EMPTY_PLAYBACK},'now');
       } catch (e) {
-        if (alive) { setBoot('error'); notify(String(e), 'error'); }
+        if (alive) { setBoot('error'); notify(nativeMessage(e), 'error'); }
       }
     })();
     return () => {
@@ -301,7 +302,7 @@ function MainApp() {
         return;
       }
       unsubs.push(u2);
-      const restored=await onEvent<void>('settings:restored',()=>{void reloadRestoredSettings().catch(e=>notify(String(e),'error'));});
+      const restored=await onEvent<void>('settings:restored',()=>{void reloadRestoredSettings().catch(e=>notify(nativeMessage(e),'error'));});
       if(disposed){restored();return;}unsubs.push(restored);
 
       const u3 = await onEvent<OverlaySettings>('overlay:settings', (ov) => {
@@ -319,6 +320,7 @@ function MainApp() {
 
       const u4 = await onEvent<void>('overlay:ready', () => {
         void broadcast('subtitle:line', payloadRef.current);
+        void broadcast('ui:locale',getUiLocalePreference());
       });
       if (disposed) {
         u4();
@@ -357,13 +359,13 @@ function MainApp() {
         await pendingDeletes.current.get(selectedId)?.catch(() => undefined);
         const d = await getSubtitle(selectedId);
         if (!cancelled) {
-          if (d && d.hash !== selectedId) throw new Error('字幕与当前曲目不匹配');
+          if (d && d.hash !== selectedId) throw new Error(t("字幕与当前曲目不匹配"));
           setDoc(d); setRead({ id: selectedId, status: 'ready' });
         }
       } catch (e) {
         if (!cancelled) {
           setDoc(null); setRead({ id: selectedId, status: 'error' });
-          notify(String(e), 'error');
+          notify(nativeMessage(e), 'error');
         }
       }
     })();
@@ -444,11 +446,11 @@ function MainApp() {
     }
     const a = audioRef.current;
     if (!a || !a.src) {
-      notify('该曲目没有已链接的本机音频。请重新导入原音频文件后播放。', 'error');
+      notify(t("该曲目没有已链接的本机音频。请重新导入原音频文件后播放。"), 'error');
       return;
     }
     if (a.paused) {
-      a.play().catch((e) => notify('播放失败：' + String(e), 'error'));
+      a.play().catch((e) => notify(t("播放失败：") + nativeMessage(e), 'error'));
     } else {
       a.pause();
     }
@@ -548,7 +550,7 @@ function MainApp() {
     async (paths: string[], fromDrop = false) => {
       const audio = paths.filter((p) => AUDIO_RE.test(p));
       if (fromDrop && audio.length === 0) {
-        notify('没有可导入的音频文件（支持 MP3、FLAC、WAV、M4A 等）', 'error');
+        notify(t("没有可导入的音频文件（支持 MP3、FLAC、WAV、M4A 等）"), 'error');
         return;
       }
       if (audio.length === 0) return;
@@ -564,10 +566,10 @@ function MainApp() {
           setSettingsOpen(false);
           setLibraryOpen(false);
         }
-        if (list.length > prevIds.size) notify(added ? `已导入「${songDisplayTitle(added)}」` : '已导入到媒体库');
-        else notify('这些歌曲已经在媒体库中了');
+        if (list.length > prevIds.size) notify(added ? t("已导入「{0}」", songDisplayTitle(added,t("未命名歌曲"))) : t("已导入到媒体库"));
+        else notify(t("这些歌曲已经在媒体库中了"));
       } catch (e) {
-        notify(String(e), 'error');
+        notify(nativeMessage(e), 'error');
       }
     },
     [notify],
@@ -617,9 +619,9 @@ function MainApp() {
           setTrackArrival(null);
           setSelectedId(neighbor?.id ?? null);
         }
-        notify('已从媒体库移除（原文件未删除）');
+        notify(t("已从媒体库移除（原文件未删除）"));
       } catch (e) {
-        notify(String(e), 'error');
+        notify(nativeMessage(e), 'error');
       }
     },
     [notify],
@@ -634,10 +636,10 @@ function MainApp() {
       await offsetWrites.current.get(id);
       const d = await importSubtitle(id, path);
       if (selectedIdRef.current === id) setDoc(d);
-      notify(`已导入字幕 · ${d.lines.length} 行`);
+      notify(t("已导入字幕 · {0} 行", d.lines.length));
       void refreshSongs();
     } catch (e) {
-      notify(String(e), 'error');
+      notify(nativeMessage(e), 'error');
     }
   }, [notify, refreshSongs]);
 
@@ -647,7 +649,7 @@ function MainApp() {
       const id = selectedIdRef.current;
       if (!id || jobIdRef.current) return;
       jobIdRef.current = id;
-      setJob({ id, stage: 'start', percent: 0, message: '准备中…' });
+      setJob({ id, stage: 'start', percent: 0, message: t("准备中…") });
       try {
         await offsetWrites.current.get(id);
         await settingsWrite.current;
@@ -659,13 +661,13 @@ function MainApp() {
         jobIdRef.current = null;
         if (selectedIdRef.current === id) setDoc(res.subtitle);
         setJob(null);
-        if (res.warning) notify(res.warning, 'error');
-        else notify('字幕已生成并缓存');
+        if (res.warning) notify(nativeMessage(res.warning,'warning'), 'error');
+        else notify(t("字幕已生成并缓存"));
         void refreshSongs();
       } catch (e) {
         jobIdRef.current = null;
         setJob(null);
-        notify(String(e), 'error');
+        notify(nativeMessage(e), 'error');
         void refreshSongs();
       }
     },
@@ -676,7 +678,7 @@ function MainApp() {
     const id = selectedIdRef.current;
     if (!id || jobIdRef.current) return;
     jobIdRef.current = id;
-    setJob({ id, stage: 'translate', percent: 30, message: '正在翻译歌词…' });
+    setJob({ id, stage: 'translate', percent: 30, message: t("正在翻译歌词…") });
     try {
       await offsetWrites.current.get(id);
       await settingsWrite.current;
@@ -686,13 +688,13 @@ function MainApp() {
       jobIdRef.current = null;
       if (selectedIdRef.current === id) setDoc(res.subtitle);
       setJob(null);
-      if (res.warning) notify(res.warning, 'error');
-      else notify('翻译完成');
+      if (res.warning) notify(nativeMessage(res.warning,'warning'), 'error');
+      else notify(t("翻译完成"));
       void refreshSongs();
     } catch (e) {
       jobIdRef.current = null;
       setJob(null);
-      notify(String(e), 'error');
+      notify(nativeMessage(e), 'error');
       void refreshSongs();
     }
   }, [notify, refreshSongs]);
@@ -700,7 +702,7 @@ function MainApp() {
   const requestService = useCallback((action: ServiceApproval['action'], replace: boolean) => {
     const id=selectedIdRef.current;if(!id||jobIdRef.current)return;
     const route=offlineRoute(settingsRef.current,action);
-    if(route.blocked){notify(OFFLINE_MESSAGE,'error');return;}
+    if(route.blocked){notify(t(OFFLINE_MESSAGE),'error');return;}
     setApproval({id,generation:selectionGeneration.current,settings:settingsRef.current,action,replace,skipTranslate:route.skipTranslate,durationMs:songsRef.current.find(s=>s.id===id)?.durationMs});
   },[notify]);
 
@@ -708,19 +710,19 @@ function MainApp() {
     const id = selectedIdRef.current, generation = selectionGeneration.current;
     if (!id || jobIdRef.current) return;
     jobIdRef.current = id;
-    setJob({ id, stage: 'lookup', percent: 5, message: '正在查找本机同步歌词…' });
+    setJob({ id, stage: 'lookup', percent: 5, message: t("正在查找本机同步歌词…") });
     try {
       const found = await discoverSubtitle(id);
       if (id !== selectedIdRef.current || generation !== selectionGeneration.current) return;
-      if (found) { setDoc(found); notify('已载入本机字幕，没有发送音频'); void refreshSongs(); }
-      else {const route=offlineRoute(settingsRef.current,'asr');if(route.blocked)notify('本机没有同步歌词。'+OFFLINE_MESSAGE,'error');else setApproval({id,generation,settings:settingsRef.current,action:'asr',replace:false,skipTranslate:route.skipTranslate,durationMs:songsRef.current.find(s=>s.id===id)?.durationMs});}
-    } catch(e) { notify(String(e), 'error'); }
+      if (found) { setDoc(found); notify(t("已载入本机字幕，没有发送音频")); void refreshSongs(); }
+      else {const route=offlineRoute(settingsRef.current,'asr');if(route.blocked)notify(t("本机没有同步歌词。")+" "+t(OFFLINE_MESSAGE),'error');else setApproval({id,generation,settings:settingsRef.current,action:'asr',replace:false,skipTranslate:route.skipTranslate,durationMs:songsRef.current.find(s=>s.id===id)?.durationMs});}
+    } catch(e) { notify(nativeMessage(e), 'error'); }
     finally { jobIdRef.current = null; setJob(null); }
   }, [notify, refreshSongs]);
 
   const saveDocAction = useCallback(
     async (next: SubtitleDoc): Promise<boolean> => {
-      if (jobIdRef.current === next.hash) { notify('字幕任务尚未完成，请稍后保存'); return false; }
+      if (jobIdRef.current === next.hash) { notify(t("字幕任务尚未完成，请稍后保存")); return false; }
       try {
         await offsetWrites.current.get(next.hash);
         const saved = await saveSubtitle(next);
@@ -728,11 +730,11 @@ function MainApp() {
           docRef.current = saved;
           setDoc(saved);
         }
-        notify('已保存');
+        notify(t("已保存"));
         void refreshSongs();
         return true;
       } catch (e) {
-        notify(String(e), 'error');
+        notify(nativeMessage(e), 'error');
         return false;
       }
     },
@@ -752,7 +754,7 @@ function MainApp() {
       const forget = () => {
         if (offsetWrites.current.get(next.hash) === saved) offsetWrites.current.delete(next.hash);
       };
-      void saved.then(forget, (error) => { forget(); notify(String(error), 'error'); });
+      void saved.then(forget, (error) => { forget(); notify(nativeMessage(error), 'error'); });
     },
     [notify],
   );
@@ -767,7 +769,7 @@ function MainApp() {
       await deleteSubtitle(id);
       // The legacy storage command can acknowledge a failed remove. Confirm
       // actual absence before claiming success or offering paid recognition.
-      if (await getSubtitle(id)) throw new Error('字幕仍在本机，未确认删除成功');
+      if (await getSubtitle(id)) throw new Error(t("字幕仍在本机，未确认删除成功"));
     })();
     pendingDeletes.current.set(id, deleting);
     // Keep writes and paid recognition unavailable for this song during deletion.
@@ -780,11 +782,11 @@ function MainApp() {
         setDoc(null);
         setRead({ id, status: 'ready' });
       }
-      notify('已删除字幕缓存');
+      notify(t("已删除字幕缓存"));
       void refreshSongs();
     } catch (e) {
       if (sameSelection()) setRead({ id, status: 'ready' });
-      notify(String(e), 'error');
+      notify(nativeMessage(e), 'error');
     } finally {
       pendingDeletes.current.delete(id);
     }
@@ -802,9 +804,9 @@ function MainApp() {
       try {
         await offsetWrites.current.get(s.id);
         await exportSubtitle(s.id, format, path);
-        notify(`已导出：${path}`);
+        notify(t("已导出：{0}", path));
       } catch (e) {
-        notify(String(e), 'error');
+        notify(nativeMessage(e), 'error');
       }
     },
     [notify],
@@ -816,7 +818,7 @@ function MainApp() {
     const snapshot=settingsRef.current;
     const write=settingsWrite.current.catch(()=>undefined).then(()=>saveSettings(snapshot));
     settingsWrite.current=write;
-    try{await write;}catch(e){notify(String(e),'error');}
+    try{await write;}catch(e){notify(nativeMessage(e),'error');}
   },[notify]);
   const updateSettings=useCallback(async(patch:Partial<AppSettings>)=>{
     const prev=settingsRef.current,next=normalizeSettings({...prev,...patch});
@@ -871,7 +873,7 @@ function MainApp() {
         settingsRef.current = merged;
         setSettings(merged);
       } catch (e) {
-        notify(String(e), 'error');
+        notify(nativeMessage(e), 'error');
         if(overlayWrite.current===write) {
           try {const saved=await getSettings();setSettings(s=>({...s,overlay:{...DEFAULT_OVERLAY,...saved.overlay}}));} catch {/* retain latest UI */ }
         }
@@ -885,7 +887,7 @@ function MainApp() {
       await overlayWrite.current.catch(()=>undefined);
       const saved = await overlayResetPosition();
       setSettings(s=>({...s, overlay:{...s.overlay,...saved}}));
-    } catch(e) { notify(String(e), 'error'); }
+    } catch(e) { notify(nativeMessage(e), 'error'); }
   }, [notify]);
 
   const openOverlay = useCallback(async () => {
@@ -894,7 +896,7 @@ function MainApp() {
       setOverlayOpenState(true);
       void broadcast('subtitle:line', payloadRef.current).then(()=>broadcast('overlay:shown'));
     } catch (e) {
-      notify(String(e), 'error');
+      notify(nativeMessage(e), 'error');
     }
   }, [notify]);
 
@@ -903,7 +905,7 @@ function MainApp() {
       await overlayHide();
       setOverlayOpenState(false);
     } catch (e) {
-      notify(String(e), 'error');
+      notify(nativeMessage(e), 'error');
     }
   }, [notify]);
 
@@ -928,7 +930,7 @@ function MainApp() {
         onEnded={()=>{const a=audioRef.current;if(a?.ended&&a.currentSrc===mediaSource.current)finishTrack();}}
         onError={() => {
           if (inTauri() && selectedIdRef.current) {
-            notify('音频加载失败：请确认原文件还在原位置，或重新导入', 'error');
+            notify(t("音频加载失败：请确认原文件还在原位置，或重新导入"), 'error');
           }
         }}
       />
@@ -985,19 +987,18 @@ function MainApp() {
       {libraryOpen && (
         <>
           <div className="drawer-backdrop" onClick={() => setLibraryOpen(false)} />
-          <aside ref={libraryRef} className="library-drawer" role="dialog" aria-modal="true" aria-label="曲目列表">
+          <aside ref={libraryRef} className="library-drawer" role="dialog" aria-modal="true" aria-label={t("曲目列表")}>
             <div className="lib-head">
-              <span className="lib-title">曲目 · {songs.length}</span>
+              <span className="lib-title">{t("曲目 ·")} {songs.length}</span>
               <div className="lib-head-actions">
-                <button className="lib-act" onClick={importAudio} title="导入本地歌曲（可多选：MP3、FLAC、WAV、M4A、OGG 等）">
+                <button className="lib-act" onClick={importAudio} title={t("导入本地歌曲（可多选：MP3、FLAC、WAV、M4A、OGG 等）")}>
                   <Icon name="plus" size={13} />
-                  导入
-                </button>
+                  {t("导入")}</button>
                 <button
                   className="lib-close"
                   onClick={() => setLibraryOpen(false)}
-                  title="关闭"
-                  aria-label="关闭"
+                  title={t("关闭")}
+                  aria-label={t("关闭")}
                 >
                   <Icon name="x" size={14} />
                 </button>
@@ -1006,7 +1007,7 @@ function MainApp() {
             <ul className="song-list">
               {songs.map((s) => {
                 const state = !s.hasSubtitle ? 'none' : s.hasTranslation ? 'bilingual' : 'plain';
-                const stateText = !s.hasSubtitle ? '未识别' : s.hasTranslation ? '已翻译' : '仅原文';
+                const stateText = !s.hasSubtitle ? t("未识别") : s.hasTranslation ? t("已翻译") : t("仅原文");
                 return (
                   <li
                     key={s.id}
@@ -1021,17 +1022,17 @@ function MainApp() {
                         setLibraryOpen(false);
                         setSettingsOpen(false);
                       }}
-                      title={`${songDisplayTitle(s)}${s.artist ? ' — ' + s.artist : ''} · ${stateText}`}
+                      title={`${songDisplayTitle(s,t("未命名歌曲"))}${s.artist ? ' — ' + s.artist : ''} · ${stateText}`}
                     >
-                      <span className="song-title">{songDisplayTitle(s)}</span>
-                      <span className="song-artist">{s.artist || '未知歌手'}</span>
+                      <span className="song-title">{songDisplayTitle(s,t("未命名歌曲"))}</span>
+                      <span className="song-artist">{s.artist || t("未知歌手")}</span>
                     </button>
                     <i className={`song-state ${state}`} title={stateText} />
                     <button
                       className="song-remove"
                       disabled={job?.id === s.id}
-                      title="从媒体库移除（不删除文件）"
-                      aria-label="从媒体库移除"
+                      title={t("从媒体库移除（不删除文件）")}
+                      aria-label={t("从媒体库移除")}
                       onClick={(e) => {
                         e.stopPropagation();
                         setConfirmRemove(s);
@@ -1042,7 +1043,7 @@ function MainApp() {
                   </li>
                 );
               })}
-              {songs.length === 0 && <li className="side-empty">还没有曲目</li>}
+              {songs.length === 0 && <li className="side-empty">{t("还没有曲目")}</li>}
             </ul>
           </aside>
         </>
@@ -1065,9 +1066,9 @@ function MainApp() {
       )}
 
       {approval && approval.id === selectedId && approval.generation === selectionGeneration.current && <Confirm
-        title={approval.action === 'asr' ? '使用歌词识别服务？' : approval.replace ? '替换现有译文？' : '使用歌词翻译服务？'}
-        message={consentCopy(approval)} confirmLabel={approval.action === 'asr' ? '发送并识别' : approval.replace ? '重新翻译' : '发送并翻译'}
-        secondaryLabel="服务设置" onSecondary={() => { const dest = approval.action; setApproval(null); setSettingsPage(dest); }}
+        title={approval.action === 'asr' ? t("使用歌词识别服务？") : approval.replace ? t("替换现有译文？") : t("使用歌词翻译服务？")}
+        message={consentCopy(approval)} confirmLabel={approval.action === 'asr' ? t("发送并识别") : approval.replace ? t("重新翻译") : t("发送并翻译")}
+        secondaryLabel={t("服务设置")} onSecondary={() => { const dest = approval.action; setApproval(null); setSettingsPage(dest); }}
         onCancel={() => setApproval(null)}
         onConfirm={() => {
           const req = approval; setApproval(null);
@@ -1078,9 +1079,9 @@ function MainApp() {
       />}
       {confirmRemove && (
         <Confirm
-          title="从媒体库移除？"
-          message={`「${songDisplayTitle(confirmRemove)}」会从曲目列表移除，原音频文件不会被删除。`}
-          confirmLabel="移除"
+          title={t("从媒体库移除？")}
+          message={t("「{0}」会从曲目列表移除，原音频文件不会被删除。", songDisplayTitle(confirmRemove,t("未命名歌曲")))}
+          confirmLabel={t("移除")}
           danger
           onCancel={() => setConfirmRemove(null)}
           onConfirm={() => {
@@ -1091,7 +1092,7 @@ function MainApp() {
         />
       )}
 
-      {dropActive && <div className="drop-overlay">松开即可导入歌曲</div>}
+      {dropActive && <div className="drop-overlay">{t("松开即可导入歌曲")}</div>}
 
       <Toast toast={toast} onDone={dismissToast} />
     </div>
@@ -1100,6 +1101,16 @@ function MainApp() {
 
 export default function App() {
   const label = useMemo(() => windowLabel(), []);
+  const localeState=useUiLocale();
+  useEffect(()=>{
+    if(label!=='overlay') {void broadcast('ui:locale',getUiLocalePreference());return;}
+  },[localeState,label]);
+  useEffect(()=>{
+    if(label!=='overlay')return;
+    let disposed=false,off:(()=>void)|undefined;
+    void onEvent<string>('ui:locale',value=>setUiLocalePreference(value,{persist:true})).then(fn=>{if(disposed)fn();else off=fn});
+    return()=>{disposed=true;off?.()};
+  },[label]);
   if (label === 'overlay') return <Overlay />;
   return <MainApp />;
 }

@@ -76,6 +76,6 @@ export function sourceLabel(src: string): string {
   return src;
 }
 
-export function songDisplayTitle(s: { title?: string; fileName?: string }): string {
-  return (s.title && s.title.trim()) || (s.fileName && s.fileName.trim()) || '未命名歌曲';
+export function songDisplayTitle(s: { title?: string; fileName?: string }, fallback='未命名歌曲'): string {
+  return (s.title && s.title.trim()) || (s.fileName && s.fileName.trim()) || fallback;
 }

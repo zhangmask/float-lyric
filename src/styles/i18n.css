@@ -1,0 +1,43 @@
+/* Locale-aware layout keeps the approved rail geometry for Chinese while
+   accommodating longer natural text in each selected interface locale. */
+html:not([lang^=zh]) .settings-hub {--hub-action-width:112px}
+html:not([lang^=zh]) .settings-hub .pref-nav button {
+  white-space:normal;line-height:1.25;min-width:0;
+}
+html:not([lang^=zh]) .settings-hub .pref-nav button span {
+  overflow-wrap:anywhere;hyphens:auto;min-width:0;flex:1;
+}
+html:not([lang^=zh]) .settings-hub .row > .seg button {
+  white-space:normal;overflow-wrap:anywhere;hyphens:auto;line-height:1.12;
+}
+html:not([lang^=zh]) .settings-hub :is(.row-label,.field-label,.hub-row-copy,.service-link span,.pane-heading h3) {
+  min-width:0;overflow-wrap:anywhere;hyphens:auto;
+}
+html:not([lang^=zh]) .settings-hub .row > .btn {
+  width:var(--hub-action-width);white-space:normal;overflow-wrap:anywhere;
+}
+html:not([lang^=zh]) .settings-hub .row > kbd {width:auto;min-width:54px;max-width:100%;padding-inline:8px}
+html:not([lang^=zh]) .settings-hub .service-link .service-value {flex-basis:145px}
+html:not([lang^=zh]) .settings-hub .test-row > .btn {white-space:normal;min-width:105px;max-width:100%;height:auto;min-height:var(--hub-control-height);text-align:center}
+@media(min-width:621px) {
+ html:not([lang^=zh]) .settings-hub .pref-layout {grid-template-columns:192px minmax(0,1fr)}
+}
+@media(max-width:440px) {
+ html:not([lang^=zh]) .settings-hub .row:has(> .seg) {grid-template-columns:minmax(0,1fr);gap:5px;padding-block:7px}
+ html:not([lang^=zh]) .settings-hub .row > .seg {grid-column:1;width:100%;justify-self:stretch}
+ html:not([lang^=zh]) .settings-hub .row-text:has(+ .seg) {grid-column:1;grid-row:auto}
+ html:not([lang^=zh]) .settings-hub .row-text + .seg {grid-column:1;grid-row:auto}
+ html:not([lang^=zh]) .settings-hub .row > .seg button {font-size:12px}
+ html:not([lang^=zh]) .settings-hub .row > .range-ctl {max-width:100%}
+ html:not([lang^=zh]) .settings-hub .service-link .service-value {flex-basis:100px}
+}
+/* Text direction follows the UI, except the traditional left-to-right
+   musical time axis and previous/next glyph order. */
+html[dir=rtl] .folio-player .folio-deck {direction:ltr}
+html[dir=rtl] .library-drawer {left:auto;right:0;box-shadow:-14px 0 40px rgba(21,22,26,.22)}
+html[dir=rtl] :is(.service-back,.hub-back) svg {transform:scaleX(-1)}
+html[dir=rtl] .folio-player .translation-action {text-align:start}
+html[dir=rtl] :is(.folio-orig,.folio-tr,.ov-line,.ov-tr,.song-title) {unicode-bidi:isolate}
+html[dir=rtl] .folio-player .folio-range {direction:ltr}
+html[dir=rtl] .folio-player .volume-popover {direction:ltr}
+html[dir=rtl] .folio-record-type {text-align:start}

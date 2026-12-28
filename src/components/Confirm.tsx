@@ -1,3 +1,4 @@
+import { t } from "../lib/i18n";
 import { useId } from 'react';
 
 interface Props {
@@ -11,7 +12,7 @@ interface Props {
   onConfirm: () => void;
 }
 
-export function Confirm({ title, message, confirmLabel = '确定', danger = false, secondaryLabel, onSecondary, onCancel, onConfirm }: Props) {
+export function Confirm({ title, message, confirmLabel = t("确定"), danger = false, secondaryLabel, onSecondary, onCancel, onConfirm }: Props) {
 
   const descriptionId = useId();
   return (
@@ -37,8 +38,7 @@ export function Confirm({ title, message, confirmLabel = '确定', danger = fals
         <div className="confirm-actions">
           {secondaryLabel && onSecondary && <button className="confirm-config" onClick={onSecondary}>{secondaryLabel}</button>}
           <button className="btn sm" onClick={onCancel} autoFocus>
-            取消
-          </button>
+            {t("取消")}</button>
           <button className={`btn sm ${danger ? 'danger' : 'primary'}`} onClick={onConfirm}>
             {confirmLabel}
           </button>

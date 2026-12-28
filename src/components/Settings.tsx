@@ -1,3 +1,4 @@
+import { t, nativeMessage, getUiLocalePreference, setUiLocalePreference, UI_LOCALES } from "../lib/i18n";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import type { KeyStatus, OverlaySettings, Settings as SettingsType } from '../lib/types';
 import { TARGET_LANGS } from '../lib/types';
@@ -90,9 +91,9 @@ function KeyInput({
       onStatus(s.hasKey);
       setEditing(false);
       setValue('');
-      notify(k ? 'API Key 已保存' : '已设为无需 Key');
+      notify(k ? t("API Key 已保存") : t("已设为无需 Key"));
     } catch (e) {
-      notify(String(e), 'error');
+      notify(nativeMessage(e), 'error');
     } finally {
       setBusy(false);
     }
@@ -105,32 +106,30 @@ function KeyInput({
       setStatus(s);
       onStatus(s.hasKey);
       setEditing(true);
-      notify('已删除 API Key');
+      notify(t("已删除 API Key"));
     } catch (e) {
-      notify(String(e), 'error');
+      notify(nativeMessage(e), 'error');
     }
   };
 
   return (
     <div className="field">
-      <label className="field-label" htmlFor={`key-${keyRef}`} title="密钥仅保存在本机系统凭据库，绑定当前服务地址；地址变更时须重新配置。">API Key</label>
+      <label className="field-label" htmlFor={`key-${keyRef}`} title={t("密钥仅保存在本机系统凭据库，绑定当前服务地址；地址变更时须重新配置。")}>{t("API 密钥")}</label>
       <div className="field-ctl">
         {status?.hasKey && !editing ? (
           <div className="key-saved">
-            <code className="key-mask" title="Key 只保存在系统凭据库，不写入配置文件、不写日志">
+            <code className="key-mask" title={t("Key 只保存在系统凭据库，不写入配置文件、不写日志")}>
               {status.masked}
             </code>
             <span className="spacer" />
-            <button className="btn sm" onClick={() => setEditing(true)} title="更换 API Key">
-              更换
-            </button>
+            <button className="btn sm" onClick={() => setEditing(true)} title={t("更换 API Key")}>
+              {t("更换")}</button>
             <button
               className="btn sm danger-outline"
               onClick={() => setConfirmDelete(true)}
-              title="删除已保存的 API Key"
+              title={t("删除已保存的 API Key")}
             >
-              删除
-            </button>
+              {t("删除")}</button>
           </div>
         ) : (
           <div className="key-edit">
@@ -140,8 +139,8 @@ function KeyInput({
               type="password"
               autoComplete="off"
               spellCheck={false}
-              placeholder={optional?'可选':'粘贴 API Key'}
-              aria-label="API Key"
+              placeholder={optional?t("可选"):t("粘贴 API Key")}
+              aria-label={t("API 密钥")}
               title={hint}
               value={value}
               onChange={(e) => setValue(e.target.value)}
@@ -153,11 +152,10 @@ function KeyInput({
               className="btn sm primary"
               onClick={save}
               disabled={busy || !value.trim()}
-              title={`保存到系统凭据库（${hint}）`}
+              title={t("保存到系统凭据库（{0}）", hint)}
             >
               {busy ? <Icon name="spinner" size={14} className="spin" /> : null}
-              保存
-            </button>
+              {t("保存")}</button>
             {status?.hasKey && (
               <button
                 className="btn sm"
@@ -166,17 +164,16 @@ function KeyInput({
                   setValue('');
                 }}
               >
-                取消
-              </button>
+                {t("取消")}</button>
             )}
           </div>
         )}
       </div>
       {confirmDelete && (
         <Confirm
-          title="删除 API Key？"
-          message="已保存的 Key 会从系统凭据库移除，需要时请重新填写。"
-          confirmLabel="删除"
+          title={t("删除 API Key？")}
+          message={t("已保存的 Key 会从系统凭据库移除，需要时请重新填写。")}
+          confirmLabel={t("删除")}
           danger
           onCancel={() => setConfirmDelete(false)}
           onConfirm={remove}
@@ -213,7 +210,7 @@ function ProviderSection({
   const keyRef = `${kind === 'asr' ? 'asr' : 'tr'}:${preset.id}`;
   const optional=preset.id==='custom';
   const offlineBlocked=offlineMode&&!isLocalService(preset.id,baseUrl);
-  const format=kind==='translate'?'OpenAI Chat Completions':preset.id==='audioshake'?'AudioShake 原生歌词 Alignment Tasks':preset.id==='elevenlabs'?'ElevenLabs 原生 Speech to Text':preset.id==='gemini'?'Gemini 原生 generateContent':'OpenAI 兼容 Audio Transcriptions';
+  const format=kind==='translate'?'OpenAI Chat Completions':preset.id==='audioshake'?t("AudioShake 原生歌词 Alignment Tasks"):preset.id==='elevenlabs'?t("ElevenLabs 原生 Speech to Text"):preset.id==='gemini'?t("Gemini 原生 generateContent"):t("OpenAI 兼容 Audio Transcriptions");
   const [testing, setTesting] = useState(false);
   const [result, setResult] = useState<{ ok: boolean; msg: string } | null>(null);
   const [hasKey, setHasKey] = useState(false);
@@ -232,9 +229,9 @@ function ProviderSection({
     setResult(null);
     try {
       const msg = await testConnection(kind, preset.id, baseUrl, model, keyRef);
-      if (routeRef.current === route) setResult({ ok: true, msg });
+      if (routeRef.current === route) setResult({ ok: true, msg: nativeMessage(msg,'status') });
     } catch (e) {
-      if (routeRef.current === route) setResult({ ok: false, msg: String(e) });
+      if (routeRef.current === route) setResult({ ok: false, msg: nativeMessage(e) });
     } finally {
       setTesting(false);
     }
@@ -246,15 +243,14 @@ function ProviderSection({
 
       <div className="field">
         <label className="field-label" htmlFor={`${kind}-provider`}>
-          服务商
-        </label>
+          {t("服务商")}</label>
         <div className="field-ctl">
           <div className="select-wrap">
             <select
               id={`${kind}-provider`}
               className="input select"
               value={preset.id}
-              title={preset.name}
+              title={t(preset.name)}
               onChange={(e) => {
                 const p = providers.find((x) => x.id === e.target.value);
                 if (p && p.id !== preset.id) {
@@ -264,7 +260,7 @@ function ProviderSection({
             >
               {providers.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {kind==='asr'&&(p.id==='audioshake'||p.id==='elevenlabs'||p.id==='gemini')?`${p.name} · 原生接口`:p.name}
+                  {kind==='asr'&&(p.id==='audioshake'||p.id==='elevenlabs'||p.id==='gemini')?t("{0} · 原生接口", t(p.name)):t(p.name)}
 
                 </option>
               ))}
@@ -278,20 +274,19 @@ function ProviderSection({
         key={keyRef+":"+baseUrl}
         keyRef={keyRef}
         baseUrl={baseUrl}
-        hint={preset.keyHint}
+        hint={t(preset.keyHint)}
         optional={optional}
         notify={notify}
         onStatus={setHasKey}
       />
 
-      {!hasKey&&!optional&&<p className="provider-note">密钥按接口地址独立保存。旧版升级或更换地址后需重新填写一次。</p>}
+      {!hasKey&&!optional&&<p className="provider-note">{t("密钥按接口地址独立保存。旧版升级或更换地址后需重新填写一次。")}</p>}
       <details className="advanced" key={preset.id} open={optional||!!baseUrl?true:undefined}>
-        <summary>模型与接口地址{!optional&&<span className="advanced-model">{model}</span>}</summary>
-      <div className="field"><span className="field-label">API 协议</span><span className="field-value">{format}</span></div>
+        <summary>{t("模型与接口地址")}{!optional&&<span className="advanced-model">{model}</span>}</summary>
+      <div className="field"><span className="field-label">{t("API 协议")}</span><span className="field-value">{format}</span></div>
       <div className="field">
         <label className="field-label" htmlFor={`${kind}-model`}>
-          模型
-        </label>
+          {t("模型")}</label>
         <div className="field-ctl">
           <input
             id={`${kind}-model`}
@@ -300,8 +295,8 @@ function ProviderSection({
             defaultValue={model}
             list={`${kind}-models`}
             spellCheck={false}
-            placeholder="模型 ID"
-            title="模型名：可手动修改，也可从下拉候选里选"
+            placeholder={t("模型 ID")}
+            title={t("模型名：可手动修改，也可从下拉候选里选")}
             onBlur={(e) => {
               const v = e.target.value.trim();
               if (v !== model) onChange({ model: v });
@@ -318,15 +313,14 @@ function ProviderSection({
       {kind === 'asr' && (optional || preset.id === 'audioshake') && (
         <div className="field">
           <label className="field-label" htmlFor="asr-language">
-            语言
-          </label>
+            {t("语言")}</label>
           <div className="field-ctl">
             <div className="select-wrap">
               <select
                 id="asr-language"
                 className="input select"
                 value={language || ''}
-                title="歌曲的语言；自动检测在长乐器前奏时可能猜错"
+                title={t("歌曲的语言；自动检测在长乐器前奏时可能猜错")}
                 onChange={(e) => onChange({ language: e.target.value })}
               >
                 {ASR_LANGUAGES.map(([code, label]) => (
@@ -341,16 +335,16 @@ function ProviderSection({
         </div>
       )}
 
-        <div className="field"><label className="field-label" htmlFor={`${kind}-base`}>接口地址</label><div className="field-ctl">
+        <div className="field"><label className="field-label" htmlFor={`${kind}-base`}>{t("接口地址")}</label><div className="field-ctl">
           <input
             id={`${kind}-base`}
             key={`${preset.id}-base`}
             className="input mono"
             defaultValue={baseUrl}
-            placeholder={preset.baseUrl || (optional ? 'http://127.0.0.1:8000/v1' : 'https://你的中转地址/v1')}
+            placeholder={preset.baseUrl || (optional ? 'http://127.0.0.1:8000/v1' : 'https://gateway.example/v1')}
             spellCheck={false}
-            aria-label="自定义接口地址"
-            title="留空使用官方地址；走中转、代理或本地网关时填写"
+            aria-label={t("自定义接口地址")}
+            title={t("留空使用官方地址；走中转、代理或本地网关时填写")}
             onBlur={(e) => {
               const v = e.target.value.trim();
               if (v !== baseUrl) onChange({ baseUrl: v });
@@ -359,7 +353,7 @@ function ProviderSection({
         </div></div>
       </details>
 
-      {kind==='asr'&&<p className="provider-note">{preset.id==='audioshake' ? '歌曲歌词专用：alignment 返回同步歌词。按分钟向上取整消耗积分，使用自己的账号。' : '歌声识别、时间戳能力依模型而异；连接测试不等于识别精度测试。'}</p>}
+      {kind==='asr'&&<p className="provider-note">{preset.id==='audioshake' ? t("歌曲歌词专用：alignment 返回同步歌词。按分钟向上取整消耗积分，使用自己的账号。") : t("歌声识别、时间戳能力依模型而异；连接测试不等于识别精度测试。")}</p>}
       <div className="field service-test"><span aria-hidden="true" />
         <div className="field-ctl">
           <div className="test-row">
@@ -368,19 +362,19 @@ function ProviderSection({
               onClick={test}
               disabled={offlineBlocked||testing||(!hasKey&&!optional)||(optional&&!baseUrl.trim())||(kind==='translate'&&!model.trim())}
               title={
-                offlineBlocked ? '仅使用本机已开启，外部连接测试停用' : hasKey || optional
-                  ? '向当前服务商发一次最小请求，验证 Key 与地址是否可用'
-                  : '请先填写并保存 API Key'
+                offlineBlocked ? t("仅使用本机已开启，外部连接测试停用") : hasKey || optional
+                  ? t("向当前服务商发一次最小请求，验证 Key 与地址是否可用")
+                  : t("请先填写并保存 API Key")
               }
             >
               {testing ? <Icon name="spinner" size={13} className="spin" /> : <Icon name="zap" size={13} />}
-              {testing ? '测试中…' : '测试连接'}
+              {testing ? t("测试中…") : t("测试连接")}
             </button>
-            {offlineBlocked?<small className="fee-note">仅使用本机</small>:kind==='translate'&&<small className="fee-note">可能计费</small>}
+            {offlineBlocked?<small className="fee-note">{t("仅使用本机")}</small>:kind==='translate'&&<small className="fee-note">{t("可能计费")}</small>}
             {result && (
               <span className={`test-result ${result.ok ? 'ok' : 'err'}`}>
                 <Icon name={result.ok ? 'check' : 'x'} size={13} />
-                {result.ok ? '连接正常' : '连接失败'}
+                {result.ok ? t("连接正常") : t("连接失败")}
               </span>
             )}
           </div>
@@ -518,26 +512,26 @@ export function Settings({ initialPage, settings, onChange, onUpdateOverlay, onR
   };
 
   const fontSizeOptions: [string, string][] = [
-    ['s', '小'],
-    ['m', '中'],
-    ['l', '大'],
-    ['xl', '特大'],
+    ['s', t("小")],
+    ['m', t("中")],
+    ['l', t("大")],
+    ['xl', t("特大")],
   ];
   const showOptions: [string, string][] = [
-    ['bilingual', '双语'],
-    ['original', '原文'],
-    ['translation', '译文'],
+    ['bilingual', t("双语")],
+    ['original', t("原文")],
+    ['translation', t("译文")],
   ];
   const bgOptions: [string, string][] = [
-    ['card', '卡片'],
-    ['glass', '半透明'],
-    ['text', '仅文字'],
+    ['card', t("卡片")],
+    ['glass', t("半透明")],
+    ['text', t("仅文字")],
   ];
   const motion = ['system', 'on', 'off'].includes(settings.motion) ? settings.motion : 'system';
   const motionOptions: [string, string][] = [
-    ['system', '跟随系统'],
-    ['on', '开'],
-    ['off', '关'],
+    ['system', t("跟随系统")],
+    ['on', t("开")],
+    ['off', t("关")],
   ];
 
   const setBackground = (id: string) => {
@@ -558,41 +552,41 @@ export function Settings({ initialPage, settings, onChange, onUpdateOverlay, onR
       }}
     >
       <div ref={panel} className="modal pref-sheet settings-hub" data-compact={compact} data-index={navOnly}
-        role="dialog" aria-modal="true" aria-label="设置">
+        role="dialog" aria-modal="true" aria-label={t("设置")}>
         <header className="pref-titlebar">
           <div className="hub-title-leading">
-            {compact&&!navOnly&&<button className="quiet-close hub-back" onClick={backToIndex} title="返回设置分类" aria-label="返回设置分类"><Icon name="chevronLeft" size={18}/></button>}
-            <h2>设置</h2>
+            {compact&&!navOnly&&<button className="quiet-close hub-back" onClick={backToIndex} title={t("返回设置分类")} aria-label={t("返回设置分类")}><Icon name="chevronLeft" size={18}/></button>}
+            <h2>{t("设置")}</h2>
           </div>
-          <button className="quiet-close" onClick={onClose} title="关闭（Esc）" aria-label="关闭设置"><Icon name="x" size={17}/></button>
+          <button className="quiet-close" onClick={onClose} title={t("关闭（Esc）")} aria-label={t("关闭设置")}><Icon name="x" size={17}/></button>
         </header>
         <div className="pref-layout">
-          <nav ref={navRef} className="pref-nav" aria-label="设置分类" hidden={compact&&!navOnly}>
+          <nav ref={navRef} className="pref-nav" aria-label={t("设置分类")} hidden={compact&&!navOnly}>
             <div className="hub-nav-main">
               {sections.slice(0,-1).map(([id,label,icon])=><button key={id} type="button" aria-current={id===page?'page':undefined} onClick={()=>openPage(id)}>
-                <Icon name={icon} size={17}/><span>{label}</span><Icon name="chevronRight" className="hub-nav-chevron" size={15}/>
+                <Icon name={icon} size={17}/><span>{t(label)}</span><Icon name="chevronRight" className="hub-nav-chevron" size={15}/>
               </button>)}
             </div>
             <div className="hub-nav-footer">
               <button type="button" aria-current={page==='about'?'page':undefined} onClick={()=>openPage('about')}>
-                <Icon name="info" size={17}/><span>关于</span><Icon name="chevronRight" className="hub-nav-chevron" size={15}/>
+                <Icon name="info" size={17}/><span>{t("关于")}</span><Icon name="chevronRight" className="hub-nav-chevron" size={15}/>
               </button>
             </div>
           </nav>
           <div className="modal-body pref-content" ref={content} key={page+(service||'')} hidden={navOnly}>
             <div className="pane-heading">
-              {page==='api'&&service&&<button className="service-back" onClick={()=>openService(null)}><Icon name="chevronLeft" size={13}/>服务连接</button>}
-              <h3 ref={heading} tabIndex={-1}>{page==='api'&&service?(service==='asr'?'歌词识别':'歌词翻译'):sections.find(([id])=>id===page)?.[1]}</h3>
-              {service&&page==='api'&&<p>{service==='asr'?'上传音频前逐首确认。':'仅发送歌词文本，保留时间轴。'}</p>}
+              {page==='api'&&service&&<button className="service-back" onClick={()=>openService(null)}><Icon name="chevronLeft" size={13}/>{t("服务连接")}</button>}
+              <h3 ref={heading} tabIndex={-1}>{page==='api'&&service?(service==='asr'?t("歌词识别"):t("歌词翻译")):t(sections.find(([id])=>id===page)?.[1]??'设置')}</h3>
+              {service&&page==='api'&&<p>{service==='asr'?t("上传音频前逐首确认。"):t("仅发送歌词文本，保留时间轴。")}</p>}
             </div>
             {page==='playback'&&<PlaybackPreferences settings={settings} onChange={onChange}/>}
             {page==='privacy'&&<PrivacyPreferences settings={settings} onChange={onChange} notify={notify} onBeforeRestore={onBeforeRestore} onAfterRestore={onAfterRestore}/>}
             {page==='about'&&<AboutPreferences notify={notify}/>}
           {page === 'api' && <>
           {!service && <div className="service-list">{([
-            ['translate', '歌词翻译', trPreset.name, serviceStatus.tr, 'globe'],
-            ['asr', '歌词识别', asrPreset.name, serviceStatus.asr, 'mic'],
-          ] as const).map(([id,label,provider,status,icon]) => <button key={id} data-service={id} className="service-link" onClick={() => openService(id)}><Icon name={icon} size={19}/><span><strong>{label}</strong><small>{id==='asr'?'歌声 → 带时间戳的原文':'原文 → 目标语言译文'}</small></span><span className="service-value"><small>{provider}</small><em>{status||'读取中…'}</em></span><Icon name="chevronRight" size={15}/></button>)}</div>}
+            ['translate', t("歌词翻译"), trPreset.name, serviceStatus.tr, 'globe'],
+            ['asr', t("歌词识别"), asrPreset.name, serviceStatus.asr, 'mic'],
+          ] as const).map(([id,label,provider,status,icon]) => <button key={id} data-service={id} className="service-link" onClick={() => openService(id)}><Icon name={icon} size={19}/><span><strong>{label}</strong><small>{id==='asr'?t("歌声 → 带时间戳的原文"):t("原文 → 目标语言译文")}</small></span><span className="service-value"><small>{t(provider)}</small><em>{status?t(status):t("读取中…")}</em></span><Icon name="chevronRight" size={15}/></button>)}</div>}
           {service === 'translate' &&           <ProviderSection
             kind="translate"
             providers={TR_PROVIDERS}
@@ -622,18 +616,17 @@ export function Settings({ initialPage, settings, onChange, onUpdateOverlay, onR
           </>}
           {page === 'listening' && <>
           <LyricDisplayPreferences settings={settings} onChange={onChange}/>
-          <PrefGroup label="翻译">
+          <PrefGroup label={t("翻译")}>
             <div className="field">
               <label className="field-label" htmlFor="target-lang">
-                目标语言
-              </label>
+                {t("目标语言")}</label>
               <div className="field-ctl">
                 <div className="select-wrap">
                   <select
                     id="target-lang"
                     className="input select"
                     value={custom ? '__custom__' : settings.targetLang}
-                    title="译文翻成哪种语言"
+                    title={t("译文翻成哪种语言")}
                     onChange={(e) => {
                       if (e.target.value === '__custom__') { setCustom(true); setDraft(''); }
                       else { setCustom(false); setDraft(e.target.value); onChange({ targetLang: e.target.value }); }
@@ -644,11 +637,11 @@ export function Settings({ initialPage, settings, onChange, onUpdateOverlay, onR
                         {l}
                       </option>
                     ))}
-                  <option value="__custom__">其他语言…</option>
+                  <option value="__custom__">{t("其他语言…")}</option>
                   </select>
                   <Icon name="chevronDown" size={14} className="select-chev" />
                 </div>
-                {custom && <input className="input custom-language" aria-label="自定义目标语言" placeholder="输入语言名称，如 Wolof" dir="auto" maxLength={64} value={draft} onChange={e => setDraft(e.target.value)} onBlur={applyCustom} onKeyDown={e => { if(e.key === 'Enter') e.currentTarget.blur(); }} />}
+                {custom && <input className="input custom-language" aria-label={t("自定义目标语言")} placeholder={t("输入语言名称，如 Wolof")} dir="auto" maxLength={64} value={draft} onChange={e => setDraft(e.target.value)} onBlur={applyCustom} onKeyDown={e => { if(e.key === 'Enter') e.currentTarget.blur(); }} />}
 
               </div>
             </div>
@@ -656,33 +649,33 @@ export function Settings({ initialPage, settings, onChange, onUpdateOverlay, onR
 
             <div className="row">
               <div className="row-text">
-                <div className="row-label">识别后翻译</div>
+                <div className="row-label">{t("识别后翻译")}</div>
               </div>
               <button
                 role="switch"
                 aria-checked={settings.autoTranslate}
-                aria-label="识别后翻译"
+                aria-label={t("识别后翻译")}
                 className={`switch ${settings.autoTranslate ? 'on' : ''}`}
                 onClick={() => onChange({ autoTranslate: !settings.autoTranslate })}
               />
             </div>
           </PrefGroup>
 
-          <p className="hub-essential-note">联网识别或翻译前会询问。</p>
+          <p className="hub-essential-note">{t("联网识别或翻译前会询问。")}</p>
           </>}
           {page === 'overlay' && <section className="settings-section overlay-preferences">
             <OverlayPreview settings={{...ov,opacity:opacityDraft,width:widthDraft}}/>
-            <div className="row"><span className="row-label">显示悬浮窗</span><button role="switch" aria-checked={overlayOpen} aria-label="显示悬浮窗" className={`switch ${overlayOpen?'on':''}`} onClick={onToggleOverlay}/></div>
+            <div className="row"><span className="row-label">{t("显示悬浮窗")}</span><button role="switch" aria-checked={overlayOpen} aria-label={t("显示悬浮窗")} className={`switch ${overlayOpen?'on':''}`} onClick={onToggleOverlay}/></div>
 
 
             <div className="row">
-              <span className="row-label">字号</span>
+              <span className="row-label">{t("字号")}</span>
               <div className="seg">
                 {fontSizeOptions.map(([id, label]) => (
                   <button
                     key={id}
                     aria-pressed={ov.fontSize === id} className={ov.fontSize === id ? 'active' : ''}
-                    title={`悬浮字幕字号：${label}`}
+                    title={t("悬浮字幕字号：{0}", label)}
                     onClick={() => onUpdateOverlay({ fontSize: id })}
                   >
                     {label}
@@ -692,31 +685,31 @@ export function Settings({ initialPage, settings, onChange, onUpdateOverlay, onR
             </div>
 
             <div className="row">
-              <span className="row-label">宽度</span>
+              <span className="row-label">{t("宽度")}</span>
               <div className="range-ctl">
                 <input className="progress setting-range" type="range" min={320} max={900} step={20}
                   value={widthDraft} style={{'--p':`${(widthDraft-320)/580*100}%`} as CSSProperties}
                   onChange={e=>{const width=Number(e.target.value);setWidthDraft(width);onUpdateOverlay({width});}}
-                  aria-label="悬浮窗宽度" title={`悬浮窗宽度 ${widthDraft} 像素`}/>
+                  aria-label={t("悬浮窗宽度")} title={t("悬浮窗宽度 {0} 像素", widthDraft)}/>
                 <span className="pct">{widthDraft}</span>
               </div>
             </div>
             <div className="row">
-              <span className="row-label">对齐</span>
+              <span className="row-label">{t("对齐")}</span>
               <div className="seg">
-                <button aria-pressed={ov.alignment==='center'} className={ov.alignment==='center'?'active':''} onClick={()=>onUpdateOverlay({alignment:'center'})}>居中</button>
-                <button aria-pressed={ov.alignment==='start'} className={ov.alignment==='start'?'active':''} onClick={()=>onUpdateOverlay({alignment:'start'})} title="按每行语言的正常书写方向对齐">随语言</button>
+                <button aria-pressed={ov.alignment==='center'} className={ov.alignment==='center'?'active':''} onClick={()=>onUpdateOverlay({alignment:'center'})}>{t("居中")}</button>
+                <button aria-pressed={ov.alignment==='start'} className={ov.alignment==='start'?'active':''} onClick={()=>onUpdateOverlay({alignment:'start'})} title={t("按每行语言的正常书写方向对齐")}>{t("随语言")}</button>
               </div>
             </div>
 
             <div className="row">
-              <span className="row-label">显示内容</span>
+              <span className="row-label">{t("显示内容")}</span>
               <div className="seg">
                 {showOptions.map(([id, label]) => (
                   <button
                     key={id}
                     aria-pressed={ov.show === id} className={ov.show === id ? 'active' : ''}
-                    title={`悬浮字幕显示：${label}`}
+                    title={t("悬浮字幕显示：{0}", label)}
                     onClick={() => onUpdateOverlay({ show: id })}
                   >
                     {label}
@@ -726,7 +719,7 @@ export function Settings({ initialPage, settings, onChange, onUpdateOverlay, onR
             </div>
 
             <div className="row">
-              <span className="row-label">背景</span>
+              <span className="row-label">{t("背景")}</span>
               <div className="seg">
                 {bgOptions.map(([id, label]) => (
                   <button
@@ -734,10 +727,10 @@ export function Settings({ initialPage, settings, onChange, onUpdateOverlay, onR
                     aria-pressed={bg === id} className={bg === id ? 'active' : ''}
                     title={
                       id === 'card'
-                        ? '深色卡片，清晰阅读'
+                        ? t("深色卡片，清晰阅读")
                         : id === 'glass'
-                          ? '深色半透明背景'
-                          : '无背景文字'
+                          ? t("深色半透明背景")
+                          : t("无背景文字")
                     }
                     onClick={() => setBackground(id)}
                   >
@@ -748,7 +741,7 @@ export function Settings({ initialPage, settings, onChange, onUpdateOverlay, onR
             </div>
 
             {bg !== 'text' && <div className="row">
-              <span className="row-label">不透明度</span>
+              <span className="row-label">{t("不透明度")}</span>
               <div className={`range-ctl ${bg === 'text' ? 'disabled' : ''}`} aria-disabled={bg === 'text'}>
                 <input
                   className="progress setting-range"
@@ -760,26 +753,38 @@ export function Settings({ initialPage, settings, onChange, onUpdateOverlay, onR
                   value={opacityPct}
                   style={{ '--p': `${opacityFill}%` } as CSSProperties}
                   onChange={e=>{const opacity=Number(e.target.value)/100;setOpacityDraft(opacity);onUpdateOverlay({opacity});}}
-                  title={bg === 'text' ? '仅文字模式没有背景，不需要设置不透明度' : `背景不透明度 ${opacityPct}%`}
-                  aria-label="悬浮字幕背景不透明度"
+                  title={bg === 'text' ? t("仅文字模式没有背景，不需要设置不透明度") : t("背景不透明度 {0}%", opacityPct)}
+                  aria-label={t("悬浮字幕背景不透明度")}
                 />
                 <span className="pct">{bg === 'text' ? '—' : `${opacityPct}%`}</span>
               </div>
             </div>}
             <div className="row">
-              <span className="row-label">鼠标穿透</span>
-              <button role="switch" aria-checked={ov.locked} aria-label="悬浮字幕鼠标穿透" className={`switch ${ov.locked?'on':''}`} onClick={()=>onUpdateOverlay({locked:!ov.locked})}/>
+              <span className="row-label">{t("鼠标穿透")}</span>
+              <button role="switch" aria-checked={ov.locked} aria-label={t("悬浮字幕鼠标穿透")} className={`switch ${ov.locked?'on':''}`} onClick={()=>onUpdateOverlay({locked:!ov.locked})}/>
             </div>
             <div className="row">
-              <span className="row-label">位置</span>
-              <button className="btn sm" onClick={onResetOverlayPosition} title="将悬浮字幕移回屏幕下方中央"><Icon name="refresh" size={13}/>重置</button>
+              <span className="row-label">{t("位置")}</span>
+              <button className="btn sm" onClick={onResetOverlayPosition} title={t("将悬浮字幕移回屏幕下方中央")}><Icon name="refresh" size={13}/>{t("重置")}</button>
             </div>
           </section>}
-          {page === 'appearance' && <PrefGroup label="动效">
+          {page === 'appearance' && <>
+          <PrefGroup>
+            <div className="field hub-locale-field">
+              <label className="field-label" htmlFor="ui-locale">{t("界面语言")}</label>
+              <div className="field-ctl"><div className="select-wrap">
+                <select id="ui-locale" className="input select" value={getUiLocalePreference()} onChange={e=>setUiLocalePreference(e.target.value)}>
+                  <option value="system">{t("跟随系统语言")}</option>
+                  {UI_LOCALES.map(([id,name])=><option key={id} value={id} lang={id} dir="auto">{name}</option>)}
+                </select><Icon name="chevronDown" size={14} className="select-chev"/>
+              </div></div>
+            </div>
+          </PrefGroup>
+          <PrefGroup label={t("动效")}>
             <MotionPreview motion={motion}/>
             <div className="row">
               <div className="row-text">
-                <div className="row-label">动效</div>
+                <div className="row-label">{t("动效")}</div>
               </div>
               <div className="seg">
                 {motionOptions.map(([id, label]) => (
@@ -788,10 +793,10 @@ export function Settings({ initialPage, settings, onChange, onUpdateOverlay, onR
                     aria-pressed={motion === id} className={motion === id ? 'active' : ''}
                     title={
                       id === 'system'
-                        ? '跟随系统的「动画效果」设置'
+                        ? t("跟随系统的「动画效果」设置")
                         : id === 'on'
-                          ? '始终播放按键、歌词与面板的过渡'
-                          : '关闭全部过渡'
+                          ? t("始终播放按键、歌词与面板的过渡")
+                          : t("关闭全部过渡")
                     }
                     onClick={() => onChange({ motion: id })}
                   >
@@ -800,7 +805,7 @@ export function Settings({ initialPage, settings, onChange, onUpdateOverlay, onR
                 ))}
               </div>
             </div>
-          </PrefGroup>}
+          </PrefGroup></>}
         </div>
         </div>
       </div>

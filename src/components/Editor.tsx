@@ -1,3 +1,4 @@
+import { t, nativeMessage } from "../lib/i18n";
 import { useEffect, useRef, useState } from 'react';
 import type { SubtitleDoc } from '../lib/types';
 import { appendEditorRow, editedCueLines, editorRows, type EditableCue } from '../lib/subtitleTiming';
@@ -61,16 +62,15 @@ export function Editor({ doc, onClose, onSave }: Props) {
         if (e.target === e.currentTarget) requestClose();
       }}
     >
-      <aside className="drawer" role="dialog" aria-modal="true" aria-label="编辑字幕">
+      <aside className="drawer" role="dialog" aria-modal="true" aria-label={t("编辑字幕")}>
         <div className="drawer-head">
           <div className="drawer-title">
-            <h2>编辑字幕</h2>
+            <h2>{t("编辑字幕")}</h2>
             <small>
               {doc.title}
-              {doc.artist ? ` — ${doc.artist}` : ''} · {rows.length} 行
-            </small>
+              {doc.artist ? ` — ${doc.artist}` : ''} · {t("行数：{0}",rows.length)}</small>
           </div>
-          <button className="icon-btn" onClick={requestClose} title="关闭（Esc）" aria-label="关闭">
+          <button className="icon-btn" onClick={requestClose} title={t("关闭（Esc）")} aria-label={t("关闭")}>
             <Icon name="x" size={18} />
           </button>
         </div>
@@ -83,14 +83,14 @@ export function Editor({ doc, onClose, onSave }: Props) {
                   className="ed-time"
                   value={r.t}
                   spellCheck={false}
-                  title="时间戳 mm:ss.xx 或 mm:ss.xxx"
-                  aria-label="时间戳"
+                  title={t("时间戳 mm:ss.xx 或 mm:ss.xxx")}
+                  aria-label={t("时间戳")}
                   onChange={(e) => update(i, { t: e.target.value })}
                 />
                 <button
                   className="ed-del"
-                  title="删除这一行"
-                  aria-label="删除这一行"
+                  title={t("删除这一行")}
+                  aria-label={t("删除这一行")}
                   onClick={() => remove(i)}
                 >
                   <Icon name="trash" size={13} />
@@ -101,45 +101,42 @@ export function Editor({ doc, onClose, onSave }: Props) {
                   className="ed-textarea orig"
                   rows={1}
                   value={r.text}
-                  placeholder="原文"
-                  aria-label="原文"
+                  placeholder={t("原文")}
+                  aria-label={t("原文")}
                   onChange={(e) => update(i, { text: e.target.value })}
                 />
                 <textarea
                   className="ed-textarea tr"
                   rows={1}
                   value={r.translation}
-                  placeholder="译文"
-                  aria-label="译文"
+                  placeholder={t("译文")}
+                  aria-label={t("译文")}
                   onChange={(e) => update(i, { translation: e.target.value })}
                 />
               </div>
             </div>
           ))}
-          {error && <div className="ed-error">{error}</div>}
+          {error && <div className="ed-error">{nativeMessage(error)}</div>}
         </div>
 
         <div className="drawer-foot">
-          <button className="btn sm" onClick={addRow} title="在末尾添加一行">
+          <button className="btn sm" onClick={addRow} title={t("在末尾添加一行")}>
             <Icon name="plus" size={14} />
-            添加一行
-          </button>
+            {t("添加一行")}</button>
           <span className="spacer" />
           <button className="btn sm" onClick={requestClose}>
-            取消
-          </button>
-          <button className="btn sm primary" onClick={save} disabled={saving} title="保存修改">
+            {t("取消")}</button>
+          <button className="btn sm primary" onClick={save} disabled={saving} title={t("保存修改")}>
             {saving ? <Icon name="spinner" size={14} className="spin" /> : <Icon name="check" size={14} />}
-            保存
-          </button>
+            {t("保存")}</button>
         </div>
       </aside>
 
       {confirmDiscard && (
         <Confirm
-          title="放弃修改？"
-          message="你还有未保存的修改，关闭后将不会保留。"
-          confirmLabel="放弃"
+          title={t("放弃修改？")}
+          message={t("你还有未保存的修改，关闭后将不会保留。")}
+          confirmLabel={t("放弃")}
           danger
           onCancel={() => setConfirmDiscard(false)}
           onConfirm={() => {

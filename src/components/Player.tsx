@@ -1,3 +1,4 @@
+import { t } from "../lib/i18n";
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { JobProgress, OverlaySettings, Settings, SongView, SubtitleDoc } from '../lib/types';
 import { songDisplayTitle, sourceShort } from '../lib/format';
@@ -97,32 +98,30 @@ export function Player(props: Props) {
 
   const artwork = useCoverArtwork(song.id);
   const unlinked=inTauri()&&!song.path.trim();
-  const subState = unlinked?'未链接音频 · 重新导入':props.readState === 'loading' ? '读取字幕中' : props.readState === 'error' ? '读取失败' : job ? '字幕处理中' : !hasDoc ? '等待字幕' : !hasTr ? '仅原文' : missingTr ? '部分译文' : '双语字幕 · 已就绪';
+  const subState = unlinked?t("未链接音频 · 重新导入"):props.readState === 'loading' ? t("读取字幕中") : props.readState === 'error' ? t("读取失败") : job ? t("字幕处理中") : !hasDoc ? t("等待字幕") : !hasTr ? t("仅原文") : missingTr ? t("部分译文") : t("双语字幕 · 已就绪");
   const metaTitle = doc
-    ? `${song.artist ? song.artist + ' · ' : ''}${sourceShort(doc.source)} · ${doc.lines.length} 行${
-        doc.translator ? ` · 译文 ${doc.translator}` : ''
-      }`
+    ? t("{0}{1} · {2} 行{3}", song.artist ? song.artist + ' · ' : '', t(sourceShort(doc.source)), doc.lines.length, doc.translator ? t("· 译文 {0}", doc.translator) : '')
     : [song.artist, song.album].filter(Boolean).join(' · ');
 
   const differentLanguage = hasTr && doc?.targetLang !== settings.targetLang;
-  const stageDesc='先查本机歌词，不上传音频。';
+  const stageDesc=t("先查本机歌词，不上传音频。");
 
   const lyricActions=(
-    <div className="lyric-heading-actions toolbar-lyrics" role="group" aria-label="歌词语言与操作">
-            <label className="language-link" title={`译文目标语言：${settings.targetLang}（更改后不会自动发送请求）`}>
-              <Icon name="globe" size={14}/><span className="target-caption">{differentLanguage?"目标":""}</span><bdi>{settings.targetLang}</bdi><Icon name="chevronDown" size={12}/>
-              <select aria-label="译文语言" aria-describedby={differentLanguage?"current-translation-language":undefined} disabled={props.pipelineBusy} value={settings.targetLang} onChange={e=>{
+    <div className="lyric-heading-actions toolbar-lyrics" role="group" aria-label={t("歌词语言与操作")}>
+            <label className="language-link" title={t("译文目标语言：{0}（更改后不会自动发送请求）", settings.targetLang)}>
+              <Icon name="globe" size={14}/><span className="target-caption">{differentLanguage?t("目标"):""}</span><bdi>{settings.targetLang}</bdi><Icon name="chevronDown" size={12}/>
+              <select aria-label={t("译文语言")} aria-describedby={differentLanguage?"current-translation-language":undefined} disabled={props.pipelineBusy} value={settings.targetLang} onChange={e=>{
                 if(e.target.value==='__custom__')props.onOpenSettings('custom-language');
                 else props.onTargetLanguage(e.target.value);
               }}>
                 {!TARGET_LANGS.includes(settings.targetLang) && <option value={settings.targetLang} dir="auto">{settings.targetLang}</option>}
                 {TARGET_LANGS.map(lang=><option key={lang} value={lang} dir="auto">{lang}</option>)}
-                <option value="__custom__">其他语言…</option>
+                <option value="__custom__">{t("其他语言…")}</option>
               </select>
             </label>
             {hasDoc && <LyricTools key={song.id} busy={!!job} pipelineBusy={props.pipelineBusy} offset={offset}
               onOffset={props.onChangeOffset} onEdit={()=>setEditing(true)} onExport={props.onExport}
-              translateLabel={(missingTr||hasTr)?(differentLanguage||!missingTr?'重新翻译原文':'补全译文'):null}
+              translateLabel={(missingTr||hasTr)?(differentLanguage||!missingTr?t("重新翻译原文"):t("补全译文")):null}
               onTranslate={()=>props.onTranslate(differentLanguage||!missingTr)} onRecognize={()=>props.onRunJob({forceAsr:true})}
               onDelete={()=>setConfirmKind('delete')}/>}
           </div>
@@ -131,38 +130,38 @@ export function Player(props: Props) {
   return (
     <section ref={rootRef} className="folio folio-player" data-lyric-size={settings.lyricFontSize} data-lyric-show={settings.lyricShow} data-lyric-align={settings.lyricAlignment} data-cover={coverHidden?"hidden":"shown"} style={{ '--art-tint': artwork.accent || undefined } as CSSProperties}>
       <header className="folio-head folio-toolbar">
-        <nav className="toolbar-leading" aria-label="曲库与视图">
+        <nav className="toolbar-leading" aria-label={t("曲库与视图")}>
           <button className="folio-tool folio-library" onClick={props.onOpenLibrary}
-            title="曲目列表（切换歌曲、导入、移除）" aria-label="曲目列表">
-            <Icon name="musicList" size={18}/><span className="toolbar-library-label">曲库</span>
+            title={t("曲目列表（切换歌曲、导入、移除）")} aria-label={t("曲目列表")}>
+            <Icon name="musicList" size={18}/><span className="toolbar-library-label">{t("曲库")}</span>
           </button>
           <button className="folio-tool pane-toggle" aria-controls="record-pane" aria-expanded={!coverHidden}
-            aria-label={coverHidden?'显示封面':'收起封面'} title={coverHidden?'显示封面':'收起封面，专注歌词'} onClick={toggleCover}>
+            aria-label={coverHidden?t("显示封面"):t("收起封面")} title={coverHidden?t("显示封面"):t("收起封面，专注歌词")} onClick={toggleCover}>
             <Icon name="pane" size={18}/>
           </button>
         </nav>
         <div className="toolbar-title-space" data-tauri-drag-region>
           {coverHidden&&<div className="compact-song" data-tauri-drag-region>
-            <h1 dir="auto" data-tauri-drag-region title={[songDisplayTitle(song),song.artist].filter(Boolean).join(' · ')}>{songDisplayTitle(song)}</h1>
+            <h1 dir="auto" data-tauri-drag-region title={[songDisplayTitle(song,t("未命名歌曲")),song.artist].filter(Boolean).join(' · ')}>{songDisplayTitle(song,t("未命名歌曲"))}</h1>
           </div>}
         </div>
         <div className="toolbar-trailing">
           {lyricActions}
-          <nav className="folio-tools" aria-label="播放器工具">
-            <div className="toolbar-floating" data-open={overlayOpen} role="group" aria-label="悬浮字幕控制">
+          <nav className="folio-tools" aria-label={t("播放器工具")}>
+            <div className="toolbar-floating" data-open={overlayOpen} role="group" aria-label={t("悬浮字幕控制")}>
               <button className={`folio-tool folio-switch ${overlayOpen?'active':''}`} onClick={overlayOpen?props.onHideOverlay:props.onOpenOverlay}
-                title={overlayOpen?'关闭桌面悬浮字幕':'在桌面最上层显示悬浮字幕'} aria-pressed={overlayOpen} aria-label="悬浮字幕">
+                title={overlayOpen?t("关闭桌面悬浮字幕"):t("在桌面最上层显示悬浮字幕")} aria-pressed={overlayOpen} aria-label={t("悬浮字幕")}>
                 <Icon name="pip" size={18}/>
               </button>
               {overlayOpen&&<button className={`folio-tool folio-lock ${settings.overlay.locked?'active':''}`}
                 onClick={()=>props.onUpdateOverlay({locked:!settings.overlay.locked})}
-                title={settings.overlay.locked?'已锁定：鼠标穿透悬浮窗，点击解锁':'锁定悬浮窗（鼠标穿透，不挡其他应用）'}
-                aria-label={settings.overlay.locked?'解锁悬浮窗':'锁定悬浮窗'} aria-pressed={settings.overlay.locked}>
+                title={settings.overlay.locked?t("已锁定：鼠标穿透悬浮窗，点击解锁"):t("锁定悬浮窗（鼠标穿透，不挡其他应用）")}
+                aria-label={settings.overlay.locked?t("解锁悬浮窗"):t("锁定悬浮窗")} aria-pressed={settings.overlay.locked}>
                 <Icon name={settings.overlay.locked?'lock':'unlock'} size={18}/>
               </button>}
             </div>
             <button className="folio-tool toolbar-settings" onClick={()=>props.onOpenSettings('playback')}
-              title="设置（识别、翻译、悬浮字幕）" aria-label="设置">
+              title={t("设置（识别、翻译、悬浮字幕）")} aria-label={t("设置")}>
               <Icon name="gear" size={18}/>
             </button>
           </nav>
@@ -170,31 +169,31 @@ export function Player(props: Props) {
       </header>
 
       <div className="folio-body">
-        <aside id="record-pane" className="folio-record" aria-label="当前曲目" hidden={coverHidden}>
+        <aside id="record-pane" className="folio-record" aria-label={t("当前曲目")} hidden={coverHidden}>
           <RecordArt key={song.id} src={artwork.src} />
           <div className="folio-record-type">
-            <h1 aria-hidden={coverHidden||undefined} dir="auto" data-long={songDisplayTitle(song).length > 48 || undefined} title={songDisplayTitle(song)}>{songDisplayTitle(song)}</h1>
-            <p className="folio-artist" dir="auto" title={song.artist || '未知歌手'}>{song.artist || '未知歌手'}</p>
+            <h1 aria-hidden={coverHidden||undefined} dir="auto" data-long={songDisplayTitle(song,t("未命名歌曲")).length > 48 || undefined} title={songDisplayTitle(song,t("未命名歌曲"))}>{songDisplayTitle(song,t("未命名歌曲"))}</h1>
+            <p className="folio-artist" dir="auto" title={song.artist || t("未知歌手")}>{song.artist || t("未知歌手")}</p>
           </div>
-          {subState!=='双语字幕 · 已就绪'&&<div className="folio-imprint" title={metaTitle}>
+          {subState!==t("双语字幕 · 已就绪")&&<div className="folio-imprint" title={metaTitle}>
             <i className="status-dot" aria-hidden="true"/><span>{subState}</span>
           </div>}
         </aside>
         <div className="folio-page">
-        <h2 className="visually-hidden">同步歌词</h2>
-        {coverHidden && !hasTr && hasDoc && <small className="compact-substate">仅原文</small>}
+        <h2 className="visually-hidden">{t("同步歌词")}</h2>
+        {coverHidden && !hasTr && hasDoc && <small className="compact-substate">{t("仅原文")}</small>}
         {hasDoc && !job && (differentLanguage||missingTr)&&<div className="translation-options">
-          {differentLanguage&&<small id="current-translation-language">当前译文：<bdi>{doc?.targetLang||'未知语言'}</bdi></small>}
+          {differentLanguage&&<small id="current-translation-language">{t("当前译文：")}<bdi>{doc?.targetLang||t("未知语言")}</bdi></small>}
           <button className="translation-action" disabled={props.pipelineBusy} onClick={()=>differentLanguage?props.onTranslate(true):props.onTranslate()}>
-            <Icon name="globe" size={14}/>{differentLanguage?'重新翻译为':'翻译为'} <bdi>{settings.targetLang}</bdi> →
+            <Icon name="globe" size={14}/>{differentLanguage?t("重新翻译为"):t("翻译为")} <bdi>{settings.targetLang}</bdi> →
           </button>
         </div>}
       {props.readState !== 'ready' ? (
         <div className="stage">
           <div className="stage-inner" role={props.readState === 'error' ? 'alert' : 'status'} aria-busy={props.readState === 'loading'}>
-            <h2 className="stage-title">{props.readState === 'error' ? '字幕暂未打开' : '正在读取字幕…'}</h2>
-            <p className="stage-desc">{props.readState === 'error' ? '原文件未改动，可以重新读取。' : '正在查看这首歌在本机保存的字幕。'}</p>
-            {props.readState === 'error' && <button className="btn" onClick={props.onRetryRead}>重新读取字幕</button>}
+            <h2 className="stage-title">{props.readState === 'error' ? t("字幕暂未打开") : t("正在读取字幕…")}</h2>
+            <p className="stage-desc">{props.readState === 'error' ? t("原文件未改动，可以重新读取。") : t("正在查看这首歌在本机保存的字幕。")}</p>
+            {props.readState === 'error' && <button className="btn" onClick={props.onRetryRead}>{t("重新读取字幕")}</button>}
           </div>
         </div>
       ) : hasDoc && doc ? (
@@ -206,7 +205,7 @@ export function Player(props: Props) {
               </div>
             </div>
           )}
-          <div className="folio-scroll" key={song.id} ref={listRef} aria-label="同步歌词">
+          <div className="folio-scroll" key={song.id} ref={listRef} aria-label={t("同步歌词")}>
                 <div className="folio-spacer" aria-hidden="true" />
                 {doc.lines.map((l, i) => (
                   <button
@@ -217,11 +216,11 @@ export function Player(props: Props) {
                     aria-current={i === activeIndex ? 'true' : undefined}
                     data-dense={l.text.length > 86 || l.translation.length > 60 || undefined}
                     onClick={() => props.onSeek(l.t + doc.offsetMs)}
-                    title="点击跳到这一行"
+                    title={t("点击跳到这一行")}
                   >
                     <span className="folio-pair">
                       {settings.lyricShow!=='translation'&&<span className="folio-orig" dir="auto">{l.text || '…'}</span>}
-                      {settings.lyricShow!=='original'&&(l.translation.trim()||settings.lyricShow==='translation')&&<span className="folio-tr" dir="auto" data-missing={!l.translation.trim()||undefined}>{l.translation.trim()?l.translation:'暂缺译文'}</span>}
+                      {settings.lyricShow!=='original'&&(l.translation.trim()||settings.lyricShow==='translation')&&<span className="folio-tr" dir="auto" data-missing={!l.translation.trim()||undefined}>{l.translation.trim()?l.translation:t("暂缺译文")}</span>}
                     </span>
                   </button>
                 ))}
@@ -235,26 +234,24 @@ export function Player(props: Props) {
       ) : (
         <div className="stage">
           <div className="stage-inner">
-            <h2 className="stage-title">还没有歌词</h2>
+            <h2 className="stage-title">{t("还没有歌词")}</h2>
             <p className="stage-desc">{stageDesc}</p>
             <div className="stage-actions">
               <button
                 className="btn primary"
                 disabled={props.pipelineBusy}
                 onClick={() => props.onRunJob()}
-                title={props.pipelineBusy ? '请等待另一首曲目的任务完成' : '只查本机，不发送音频'}
+                title={props.pipelineBusy ? t("请等待另一首曲目的任务完成") : t("只查本机，不发送音频")}
               >
                 <Icon name="lyrics" size={15} />
-                查找歌词
-              </button>
+                {t("查找歌词")}</button>
               <button
                 className="btn"
                 onClick={props.onImportSubtitle}
-                title="导入字幕文件（LRC / SRT）"
+                title={t("导入字幕文件（LRC / SRT）")}
               >
                 <Icon name="upload" size={15} />
-                导入字幕
-              </button>
+                {t("导入字幕")}</button>
             </div>
           </div>
         </div>
@@ -268,9 +265,9 @@ export function Player(props: Props) {
 
       {confirmKind === 'delete' && (
         <Confirm
-          title="删除字幕？"
-          message="将删除这首歌在本机保存的字幕和译文缓存，之后可以重新识别或导入。"
-          confirmLabel="删除字幕"
+          title={t("删除字幕？")}
+          message={t("将删除这首歌在本机保存的字幕和译文缓存，之后可以重新识别或导入。")}
+          confirmLabel={t("删除字幕")}
           danger
           onCancel={() => setConfirmKind(null)}
           onConfirm={() => {

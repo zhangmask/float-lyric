@@ -1,3 +1,4 @@
+import { t, nativeMessage } from "../lib/i18n";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { LinePayload, OverlaySettings } from '../lib/types';
 import { DEFAULT_OVERLAY } from '../lib/types';
@@ -174,7 +175,7 @@ export function Overlay() {
       // A quick sequence of clicks must not roll back newer optimistic controls.
       if (writes.current===write) setOv((p)=>({...DEFAULT_OVERLAY,...p,...saved}));
     } catch(e) {
-      setError(String(e));
+      setError(nativeMessage(e));
       if(writes.current===write) {
         try { const s=await getSettings(); setOv({...DEFAULT_OVERLAY,...s.overlay}); } catch { /* preserve current view */ }
       }
@@ -207,7 +208,7 @@ export function Overlay() {
   };
   const lock = () => {void update({locked:true});};
   const close = () => {
-    overlayHide().catch(e=>setError(String(e)));
+    overlayHide().catch(e=>setError(nativeMessage(e)));
   };
 
   const bg = BACKGROUNDS.includes(ov.background) ? ov.background : 'card';
@@ -215,15 +216,15 @@ export function Overlay() {
     <div className="overlay-root" ref={rootRef} data-width={ov.width} data-locked={ov.locked} data-align={ov.alignment}
       onKeyDown={e=>{if(e.key==='Escape'&&!ov.locked){e.preventDefault();close();}}}>
       <div className="ov-rail" aria-hidden={ov.locked}>
-        {!ov.locked&&<div className="ov-controls" role="group" aria-label="悬浮字幕控制">
-          <div className="ov-grip" data-tauri-drag-region title="拖动悬浮字幕"><Icon name="grip" size={15}/></div>
-          <button onClick={cycleBackground} title={`背景：${BG_LABEL[bg]}`} aria-label="切换悬浮窗背景"><Icon name={BG_ICON[bg]} size={16}/></button>
-          <button onClick={cycleShow} title={`显示：${SHOW_LABEL[ov.show] ?? '双语'}`} aria-label="切换显示内容"><Icon name={ov.show==='original'?'a':ov.show==='translation'?'globe':'both'} size={16}/></button>
-          <button className="ov-aa" onClick={cycleSize} title={`字号：${ov.fontSize.toUpperCase()}`} aria-label="切换字号">Aa</button>
-          <button onClick={cycleWidth} title={`宽度：${ov.width}px`} aria-label="切换悬浮窗宽度"><Icon name="width" size={17}/></button>
+        {!ov.locked&&<div className="ov-controls" role="group" aria-label={t("悬浮字幕控制")}>
+          <div className="ov-grip" data-tauri-drag-region title={t("拖动悬浮字幕")}><Icon name="grip" size={15}/></div>
+          <button onClick={cycleBackground} title={t("背景：{0}", t(BG_LABEL[bg]))} aria-label={t("切换悬浮窗背景")}><Icon name={BG_ICON[bg]} size={16}/></button>
+          <button onClick={cycleShow} title={t("显示：{0}", t(SHOW_LABEL[ov.show] ?? "双语"))} aria-label={t("切换显示内容")}><Icon name={ov.show==='original'?'a':ov.show==='translation'?'globe':'both'} size={16}/></button>
+          <button className="ov-aa" onClick={cycleSize} title={t("字号：{0}", ov.fontSize.toUpperCase())} aria-label={t("切换字号")}>Aa</button>
+          <button onClick={cycleWidth} title={t("宽度：{0}px", ov.width)} aria-label={t("切换悬浮窗宽度")}><Icon name="width" size={17}/></button>
           <span className="ov-separator" aria-hidden="true"/>
-          <button onClick={lock} title="锁定并鼠标穿透，可在主窗口解锁" aria-label="锁定悬浮窗"><Icon name="lock" size={16}/></button>
-          <button onClick={close} title="关闭悬浮字幕" aria-label="关闭悬浮字幕"><Icon name="x" size={16}/></button>
+          <button onClick={lock} title={t("锁定并鼠标穿透，可在主窗口解锁")} aria-label={t("锁定悬浮窗")}><Icon name="lock" size={16}/></button>
+          <button onClick={close} title={t("关闭悬浮字幕")} aria-label={t("关闭悬浮字幕")}><Icon name="x" size={16}/></button>
         </div>}
       </div>
       <OverlayLyricSurface settings={ov} line={line} draggable={!ov.locked}/>
@@ -232,7 +233,7 @@ export function Overlay() {
   );
 }
 
-const SAMPLE_LINE: LinePayload={text:'Das Fenster ist offen.',translation:'窗户开着。',playing:true,hasLine:true,index:0};
+const SAMPLE_LINE: LinePayload={text:'Das Fenster ist offen.',translation:t("窗户开着。"),playing:true,hasLine:true,index:0};
 
 /** Single actual lyric surface shared by detached window and settings swatch. */
 function OverlayLyricSurface({settings:ov,line,draggable=false}:{settings:OverlaySettings;line:LinePayload;draggable?:boolean}) {
@@ -244,17 +245,17 @@ function OverlayLyricSurface({settings:ov,line,draggable=false}:{settings:Overla
     const drag=draggable?{'data-tauri-drag-region':true}:{};
     return <div className={`overlay-card size-${ov.fontSize} bg-${bg}`} data-empty={empty} data-dense={dense} data-align={ov.alignment} data-low-opacity={ov.opacity<.7}
         style={{'--ov-alpha':Math.min(1,Math.max(.3,ov.opacity))} as CSSProperties} {...drag}>
-      <div key={JSON.stringify([line.index,line.text,line.translation,line.hasLine])} className="ov-body" data-line={!empty} aria-label="当前歌词" {...drag}>
+      <div key={JSON.stringify([line.index,line.text,line.translation,line.hasLine])} className="ov-body" data-line={!empty} aria-label={t("当前歌词")} {...drag}>
         {original&&<div className="ov-orig" dir="auto" {...drag}>{line.text}</div>}
         {translated&&<div className="ov-tr" dir="auto" {...drag}>{line.translation}</div>}
-        {empty&&<div className="ov-empty" title={line.hasLine?'暂无译文':'暂无当前歌词'} aria-label={line.hasLine?'暂无译文':'暂无当前歌词'} {...drag}>♪</div>}
+        {empty&&<div className="ov-empty" title={line.hasLine?t("暂无译文"):t("暂无当前歌词")} aria-label={line.hasLine?t("暂无译文"):t("暂无当前歌词")} {...drag}>♪</div>}
       </div>
     </div>;
 }
 
 export function OverlayPreview({settings}:{settings:OverlaySettings}) {
     const pct=Math.max(46,Math.min(95,settings.width/9));
-    return <div className="overlay-preview" aria-label="悬浮窗外观示例">
+    return <div className="overlay-preview" aria-label={t("悬浮窗外观示例")}>
       <div className="overlay-preview-width" style={{width:`${pct}%`}}>
         <OverlayLyricSurface settings={settings} line={SAMPLE_LINE}/>
       </div>

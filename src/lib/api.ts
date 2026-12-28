@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { convertFileSrc, invoke, isTauri } from '@tauri-apps/api/core';
 import { emit, listen, type UnlistenFn } from '@tauri-apps/api/event';
 import { getCurrentWindow } from '@tauri-apps/api/window';
@@ -183,8 +184,8 @@ export async function pickAudioFiles(): Promise<string[]> {
   try {
     const res = await openDialog({
       multiple: true,
-      title: '选择音频文件',
-      filters: [{ name: '音频文件', extensions: AUDIO_EXTS }],
+      title: t("选择音频文件"),
+      filters: [{ name: t("音频文件"), extensions: AUDIO_EXTS }],
     });
     if (!res) return [];
     return Array.isArray(res) ? res : [res];
@@ -198,8 +199,8 @@ export async function pickSubtitleFile(): Promise<string | null> {
   try {
     const res = await openDialog({
       multiple: false,
-      title: '选择字幕文件（LRC / SRT）',
-      filters: [{ name: '字幕文件', extensions: ['lrc', 'srt'] }],
+      title: t("选择字幕文件（LRC / SRT）"),
+      filters: [{ name: t("字幕文件"), extensions: ['lrc', 'srt'] }],
     });
     if (!res) return null;
     return Array.isArray(res) ? (res[0] ?? null) : res;
@@ -213,7 +214,7 @@ export async function pickExportPath(defaultName: string, format: string): Promi
   if (!inTauri()) return `C:\\Users\\demo\\Music\\${defaultName}`;
   try {
     const res = await saveDialog({
-      title: '导出字幕',
+      title: t("导出字幕"),
       defaultPath: defaultName,
       filters: [{ name: ext.toUpperCase(), extensions: [ext] }],
     });
