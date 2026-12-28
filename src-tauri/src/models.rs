@@ -49,6 +49,10 @@ pub struct SubtitleDoc {
 pub struct OverlaySettings {
     /// s | m | l | xl
     pub font_size: String,
+    /// Logical pixels, independent of font size.
+    pub width: u32,
+    /// center | start
+    pub alignment: String,
     /// 0.3 .. 1.0
     pub opacity: f64,
     /// bilingual | original | translation
@@ -64,6 +68,8 @@ impl Default for OverlaySettings {
     fn default() -> Self {
         Self {
             font_size: "m".into(),
+            width: 560,
+            alignment: "center".into(),
             opacity: 0.94,
             show: "bilingual".into(),
             background: "card".into(),
@@ -71,6 +77,50 @@ impl Default for OverlaySettings {
             x: None,
             y: None,
         }
+    }
+}
+
+/// Only explicitly changed controls are applied. Position is managed by the
+/// native overlay window, not by a stale settings copy in either webview.
+#[derive(Debug, Default, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct OverlayPatch {
+    pub font_size: Option<String>,
+    pub width: Option<u32>,
+    pub alignment: Option<String>,
+    pub opacity: Option<f64>,
+    pub show: Option<String>,
+    pub background: Option<String>,
+    pub locked: Option<bool>,
+}
+
+impl OverlaySettings {
+    pub fn apply(&mut self, patch: OverlayPatch) -> Result<(), String> {
+        if let Some(value) = patch.font_size {
+            if !["s", "m", "l", "xl"].contains(&value.as_str()) { return Err("无效字号".into()); }
+            self.font_size = value;
+        }
+        if let Some(value) = patch.width {
+            self.width = value.clamp(320, 900);
+        }
+        if let Some(value) = patch.alignment {
+            if !["center","start"].contains(&value.as_str()) {return Err("无效对齐方式".into());}
+            self.alignment=value;
+        }
+        if let Some(value) = patch.opacity {
+            if !value.is_finite() { return Err("无效不透明度".into()); }
+            self.opacity = value.clamp(0.3, 1.0);
+        }
+        if let Some(value) = patch.show {
+            if !["bilingual", "original", "translation"].contains(&value.as_str()) { return Err("无效显示内容".into()); }
+            self.show = value;
+        }
+        if let Some(value) = patch.background {
+            if !["card", "glass", "text"].contains(&value.as_str()) { return Err("无效背景".into()); }
+            self.background = value;
+        }
+        if let Some(locked) = patch.locked { self.locked = locked; }
+        Ok(())
     }
 }
 

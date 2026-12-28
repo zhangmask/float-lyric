@@ -405,15 +405,16 @@ export async function invoke(cmd: string, rawArgs?: Record<string, unknown>): Pr
       return st.settings.overlay;
     }
     case 'overlay_update': {
-      const next = args.overlay as OverlaySettings;
-      st.settings.overlay = {
-        ...next,
-        x: next.x ?? st.settings.overlay.x,
-        y: next.y ?? st.settings.overlay.y,
-      };
+      const next = args.overlay as Partial<OverlaySettings>;
+      st.settings.overlay = {...DEFAULT_OVERLAY, ...st.settings.overlay, ...next,
+        x: st.settings.overlay.x, y: st.settings.overlay.y};
       save(st);
       return st.settings.overlay;
     }
+    case 'overlay_reset_position':
+      st.settings.overlay = {...st.settings.overlay, x:null, y:null};
+      save(st);
+      return st.settings.overlay;
     case 'overlay_fit_height':
       return null;
     case 'overlay_save_position':

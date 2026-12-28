@@ -7,6 +7,7 @@ import './styles/folio.css';
 import './styles/preferences.css';
 import './styles/visual-recovery.css';
 import './styles/transport.css';
+import './styles/overlay.css';
 
 createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

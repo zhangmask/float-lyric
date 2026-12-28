@@ -30,6 +30,7 @@ import {
   onEvent,
   overlayHide,
   overlayOpen,
+  overlayResetPosition,
   overlayUpdate,
   pickAudioFiles,
   pickExportPath,
@@ -145,6 +146,8 @@ function MainApp() {
   // The native pipeline reads its preferences from disk. Wait for the latest
   // write before a paid request so a quick language switch cannot use the old one.
   const settingsWrite = useRef<Promise<unknown>>(Promise.resolve());
+  const overlayWrite=useRef<Promise<unknown>>(Promise.resolve());
+  const overlayPending=useRef(0);
   const songsRef = useRef(songs);
   const docRef = useRef<SubtitleDoc | null>(null);
   if (selectedIdRef.current !== selectedId) selectionGeneration.current += 1;
@@ -229,6 +232,7 @@ function MainApp() {
       unsubs.push(u2);
 
       const u3 = await onEvent<OverlaySettings>('overlay:settings', (ov) => {
+        if(overlayPending.current>0) return;
         setSettings((s) => ({
           ...s,
           overlay: { ...DEFAULT_OVERLAY, ...s.overlay, ...ov },
@@ -753,32 +757,49 @@ function MainApp() {
     async (patch: Partial<OverlaySettings>) => {
       const prev = settingsRef.current;
       const nextOverlay: OverlaySettings = { ...DEFAULT_OVERLAY, ...prev.overlay, ...patch };
+      const changed = {...patch};
       if (patch.background && patch.opacity === undefined) {
-        if (patch.background === 'glass' && nextOverlay.opacity > 0.72) nextOverlay.opacity = 0.58;
-        if (patch.background === 'card' && nextOverlay.opacity < 0.7) nextOverlay.opacity = 0.94;
+        if (patch.background === 'glass' && nextOverlay.opacity > 0.72) changed.opacity = nextOverlay.opacity = 0.66;
+        if (patch.background === 'card' && nextOverlay.opacity < 0.7) changed.opacity = nextOverlay.opacity = 0.94;
       }
       const optimistic = { ...prev, overlay: nextOverlay };
       settingsRef.current = optimistic;
       setSettings(optimistic);
+      overlayPending.current++;
+      const write=overlayWrite.current.catch(()=>undefined).then(()=>overlayUpdate(changed));
+      overlayWrite.current=write;
       try {
-        const saved = await overlayUpdate(nextOverlay);
+        const saved = await write;
+        if(overlayWrite.current!==write) return;
         const merged = {
           ...settingsRef.current,
-          overlay: { ...DEFAULT_OVERLAY, ...saved },
+          overlay: { ...DEFAULT_OVERLAY, ...settingsRef.current.overlay, ...saved },
         };
         settingsRef.current = merged;
         setSettings(merged);
       } catch (e) {
         notify(String(e), 'error');
-      }
+        if(overlayWrite.current===write) {
+          try {const saved=await getSettings();setSettings(s=>({...s,overlay:{...DEFAULT_OVERLAY,...saved.overlay}}));} catch {/* retain latest UI */ }
+        }
+      } finally {overlayPending.current--;}
     },
     [notify],
   );
+
+  const resetOverlayPosition = useCallback(async () => {
+    try {
+      await overlayWrite.current.catch(()=>undefined);
+      const saved = await overlayResetPosition();
+      setSettings(s=>({...s, overlay:{...s.overlay,...saved}}));
+    } catch(e) { notify(String(e), 'error'); }
+  }, [notify]);
 
   const openOverlay = useCallback(async () => {
     try {
       await overlayOpen();
       setOverlayOpenState(true);
+      void broadcast('subtitle:line', payloadRef.current);
     } catch (e) {
       notify(String(e), 'error');
     }
@@ -949,6 +970,9 @@ function MainApp() {
           settings={settings}
           onChange={updateSettings}
           onUpdateOverlay={updateOverlay}
+          onResetOverlayPosition={resetOverlayPosition}
+          overlayOpen={overlayOpenState}
+          onToggleOverlay={overlayOpenState?hideOverlay:openOverlay}
           onClose={() => setSettingsOpen(false)}
           notify={notify}
         />

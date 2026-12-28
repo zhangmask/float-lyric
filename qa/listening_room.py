@@ -58,7 +58,7 @@ def main():
         expect(pg.get_by_role("textbox", name="API Key")).to_be_visible()
         expect(pg.get_by_text("密钥按接口地址独立保存。旧版升级或更换地址后需重新填写一次。", exact=True)).to_be_visible()
         pg.locator('.advanced summary').first.click(); expect(pg.locator('#translate-model')).to_be_visible()
-        btn('显示与动效').click(); expect(pg.get_by_role('button', name='仅文字', exact=True)).to_be_visible()
+        btn('悬浮窗').click(); expect(pg.get_by_role('button', name='仅文字', exact=True)).to_be_visible()
         assert not external and not errors, (external, errors)
         print('PASS: basic-first settings; Arabic & custom target persistence; original text preserved; cancel and confirm retranslation (mock only); advanced BYOK and appearance reachable; no external requests.')
         browser.close()

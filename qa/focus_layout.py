@@ -53,7 +53,7 @@ def main():
             pg.locator('[data-service=asr]').click();expect(pg.locator('#asr-provider')).to_be_visible()
             assert not pg.locator('#translate-provider').count();layout('recognition')
             pg.locator('.advanced summary').click();expect(pg.locator('#asr-base')).to_be_visible();layout('advanced endpoint')
-            btn('服务连接').first.click();btn('显示与动效').click();btn('仅文字').click();expect(btn('仅文字')).to_have_attribute('aria-pressed','true')
+            btn('服务连接').first.click();btn('悬浮窗').click();btn('仅文字').click();expect(btn('仅文字')).to_have_attribute('aria-pressed','true')
             expect(pg.get_by_role('slider',name='悬浮字幕背景不透明度')).to_have_count(0)
             btn('半透明').click();expect(pg.get_by_role('slider',name='悬浮字幕背景不透明度')).to_be_visible();layout('appearance')
             pg.screenshot(path=str(a.out/f'appearance-{w}.png'))

@@ -6,6 +6,8 @@ import type { CSSProperties, ReactNode } from 'react';
  * everywhere; explanations live in native `title` tooltips.
  */
 const PATHS: Record<string, ReactNode> = {
+  width: <><path d="M5 7v10M19 7v10M7 12h10M10 9l-3 3 3 3M14 9l3 3-3 3"/></>,
+  grip: <><circle cx="9" cy="5" r="1.2"/><circle cx="15" cy="5" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="19" r="1.2"/><circle cx="15" cy="19" r="1.2"/></>,
   plus: <path d="M12 5v14M5 12h14" />,
   minus: <path d="M5 12h14" />,
   x: <path d="M6 6l12 12M18 6L6 18" />,

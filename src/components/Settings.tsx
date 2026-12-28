@@ -5,13 +5,14 @@ import { apiKeyDelete, apiKeySet, apiKeyStatus, testConnection } from '../lib/ap
 import { ASR_LANGUAGES, ASR_PROVIDERS, TR_PROVIDERS, findAsr, findTr, type ProviderPreset } from '../lib/providers';
 import { Icon } from './Icon';
 import { Confirm } from './Confirm';
+import { OverlayPreview } from './Overlay';
 
 type Notify = (text: string, kind?: 'info' | 'error') => void;
 
-type Page = 'listening' | 'api' | 'appearance';
+type Page = 'listening' | 'api' | 'overlay' | 'appearance';
 export type SettingsPage = Page | 'asr' | 'translate' | 'custom-language';
-const sections: ReadonlyArray<[Page, string, 'lyrics' | 'key' | 'sliders']> = [
-  ['listening', '歌词翻译', 'lyrics'], ['api', '服务连接', 'key'], ['appearance', '显示与动效', 'sliders'],
+const sections: ReadonlyArray<[Page, string, 'lyrics' | 'key' | 'sliders' | 'pip']> = [
+  ['listening', '歌词翻译', 'lyrics'], ['api', '服务连接', 'key'], ['overlay','悬浮窗','pip'], ['appearance', '显示与动效', 'sliders'],
 ];
 
 interface Props {
@@ -19,6 +20,9 @@ interface Props {
   settings: SettingsType;
   onChange: (patch: Partial<SettingsType>) => void;
   onUpdateOverlay: (patch: Partial<OverlaySettings>) => void;
+  onResetOverlayPosition: () => void;
+  overlayOpen: boolean;
+  onToggleOverlay: () => void;
   onClose: () => void;
   notify: Notify;
 }
@@ -383,7 +387,7 @@ function ProviderSection({
   );
 }
 
-export function Settings({ initialPage, settings, onChange, onUpdateOverlay, onClose, notify }: Props) {
+export function Settings({ initialPage, settings, onChange, onUpdateOverlay, onResetOverlayPosition, overlayOpen, onToggleOverlay, onClose, notify }: Props) {
   const [page, setPage] = useState<Page>(initialPage === 'asr' || initialPage === 'translate' ? 'api' : initialPage === 'custom-language' ? 'listening' : initialPage);
   const [service, setService] = useState<'asr'|'translate'|null>(initialPage === 'asr' || initialPage === 'translate' ? initialPage : null);
   const [custom, setCustom] = useState(initialPage === 'custom-language' || !TARGET_LANGS.includes(settings.targetLang));
@@ -425,6 +429,8 @@ export function Settings({ initialPage, settings, onChange, onUpdateOverlay, onC
   const bg = ['card', 'glass', 'text'].includes(ov.background) ? ov.background : 'card';
 
   const [opacityDraft, setOpacityDraft] = useState(ov.opacity);
+  const [widthDraft,setWidthDraft]=useState(ov.width);
+  useEffect(()=>setWidthDraft(ov.width),[ov.width]);
   useEffect(() => {
     setOpacityDraft(ov.opacity);
   }, [ov.opacity]);
@@ -490,7 +496,7 @@ export function Settings({ initialPage, settings, onChange, onUpdateOverlay, onC
 
   const setBackground = (id: string) => {
     const patch: Partial<OverlaySettings> = { background: id };
-    if (id === 'glass' && ov.opacity > 0.72) patch.opacity = 0.58;
+    if (id === 'glass' && ov.opacity > 0.72) patch.opacity = 0.66;
     if (id === 'card' && ov.opacity < 0.7) patch.opacity = 0.94;
     onUpdateOverlay(patch);
   };
@@ -594,9 +600,9 @@ export function Settings({ initialPage, settings, onChange, onUpdateOverlay, onC
 
           <p className="pref-footnote">联网识别或翻译前会询问。</p>
           </>}
-          {page === 'appearance' && <>
-          <section className="settings-section">
-            <h4 className="pref-group-label">悬浮字幕</h4>
+          {page === 'overlay' && <section className="settings-section overlay-preferences">
+            <OverlayPreview settings={{...ov,opacity:opacityDraft,width:widthDraft}}/>
+            <div className="row"><span className="row-label">显示悬浮窗</span><button role="switch" aria-checked={overlayOpen} aria-label="显示悬浮窗" className={`switch ${overlayOpen?'on':''}`} onClick={onToggleOverlay}/></div>
 
 
             <div className="row">
@@ -612,6 +618,24 @@ export function Settings({ initialPage, settings, onChange, onUpdateOverlay, onC
                     {label}
                   </button>
                 ))}
+              </div>
+            </div>
+
+            <div className="row">
+              <span className="row-label">宽度</span>
+              <div className="range-ctl">
+                <input className="progress setting-range" type="range" min={320} max={900} step={20}
+                  value={widthDraft} style={{'--p':`${(widthDraft-320)/580*100}%`} as CSSProperties}
+                  onChange={e=>{const width=Number(e.target.value);setWidthDraft(width);onUpdateOverlay({width});}}
+                  aria-label="悬浮窗宽度" title={`悬浮窗宽度 ${widthDraft} 像素`}/>
+                <span className="pct">{widthDraft}</span>
+              </div>
+            </div>
+            <div className="row">
+              <span className="row-label">对齐</span>
+              <div className="seg">
+                <button aria-pressed={ov.alignment==='center'} className={ov.alignment==='center'?'active':''} onClick={()=>onUpdateOverlay({alignment:'center'})}>居中</button>
+                <button aria-pressed={ov.alignment==='start'} className={ov.alignment==='start'?'active':''} onClick={()=>onUpdateOverlay({alignment:'start'})} title="按每行语言的正常书写方向对齐">随语言</button>
               </div>
             </div>
 
@@ -640,10 +664,10 @@ export function Settings({ initialPage, settings, onChange, onUpdateOverlay, onC
                     aria-pressed={bg === id} className={bg === id ? 'active' : ''}
                     title={
                       id === 'card'
-                        ? '白色卡片背景，适合叠在任何窗口上'
+                        ? '深色卡片，清晰阅读'
                         : id === 'glass'
-                          ? '深色半透明背景、白色文字，适合看视频时叠加'
-                          : '不要背景，只要文字，适合贴在桌面或视频上'
+                          ? '深色半透明背景'
+                          : '无背景文字'
                     }
                     onClick={() => setBackground(id)}
                   >
@@ -665,19 +689,23 @@ export function Settings({ initialPage, settings, onChange, onUpdateOverlay, onC
                   disabled={bg === 'text'}
                   value={opacityPct}
                   style={{ '--p': `${opacityFill}%` } as CSSProperties}
-                  onChange={(e) => setOpacityDraft(Number(e.target.value) / 100)}
-                  onPointerUp={() => onUpdateOverlay({ opacity: opacityDraft })}
-                  onKeyUp={() => onUpdateOverlay({ opacity: opacityDraft })}
-                  onBlur={() => onUpdateOverlay({ opacity: opacityDraft })}
+                  onChange={e=>{const opacity=Number(e.target.value)/100;setOpacityDraft(opacity);onUpdateOverlay({opacity});}}
                   title={bg === 'text' ? '仅文字模式没有背景，不需要设置不透明度' : `背景不透明度 ${opacityPct}%`}
                   aria-label="悬浮字幕背景不透明度"
                 />
                 <span className="pct">{bg === 'text' ? '—' : `${opacityPct}%`}</span>
               </div>
             </div>}
-          </section>
-
-          <section className="settings-section">
+            <div className="row">
+              <span className="row-label">鼠标穿透</span>
+              <button role="switch" aria-checked={ov.locked} aria-label="悬浮字幕鼠标穿透" className={`switch ${ov.locked?'on':''}`} onClick={()=>onUpdateOverlay({locked:!ov.locked})}/>
+            </div>
+            <div className="row">
+              <span className="row-label">位置</span>
+              <button className="btn sm" onClick={onResetOverlayPosition} title="将悬浮字幕移回屏幕下方中央"><Icon name="refresh" size={13}/>重置</button>
+            </div>
+          </section>}
+          {page === 'appearance' && <section className="settings-section">
             <div className="row">
               <div className="row-text">
                 <div className="row-label">动效</div>
@@ -701,8 +729,7 @@ export function Settings({ initialPage, settings, onChange, onUpdateOverlay, onC
                 ))}
               </div>
             </div>
-          </section>
-          </>}
+          </section>}
         </div>
         </div>
       </div>

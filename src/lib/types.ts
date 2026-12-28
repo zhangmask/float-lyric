@@ -40,6 +40,10 @@ export interface SubtitleDoc {
 export interface OverlaySettings {
   /** s | m | l | xl */
   fontSize: string;
+  /** logical pixels, independent of text size */
+  width: number;
+  /** center | start (RTL follows each lyric line) */
+  alignment: string;
   /** 0.3 .. 1.0 — background opacity for card / glass */
   opacity: number;
   /** bilingual | original | translation */
@@ -105,6 +109,8 @@ export interface ToastMessage {
 
 export const DEFAULT_OVERLAY: OverlaySettings = {
   fontSize: 'm',
+  width: 560,
+  alignment: 'center',
   opacity: 0.94,
   show: 'bilingual',
   background: 'card',

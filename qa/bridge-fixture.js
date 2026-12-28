@@ -62,7 +62,7 @@
         const st=state(); st.subs[d.hash]=d;set(st);
         window.qaWriteLog.push({ op:'saved',id:d.hash,offset:d.offsetMs });return d;
       }
-      if (cmd === 'overlay_update') return args.overlay;
+      if (cmd === 'overlay_update') {const st=state();st.settings.overlay={...st.settings.overlay,...args.overlay};set(st);return st.settings.overlay;}
       if (cmd === 'overlay_open' || cmd === 'overlay_hide') return;
       throw new Error('未配置的合成测试命令：'+cmd);
     }

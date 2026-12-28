@@ -18,6 +18,7 @@ use tauri::{AppHandle, Emitter, Manager, State, WebviewUrl, WebviewWindowBuilder
 pub struct AppState {
     pub data_dir: PathBuf,
     pub running: Mutex<HashSet<String>>,
+    pub settings_lock: Mutex<()>,
 }
 
 fn view_of(dir: &Path, song: Song) -> SongView {
@@ -40,11 +41,15 @@ fn view_of(dir: &Path, song: Song) -> SongView {
 
 #[tauri::command]
 fn get_settings(state: State<AppState>) -> Settings {
+    let _guard = state.settings_lock.lock().unwrap_or_else(|e| e.into_inner());
     storage::load_settings(&state.data_dir)
 }
 
 #[tauri::command]
-fn save_settings(state: State<AppState>, settings: Settings) -> Result<Settings, String> {
+fn save_settings(state: State<AppState>, mut settings: Settings) -> Result<Settings, String> {
+    let _guard = state.settings_lock.lock().map_err(|_| "设置状态异常")?;
+    // General settings edits must not overwrite a detached window's newer controls or location.
+    settings.overlay = storage::load_settings(&state.data_dir).overlay;
     storage::save_settings(&state.data_dir, &settings)?;
     Ok(settings)
 }
@@ -352,135 +357,192 @@ async fn test_connection(
 // the main thread and deadlocks the WebView2 message loop on Windows.
 /// Overlay window size per font step (logical px): tall enough for a two-line
 /// serif original plus its translation without clipping.
-fn overlay_width(font_size: &str) -> f64 {
-    match font_size {
-        "s" => 600.0,
-        "l" => 780.0,
-        "xl" => 900.0,
-        _ => 680.0,
+fn overlay_width(width: u32) -> f64 { width.clamp(320,900) as f64 }
+
+/// Work in physical desktop coordinates so negative-origin monitors and
+/// mixed DPI are safe. Clamp both dimensions to the usable work area.
+fn safe_overlay_position(
+    area: (i32, i32, u32, u32), size: (u32, u32), saved: Option<(i32, i32)>,
+    scale: f64,
+) -> (i32, i32) {
+    let (left, top, aw, ah) = area;
+    let max_x = left.saturating_add(aw.saturating_sub(size.0) as i32);
+    let max_y = top.saturating_add(ah.saturating_sub(size.1) as i32);
+    let margin = (32.0 * scale).round() as i32;
+    let (x, y) = saved.unwrap_or((
+        left.saturating_add(aw.saturating_sub(size.0) as i32 / 2),
+        max_y.saturating_sub(margin),
+    ));
+    (x.clamp(left, max_x), y.clamp(top, max_y))
+}
+
+fn overlay_monitor(win: &tauri::WebviewWindow, saved: Option<(i32, i32)>) -> Option<tauri::window::Monitor> {
+    if let Some((x,y)) = saved {
+        if let Ok(Some(m)) = win.monitor_from_point(x as f64, y as f64) { return Some(m); }
+    }
+    win.current_monitor().ok().flatten().or_else(|| win.primary_monitor().ok().flatten())
+}
+
+fn arrange_overlay(win: &tauri::WebviewWindow, width: u32, saved: Option<(i32,i32)>) -> Result<(), String> {
+    let Some(m) = overlay_monitor(win, saved) else { return Ok(()) };
+    let area = m.work_area();
+    let scale = m.scale_factor().max(0.5);
+    let w = ((overlay_width(width)*scale).round() as u32).min(area.size.width.saturating_sub(16).max(1));
+    let h = win.inner_size().map_err(|e| e.to_string())?.height.min(area.size.height).max(1);
+    if win.inner_size().map_err(|e| e.to_string())?.width != w {
+        win.set_size(tauri::PhysicalSize::new(w,h)).map_err(|e|e.to_string())?;
+    }
+    let p = safe_overlay_position((area.position.x,area.position.y,area.size.width,area.size.height),(w,h),saved,scale);
+    win.set_position(tauri::PhysicalPosition::new(p.0,p.1)).map_err(|e|e.to_string())
+}
+
+fn actual_position(win: &tauri::WebviewWindow) -> Option<(i32,i32)> {
+    win.outer_position().ok().map(|p|(p.x,p.y))
+}
+fn persist_overlay_position(app: &AppHandle, win: &tauri::WebviewWindow) {
+    if let Some((x,y))=actual_position(win) {
+        let state=app.state::<AppState>();
+        if let Ok(_guard)=state.settings_lock.lock() {
+            let mut s=storage::load_settings(&state.data_dir);
+            s.overlay.x=Some(x); s.overlay.y=Some(y);
+            let _=storage::save_settings(&state.data_dir,&s);
+        };
     }
 }
 
-fn apply_overlay_width(win: &tauri::WebviewWindow, font_size: &str) {
-    let w = overlay_width(font_size);
-    let scale = win.scale_factor().unwrap_or(1.0);
-    let h = win
-        .inner_size()
-        .map(|s| s.height as f64 / scale)
-        .unwrap_or(120.0);
-    let _ = win.set_size(tauri::LogicalSize::new(w, h));
-}
-
-/// Fit the overlay window height to the rendered card height (CSS px).
-/// `current_css_height` is the webview viewport height before the resize; it
-/// lets us convert CSS px to physical px regardless of Windows DPI scaling.
+/// Fit to content and keep the card on-screen, including when a new lyric is
+/// longer than the last one. Only the detached window may resize itself.
 #[tauri::command]
-fn overlay_fit_height(
-    win: tauri::WebviewWindow,
-    css_height: f64,
-    current_css_height: f64,
-) -> Result<(), String> {
-    let inner = win.inner_size().map_err(|e| e.to_string())?;
-    let factor = if current_css_height > 0.0 {
-        inner.height as f64 / current_css_height
-    } else {
-        1.0
-    };
-    let h = (css_height.clamp(36.0, 520.0) * factor).round() as u32;
-    win.set_size(tauri::PhysicalSize::new(inner.width, h))
-        .map_err(|e| e.to_string())
+fn overlay_fit_height(win: tauri::WebviewWindow, css_height: f64, current_css_height: f64) -> Result<(), String> {
+    if win.label() != "overlay" { return Err("无效悬浮窗口".into()); }
+    if !css_height.is_finite() || !current_css_height.is_finite() || css_height <= 0.0 {return Err("无效窗口尺寸".into())}
+    let inner=win.inner_size().map_err(|e|e.to_string())?;
+    let factor=if current_css_height>0.0 {inner.height as f64/current_css_height} else {win.scale_factor().unwrap_or(1.0)};
+    let mut h=(css_height.clamp(36.0,600.0)*factor).round() as u32;
+    if let Some(m)=overlay_monitor(&win, actual_position(&win)) {
+        let area=m.work_area();
+        h=h.min(area.size.height).max(1);
+        if h.abs_diff(inner.height)<=1 {return Ok(())}
+        let saved=actual_position(&win).map(|(x,y)|{
+            // If docked near the bottom, grow upward rather than covering the taskbar.
+            let bottom=area.position.y as i64+area.size.height as i64;
+            let gap=bottom-y as i64-inner.height as i64;
+            if gap>=0 && gap<=(80.0*m.scale_factor()) as i64 {
+                (x,y.saturating_add(inner.height as i32-h as i32))
+            } else {(x,y)}
+        });
+        let (x,y)=safe_overlay_position((area.position.x,area.position.y,area.size.width,area.size.height),(inner.width,h),saved,m.scale_factor());
+        win.set_size(tauri::PhysicalSize::new(inner.width,h)).map_err(|e|e.to_string())?;
+        return win.set_position(tauri::PhysicalPosition::new(x,y)).map_err(|e|e.to_string())
+    }
+    win.set_size(tauri::PhysicalSize::new(inner.width,h)).map_err(|e|e.to_string())
 }
 
 #[tauri::command]
 async fn overlay_open(app: AppHandle, state: State<'_, AppState>) -> Result<(), String> {
-    let settings = storage::load_settings(&state.data_dir);
-    if let Some(win) = app.get_webview_window("overlay") {
-        let _ = win.show();
-        let _ = win.set_always_on_top(true);
-        let _ = win.set_ignore_cursor_events(settings.overlay.locked);
-        apply_overlay_width(&win, &settings.overlay.font_size);
-    } else {
-        let w = overlay_width(&settings.overlay.font_size);
-        let b = WebviewWindowBuilder::new(&app, "overlay", WebviewUrl::App("index.html".into()))
-            .title("FloatLyric")
-            .inner_size(w, 120.0)
-            .min_inner_size(420.0, 40.0)
-            .decorations(false)
-            .transparent(true)
-            .always_on_top(true)
-            .skip_taskbar(true)
-            .shadow(false)
-            .resizable(false)
-            .focused(false)
-            .visible(true);
-        let win = b.build().map_err(|e| format!("创建悬浮窗失败：{e}"))?;
-        if let (Some(x), Some(y)) = (settings.overlay.x, settings.overlay.y) {
-            let _ = win.set_position(tauri::PhysicalPosition::new(x, y));
-        }
-        let _ = win.set_ignore_cursor_events(settings.overlay.locked);
+    let settings={
+        let _guard=state.settings_lock.lock().map_err(|_|"设置状态异常")?;
+        storage::load_settings(&state.data_dir)
+    };
+    let win=if let Some(win)=app.get_webview_window("overlay") {win} else {
+        WebviewWindowBuilder::new(&app,"overlay",WebviewUrl::App("index.html".into()))
+            .title("FloatLyric · 悬浮字幕")
+            .inner_size(overlay_width(settings.overlay.width),140.0)
+            .min_inner_size(280.0,36.0)
+            .decorations(false).transparent(true).always_on_top(true)
+            .skip_taskbar(true).shadow(false).resizable(false).focused(false).visible(false)
+            .build().map_err(|e|format!("创建悬浮窗失败：{e}"))?
+    };
+    let mut saved=settings.overlay.x.zip(settings.overlay.y);
+    // A disconnected monitor must not strand an invisible, locked window.
+    if let Some((x,y))=saved {
+        if win.monitor_from_point(x as f64,y as f64).ok().flatten().is_none(){saved=None;}
     }
-    let _ = app.emit("overlay:settings", &settings.overlay);
+    arrange_overlay(&win,settings.overlay.width,saved)?;
+    win.set_always_on_top(true).map_err(|e|e.to_string())?;
+    win.set_ignore_cursor_events(settings.overlay.locked).map_err(|e|e.to_string())?;
+    win.show().map_err(|e|e.to_string())?;
+    let _=app.emit("overlay:settings",&settings.overlay);
     Ok(())
 }
 
 #[tauri::command]
 fn overlay_hide(app: AppHandle) -> Result<(), String> {
-    if let Some(win) = app.get_webview_window("overlay") {
-        let _ = win.hide();
+    if let Some(win)=app.get_webview_window("overlay") {
+        persist_overlay_position(&app,&win);
+        win.hide().map_err(|e|e.to_string())?;
     }
+    let _=app.emit("overlay:hidden",());
     Ok(())
 }
 
-#[tauri::command]
-fn overlay_set_locked(
-    app: AppHandle,
-    state: State<AppState>,
-    locked: bool,
-) -> Result<OverlaySettings, String> {
-    let mut settings = storage::load_settings(&state.data_dir);
-    settings.overlay.locked = locked;
-    storage::save_settings(&state.data_dir, &settings)?;
-    if let Some(win) = app.get_webview_window("overlay") {
-        let _ = win.set_ignore_cursor_events(locked);
+fn apply_overlay_patch(app: &AppHandle,state: &AppState, patch: OverlayPatch) -> Result<OverlaySettings,String> {
+    let (next,width_changed,lock_changed)={
+        let _guard=state.settings_lock.lock().map_err(|_|"设置状态异常")?;
+        let mut settings=storage::load_settings(&state.data_dir);
+        let before_width=settings.overlay.width;
+        let before_lock=settings.overlay.locked;
+        settings.overlay.apply(patch)?;
+        storage::save_settings(&state.data_dir,&settings)?;
+        let width_changed=before_width!=settings.overlay.width;
+        let lock_changed=before_lock!=settings.overlay.locked;
+        (settings.overlay,width_changed,lock_changed)
+    };
+    if let Some(win)=app.get_webview_window("overlay") {
+        if width_changed {arrange_overlay(&win,next.width,actual_position(&win))?;}
+        if lock_changed {win.set_ignore_cursor_events(next.locked).map_err(|e|e.to_string())?;}
     }
-    let _ = app.emit("overlay:settings", &settings.overlay);
-    Ok(settings.overlay)
-}
-
-#[tauri::command]
-fn overlay_update(
-    app: AppHandle,
-    state: State<AppState>,
-    overlay: OverlaySettings,
-) -> Result<OverlaySettings, String> {
-    let mut settings = storage::load_settings(&state.data_dir);
-    let mut next = overlay;
-    if next.x.is_none() {
-        next.x = settings.overlay.x;
-    }
-    if next.y.is_none() {
-        next.y = settings.overlay.y;
-    }
-    settings.overlay = next.clone();
-    storage::save_settings(&state.data_dir, &settings)?;
-    if let Some(win) = app.get_webview_window("overlay") {
-        let _ = win.set_ignore_cursor_events(next.locked);
-        apply_overlay_width(&win, &next.font_size);
-    }
-    let _ = app.emit("overlay:settings", &next);
+    let _=app.emit("overlay:settings",&next);
     Ok(next)
 }
 
 #[tauri::command]
-fn overlay_save_position(
-    state: State<AppState>,
-    x: i32,
-    y: i32,
-) -> Result<(), String> {
-    let mut settings = storage::load_settings(&state.data_dir);
-    settings.overlay.x = Some(x);
-    settings.overlay.y = Some(y);
-    storage::save_settings(&state.data_dir, &settings)
+fn overlay_set_locked(app:AppHandle,state:State<AppState>,locked:bool) -> Result<OverlaySettings,String> {
+    apply_overlay_patch(&app,&state,OverlayPatch{locked:Some(locked),..Default::default()})
+}
+#[tauri::command]
+fn overlay_update(app:AppHandle,state:State<AppState>,overlay:OverlayPatch) -> Result<OverlaySettings,String> {
+    apply_overlay_patch(&app,&state,overlay)
+}
+#[tauri::command]
+fn overlay_save_position(win:tauri::WebviewWindow,state:State<AppState>,x:i32,y:i32) -> Result<(),String> {
+    if win.label()!="overlay" {return Err("无效悬浮窗口".into())}
+    let _guard=state.settings_lock.lock().map_err(|_|"设置状态异常")?;
+    let mut settings=storage::load_settings(&state.data_dir);
+    // Read current native coordinates; a delayed movement event cannot restore an older location.
+    let (x,y)=actual_position(&win).unwrap_or((x,y));
+    settings.overlay.x=Some(x);settings.overlay.y=Some(y);
+    storage::save_settings(&state.data_dir,&settings)
+}
+#[tauri::command]
+fn overlay_reset_position(app:AppHandle,state:State<AppState>) -> Result<OverlaySettings,String> {
+    let next={
+        let _guard=state.settings_lock.lock().map_err(|_|"设置状态异常")?;
+        let mut settings=storage::load_settings(&state.data_dir);
+        settings.overlay.x=None;settings.overlay.y=None;
+        storage::save_settings(&state.data_dir,&settings)?;
+        settings.overlay
+    };
+    if let Some(win)=app.get_webview_window("overlay") {arrange_overlay(&win,next.width,None)?;}
+    let _=app.emit("overlay:settings",&next);
+    Ok(next)
+}
+
+#[cfg(test)]
+mod overlay_geometry_tests {
+    use super::*;
+    #[test] fn position_is_restored_or_clamped_including_negative_monitor_origin() {
+        assert_eq!(safe_overlay_position((-1920,0,1920,1040),(840,180),None,1.5),(-1380,812));
+        assert_eq!(safe_overlay_position((-1920,0,1920,1040),(840,180),Some((-80,970)),1.5),(-840,860));
+        assert_eq!(safe_overlay_position((0,0,640,400),(900,650),Some((900,-80)),1.0),(0,0));
+    }
+    #[test] fn partial_overlay_changes_never_erase_other_preferences() {
+        let mut o=OverlaySettings::default();
+        o.x=Some(-900);o.y=Some(600);o.opacity=0.65;
+        o.apply(OverlayPatch{width:Some(380),..Default::default()}).unwrap();
+        o.apply(OverlayPatch{locked:Some(true),..Default::default()}).unwrap();
+        assert_eq!((o.width,o.x,o.y,o.opacity,o.locked),(380,Some(-900),Some(600),0.65,true));
+    }
 }
 
 pub fn run() {
@@ -495,8 +557,26 @@ pub fn run() {
             app.manage(AppState {
                 data_dir: dir,
                 running: Mutex::new(HashSet::new()),
+                settings_lock: Mutex::new(()),
             });
             Ok(())
+        })
+        .on_window_event(|window,event| {
+            if let tauri::WindowEvent::CloseRequested{api,..}=event {
+                if window.label()=="overlay" {
+                    api.prevent_close();
+                    if let Some(win)=window.app_handle().get_webview_window("overlay") {
+                        persist_overlay_position(window.app_handle(),&win);
+                        let _=win.hide();
+                    }
+                    let _=window.app_handle().emit("overlay:hidden",());
+                } else if window.label()=="main" {
+                    if let Some(win)=window.app_handle().get_webview_window("overlay") {
+                        persist_overlay_position(window.app_handle(),&win);
+                        let _=win.destroy();
+                    }
+                }
+            }
         })
         .invoke_handler(tauri::generate_handler![
             get_settings,
@@ -522,7 +602,8 @@ pub fn run() {
             overlay_set_locked,
             overlay_update,
             overlay_fit_height,
-            overlay_save_position
+            overlay_save_position,
+            overlay_reset_position
         ])
         .run(tauri::generate_context!())
         .expect("error while running FloatLyric");

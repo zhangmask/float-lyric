@@ -55,10 +55,11 @@ export const testConnection = (
 export const overlayOpen = () => call<void>('overlay_open');
 export const overlayHide = () => call<void>('overlay_hide');
 export const overlaySetLocked = (locked: boolean) => call<OverlaySettings>('overlay_set_locked', { locked });
-export const overlayUpdate = (overlay: OverlaySettings) => call<OverlaySettings>('overlay_update', { overlay });
+export const overlayUpdate = (overlay: Partial<OverlaySettings>) => call<OverlaySettings>('overlay_update', { overlay });
 export const overlayFitHeight = (cssHeight: number, currentCssHeight: number) =>
   call<void>('overlay_fit_height', { cssHeight, currentCssHeight });
 export const overlaySavePosition = (x: number, y: number) => call<void>('overlay_save_position', { x, y });
+export const overlayResetPosition = () => call<OverlaySettings>('overlay_reset_position');
 
 export async function runJob(
   id: string,
