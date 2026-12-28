@@ -139,3 +139,6 @@
 .hub-link-row:hover span {text-decoration:underline;text-underline-offset:3px}
 .hub-data-confirm .hub-batch-formats {display:flex;justify-content:stretch;width:100%}
 .hub-data-confirm .hub-batch-formats button {flex:1;min-height:33px}
+/* Preserve the available reading width for long local file paths instead of
+   wrapping them at the midpoint simply because the trailing action is short. */
+.settings-hub .hub-action-row {grid-template-columns:minmax(0,1fr) auto}
