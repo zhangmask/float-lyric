@@ -20,6 +20,8 @@ Verified with original synthetic fixtures: AudioShake timed originals, official 
 
 [API verification and configuration](docs/API-Verification.md): the native AudioShake adapter passed one synthetic recording test with timed lines, cache and SRT export. A separately installed local English-to-Chinese text model and official hosted DeepSeek Flash German-to-Arabic text translation also passed small synthetic-fixture tests. Other hosted text routes did not pass this verification round; model availability, quality and pricing cannot be inferred from a preset or a single test.
 
+**Development preferences:** resume a previous position while paused, configure lyric display and floating lyrics, and use the offline mode to block external recognition/translation routes. Data controls include local folder import, subtitle export, sanitized diagnostics and backup. Backups contain library indexes, lyrics and portable settings, not audio or API keys; restore merges new entries without overwriting existing data or automatically opening paths from the backup.
+
 ## A first listening session
 
 1. Import a recording you have permission to use and start playback.
