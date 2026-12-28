@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useLayoutEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { Icon } from './Icon';
+import { t } from '../lib/i18n';
+import { filterLanguageChoices, type SearchableLanguage } from '../lib/languageSearch';
 
-export interface LanguageChoice {
-  id:string; label:string; lang?:string; region?:string;
+export interface LanguageChoice extends SearchableLanguage {
+  lang?:string; region?:string;
 }
 const flags=import.meta.glob<string>('../assets/flags/*.svg',{eager:true,import:'default',query:'?url'});
 
@@ -29,41 +31,71 @@ export function LanguageEntry({id,label,value,onOpen,title}:{
   </button>;
 }
 
-export function LanguagePicker({label,choices,selected,onSelect}:{
-  label:string;choices:readonly LanguageChoice[];selected:string;onSelect:(id:string)=>void;
+export function LanguagePicker({label,locale,choices,selected,onSelect}:{
+  label:string;locale:string;choices:readonly LanguageChoice[];selected:string;onSelect:(id:string)=>void;
 }) {
-  // Selection remains deliberate: arrow keys explore without changing the
-  // interface language under the keyboard; Enter / Space activates a row.
+  // Arrow keys explore without changing the interface language under the
+  // keyboard; Enter / Space deliberately activates a focused result.
   const initial=choices.some(x=>x.id===selected)?selected:choices[0]?.id;
   const [focused,setFocused]=useState(initial);
+  const [query,setQuery]=useState('');
+  // If a localized query is used to switch interface language, keep the
+  // results stable until the user edits or clears that query.
+  const [searchLocale,setSearchLocale]=useState(locale);
+  const filtered=filterLanguageChoices(choices,query,searchLocale);
+  const active=filtered.some(x=>x.id===focused)?focused:filtered.find(x=>x.id===selected)?.id??filtered[0]?.id;
   const elements=useRef(new Map<string,HTMLButtonElement>());
   const list=useRef<HTMLDivElement>(null);
+  const search=useRef<HTMLInputElement>(null);
+  const listId=useId();
   useEffect(()=>{
     const row=initial?elements.current.get(initial):undefined;
     row?.focus({preventScroll:true});row?.scrollIntoView({block:'nearest'});
   },[]);
+  useLayoutEffect(()=>{if(list.current)list.current.scrollTop=0;},[query]);
+  const focusRow=(id:string|undefined)=>{
+    if(!id)return;
+    setFocused(id);const row=elements.current.get(id);
+    row?.focus({preventScroll:true});row?.scrollIntoView({block:'nearest'});
+  };
+  const clear=()=>{setQuery('');search.current?.focus({preventScroll:true});};
   const key=(e:KeyboardEvent<HTMLButtonElement>,id:string)=>{
-    const current=choices.findIndex(choice=>choice.id===id);
+    const current=filtered.findIndex(choice=>choice.id===id);
     let i=current;
-    if(e.key==='ArrowDown')i=Math.min(choices.length-1,current+1);
+    if(e.key==='ArrowDown')i=Math.min(filtered.length-1,current+1);
     else if(e.key==='ArrowUp')i=Math.max(0,current-1);
     else if(e.key==='Home')i=0;
-    else if(e.key==='End')i=choices.length-1;
+    else if(e.key==='End')i=filtered.length-1;
     else return;
     e.preventDefault();e.stopPropagation();
-    const next=choices[i]?.id;
-    if(next){setFocused(next);const row=elements.current.get(next);row?.focus({preventScroll:true});row?.scrollIntoView({block:'nearest'});}
+    focusRow(filtered[i]?.id);
   };
-  return <div ref={list} className="language-list" role="listbox" aria-label={label}>
-    {choices.map(choice=><button key={choice.id} type="button" className="language-option" role="option"
-      aria-selected={choice.id===selected} tabIndex={choice.id===focused?0:-1}
-      data-language-option={choice.id} data-selected={choice.id===selected}
-      ref={node=>{if(node)elements.current.set(choice.id,node);else elements.current.delete(choice.id)}}
-      onFocus={()=>setFocused(choice.id)} onKeyDown={e=>key(e,choice.id)}
-      onClick={()=>{setFocused(choice.id);onSelect(choice.id)}}>
-      <RegionMark region={choice.region} symbol={choice.id==='system'?'gear':choice.id==='__custom__'?'plus':undefined}/>
-      <span className="language-native"><bdi lang={choice.lang}>{choice.label}</bdi></span>
-      <span className="language-selection" aria-hidden="true">{choice.id===selected&&<Icon name="check" size={18}/>}</span>
-    </button>)}
+  return <div className="language-picker" onKeyDown={e=>{
+    if(e.key==='Escape'&&query&&!e.nativeEvent.isComposing){e.preventDefault();e.stopPropagation();clear();}
+  }}>
+    <div className="language-search">
+      <Icon name="search" size={18}/>
+      <input ref={search} type="search" dir="auto" value={query}
+        aria-label={t("搜索语言")} aria-controls={listId} placeholder={t("搜索语言")}
+        autoComplete="off" autoCorrect="off" spellCheck={false}
+        onChange={e=>{setSearchLocale(locale);setQuery(e.currentTarget.value);}}
+        onKeyDown={e=>{if(e.key==='ArrowDown'&&!e.nativeEvent.isComposing&&filtered.length){
+          e.preventDefault();e.stopPropagation();focusRow(filtered[0]?.id);
+        }}}/>
+      {query&&<button className="language-search-clear" type="button" onClick={clear} title={t("清除搜索")} aria-label={t("清除搜索")}><Icon name="x" size={15}/></button>}
+    </div>
+    {!filtered.length&&<p className="language-no-results" role="status">{t("未找到匹配的语言")}</p>}
+    <div ref={list} id={listId} className="language-list" role="listbox" aria-label={label}>
+      {filtered.map(choice=><button key={choice.id} type="button" className="language-option" role="option"
+        aria-selected={choice.id===selected} tabIndex={choice.id===active?0:-1}
+        data-language-option={choice.id} data-selected={choice.id===selected}
+        ref={node=>{if(node)elements.current.set(choice.id,node);else elements.current.delete(choice.id)}}
+        onFocus={()=>setFocused(choice.id)} onKeyDown={e=>key(e,choice.id)}
+        onClick={()=>{setFocused(choice.id);onSelect(choice.id)}}>
+        <RegionMark region={choice.region} symbol={choice.id==='system'?'gear':choice.id==='__custom__'?'plus':undefined}/>
+        <span className="language-native"><bdi lang={choice.lang}>{choice.label}</bdi></span>
+        <span className="language-selection" aria-hidden="true">{choice.id===selected&&<Icon name="check" size={18}/>}</span>
+      </button>)}
+    </div>
   </div>;
 }

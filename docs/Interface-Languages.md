@@ -36,5 +36,8 @@ Validation:
 - `python qa/interface_locale.py <evidence-dir> --chromium <chromium-path> --assert-clean`
 - `python qa/interface_locale_switch.py <evidence-dir> --chromium <chromium-path>`
 - `python qa/language_picker.py <evidence-dir> --chromium <chromium-path>` (nested lists, flags and keyboard/focus behavior)
+- `python qa/language_search.py <evidence-dir> --chromium <chromium-path>` (local search, names/codes/dialects, keyboard, persistence and RTL)
 
 Browser tests use synthetic lyric fixtures and abort all non-loopback requests.
+
+Both nested language pages have a local search field. Search by native or English name, the current interface language’s localized name, a language code, or a known regional alias. Clearing a query restores the full ordered list without changing the current selection. Search text stays in memory and is never sent to a service.

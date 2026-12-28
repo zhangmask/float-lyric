@@ -504,5 +504,8 @@
   "空格": "Spasi",
   "请输入有效的语言名称（最多 64 个字符）": "Masukkan nama bahasa yang valid (maks. 64 karakter)",
   "返回显示与动效": "Kembali ke tampilan dan animasi",
-  "返回歌词": "Kembali ke lirik"
+  "返回歌词": "Kembali ke lirik",
+  "搜索语言": "Cari bahasa",
+  "清除搜索": "Hapus pencarian",
+  "未找到匹配的语言": "Tidak ada bahasa yang cocok"
 }

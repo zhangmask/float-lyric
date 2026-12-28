@@ -504,5 +504,8 @@
   "空格": "Leertaste",
   "请输入有效的语言名称（最多 64 个字符）": "Gültigen Sprachnamen eingeben (bis zu 64 Zeichen)",
   "返回显示与动效": "Zurück zu Anzeige & Effekte",
-  "返回歌词": "Zurück zu Songtexten"
+  "返回歌词": "Zurück zu Songtexten",
+  "搜索语言": "Sprachen suchen",
+  "清除搜索": "Suche löschen",
+  "未找到匹配的语言": "Keine passenden Sprachen"
 }

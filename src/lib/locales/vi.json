@@ -504,5 +504,8 @@
   "空格": "Phím cách",
   "请输入有效的语言名称（最多 64 个字符）": "Nhập tên ngôn ngữ hợp lệ (tối đa 64 ký tự).",
   "返回显示与动效": "Quay lại hiển thị & hiệu ứng",
-  "返回歌词": "Quay lại lời bài hát"
+  "返回歌词": "Quay lại lời bài hát",
+  "搜索语言": "Tìm ngôn ngữ",
+  "清除搜索": "Xóa tìm kiếm",
+  "未找到匹配的语言": "Không tìm thấy ngôn ngữ phù hợp"
 }

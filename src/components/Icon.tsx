@@ -6,6 +6,7 @@ import type { CSSProperties, ReactNode } from 'react';
  * everywhere; explanations live in native `title` tooltips.
  */
 const PATHS: Record<string, ReactNode> = {
+  search: <><circle cx="10.5" cy="10.5" r="6.2"/><path d="m15.2 15.2 4.3 4.3"/></>,
   shield: <><path d="M12 3.5l7.4 3v5.7c0 4-2.7 7-7.4 9-4.7-2-7.4-5-7.4-9V6.5z"/><path d="m8.7 12 2.2 2.2 4.5-4.5"/></>,
   folder: <path d="M3.5 6.4h6.1l2 2h8.9v11H3.5z"/>,
   external: <><path d="M13.8 4.5h5.7v5.7M19.5 4.5l-8.8 8.8M10 5.5H4.5v14h14v-5.5"/></>,

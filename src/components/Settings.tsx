@@ -1,4 +1,4 @@
-import { t, nativeMessage, getUiLocalePreference, setUiLocalePreference, UI_LOCALES } from "../lib/i18n";
+import { t, nativeMessage, getUiLocalePreference, getUiLocale, setUiLocalePreference, UI_LOCALES } from "../lib/i18n";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import type { KeyStatus, OverlaySettings, Settings as SettingsType } from '../lib/types';
 import { TARGET_LANGUAGES, isKnownTargetLanguage, isValidCustomTarget, normalizeTargetLanguage, targetLanguageName } from '../lib/languages';
@@ -493,7 +493,7 @@ export function Settings({ initialPage, settings, onChange, onUpdateOverlay, onR
     else navRef.current?.querySelector<HTMLButtonElement>('[aria-current="page"]')?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (document.querySelector('.confirm-backdrop')) return;
-      if (e.key === 'Escape') { e.preventDefault(); if(languagePageRef.current)languageBackRef.current();else closeRef.current(); }
+      if (e.key === 'Escape' && !e.defaultPrevented && !e.isComposing) { e.preventDefault(); if(languagePageRef.current)languageBackRef.current();else closeRef.current(); }
       if (e.key === 'Tab') {
         const visible = Array.from(panel.current?.querySelectorAll<HTMLElement>('button:not(:disabled),input:not(:disabled),select:not(:disabled),summary') ?? [])
           .filter(el => el.tabIndex>=0 && el.getClientRects().length && !el.closest('[hidden]'));
@@ -560,8 +560,8 @@ export function Settings({ initialPage, settings, onChange, onUpdateOverlay, onR
   };
 
   const uiPreference=getUiLocalePreference();
-  const uiChoices:LanguageChoice[]=[{id:'system',label:t("跟随系统语言")},...sortLanguages(UI_LOCALES.map(([id,label])=>({id,label,lang:id,region:languageFlag(id)})))];
-  const targetChoices:LanguageChoice[]=[...sortLanguages(TARGET_LANGUAGES).map(l=>({id:l.id,label:l.label,lang:l.id,region:languageFlag(l.id,l.region)})),{id:'__custom__',label:t("其他语言…")}];
+  const uiChoices:LanguageChoice[]=[{id:'system',label:t("跟随系统语言")},...sortLanguages(UI_LOCALES.map(([id,label])=>{const l=TARGET_LANGUAGES.find(x=>x.id===id);return {id,label,lang:id,region:languageFlag(id),nativeName:l?.nativeName,englishName:l?.englishName,aliases:l?.aliases};}))];
+  const targetChoices:LanguageChoice[]=[...sortLanguages(TARGET_LANGUAGES).map(l=>({id:l.id,label:l.label,lang:l.id,region:languageFlag(l.id,l.region),nativeName:l.nativeName,englishName:l.englishName,aliases:l.aliases,searchRegion:l.region})),{id:'__custom__',label:t("其他语言…")}];
   const chooseTarget=(id:string)=>{
     setCustomError(false);
     if(id==='__custom__'){
@@ -614,7 +614,7 @@ export function Settings({ initialPage, settings, onChange, onUpdateOverlay, onR
               {service&&page==='api'&&<p>{service==='asr'?t("上传音频前逐首确认。"):t("仅发送歌词文本，保留时间轴。")}</p>}
             </div>
             {languagePage?<LanguagePicker label={languagePage==='ui'?t("界面语言"):t("目标语言")}
-              choices={languagePage==='ui'?uiChoices:targetChoices}
+              locale={getUiLocale()} choices={languagePage==='ui'?uiChoices:targetChoices}
               selected={languagePage==='ui'?uiPreference:custom?'__custom__':settings.targetLang}
               onSelect={languagePage==='ui'?id=>setUiLocalePreference(id):chooseTarget}/>:<>
             {page==='playback'&&<PlaybackPreferences settings={settings} onChange={onChange}/>}

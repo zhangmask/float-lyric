@@ -504,5 +504,8 @@
   "空格": "Space",
   "请输入有效的语言名称（最多 64 个字符）": "Maglagay ng wastong pangalan ng wika (hanggang 64 na character)",
   "返回显示与动效": "Bumalik sa display at galaw",
-  "返回歌词": "Bumalik sa liriko"
+  "返回歌词": "Bumalik sa liriko",
+  "搜索语言": "Maghanap ng wika",
+  "清除搜索": "I-clear ang paghahanap",
+  "未找到匹配的语言": "Walang katugmang wika"
 }

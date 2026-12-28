@@ -504,5 +504,8 @@
   "空格": "Ruang",
   "请输入有效的语言名称（最多 64 个字符）": "Masukkan nama bahasa yang sah (maks. 64 aksara)",
   "返回显示与动效": "Kembali ke paparan dan animasi",
-  "返回歌词": "Kembali ke lirik"
+  "返回歌词": "Kembali ke lirik",
+  "搜索语言": "Cari bahasa",
+  "清除搜索": "Kosongkan carian",
+  "未找到匹配的语言": "Tiada bahasa yang sepadan"
 }

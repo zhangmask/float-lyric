@@ -504,5 +504,8 @@
   "空格": "Espace",
   "请输入有效的语言名称（最多 64 个字符）": "Saisissez un nom de langue valide (64 caractères maximum)",
   "返回显示与动效": "Retour à affichage et effets",
-  "返回歌词": "Retour aux paroles"
+  "返回歌词": "Retour aux paroles",
+  "搜索语言": "Rechercher une langue",
+  "清除搜索": "Effacer la recherche",
+  "未找到匹配的语言": "Aucune langue correspondante"
 }
