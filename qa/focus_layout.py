@@ -43,7 +43,7 @@ def main():
             expect(pg.get_by_role('textbox',name='自定义目标语言')).to_be_focused()
             pg.get_by_role('textbox',name='自定义目标语言').fill('Wolof');pg.get_by_role('textbox',name='自定义目标语言').press('Enter')
             btn('关闭设置').click();expect(pg.locator('.language-link bdi')).to_have_text('Wolof')
-            btn('设置').click();expect(btn('播放')).to_be_focused();btn('歌词').click();pg.locator('#target-lang').select_option('العربية')
+            btn('设置').click();expect(pg.get_by_role('dialog',name='设置').get_by_role('button',name='播放',exact=True)).to_be_focused();btn('歌词').click();pg.locator('#target-lang').select_option('العربية')
             def go_page(name):
                 if w<=620 and btn('返回设置分类').is_visible(): btn('返回设置分类').click()
                 btn(name).click()

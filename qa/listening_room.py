@@ -34,7 +34,7 @@ def main():
         pg = ctx.new_page(); pg.on('pageerror', lambda e: errors.append(str(e))); pg.goto(url)
         btn = lambda name: pg.get_by_role('button', name=name, exact=True)
         btn('设置').click()
-        expect(btn('播放')).to_be_focused(); btn('歌词').click()
+        expect(pg.get_by_role('dialog',name='设置').get_by_role('button',name='播放',exact=True)).to_be_focused(); btn('歌词').click()
         expect(pg.locator('#target-lang')).to_be_visible()
         assert pg.locator('#asr-provider').count() == 0
         pg.screenshot(path=str(args.out/'preferences.png'))
