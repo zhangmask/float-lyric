@@ -59,6 +59,7 @@ export function sourceKind(src: string): SourceKind {
 export function sourceShort(src: string): string {
   if (!src) return '未知来源';
   if (src === 'lrclib') return 'LRCLIB';
+  if (src === 'asr:audioshake') return '歌词识别';
   if (src.startsWith('asr:')) return '语音识别';
   if (src.startsWith('import:')) return '导入字幕';
   if (src === 'manual') return '手动整理';
@@ -68,6 +69,7 @@ export function sourceShort(src: string): string {
 export function sourceLabel(src: string): string {
   if (!src) return '未知来源';
   if (src === 'lrclib') return 'LRCLIB 歌词库';
+  if (src === 'asr:audioshake') return '歌词识别 · AudioShake';
   if (src.startsWith('asr:')) return `语音识别 · ${src.slice(4)}`;
   if (src.startsWith('import:')) return `导入 · ${src.slice(7).toUpperCase()}`;
   if (src === 'manual') return '手动整理';

@@ -1,0 +1,47 @@
+/* A music player is an instrument, not equally loud buttons. Seek first;
+   familiar primary symbols; paired secondary controls; restrained width. */
+.folio-player .folio-deck {background:transparent}
+.folio-player .folio-deck-inner {width:min(100%,500px);margin-inline:auto;padding:5px 0 12px;border:0;display:flex;flex-direction:column;align-items:stretch;gap:0}
+.folio-player .folio-control-row,.folio-player .folio-seek-row {width:100%}
+.folio-player .folio-control-row {display:grid;grid-template-columns:42px minmax(0,1fr) 42px;gap:4px;min-height:56px;align-items:center}
+.folio-player .folio-transport {display:grid;grid-template-columns:42px 48px 56px 48px 42px;gap:8px;justify-content:center;justify-items:center;align-items:center;grid-column:2;grid-row:1}
+.folio-player .folio-aux {display:contents}
+.folio-player .folio-control-row :is(.folio-step,.folio-play,.folio-speed,.folio-volume-button) {background:transparent;color:var(--type);border:0;box-shadow:none;width:44px;height:44px;min-width:0;border-radius:9px;display:grid;place-items:center;padding:0;cursor:pointer}
+.folio-player .folio-control-row .folio-play {width:56px;height:56px}
+.folio-player .folio-control-row .folio-play svg {width:35px;height:35px}
+.folio-player .folio-control-row .track-skip svg {width:27px;height:27px}
+.folio-player .folio-control-row .cue-skip svg {width:21px;height:21px}
+.folio-player .folio-control-row .cue-skip {color:var(--quiet);width:42px;height:42px}
+.folio-player .folio-control-row :is(.folio-step,.folio-play,.folio-speed,.folio-volume-button):hover:not(:disabled) {background:#e9e5dc;color:var(--type)}
+.folio-player .folio-control-row .folio-step:disabled {opacity:.32;cursor:default}
+.folio-player .folio-control-row :is(button,input):focus-visible {outline:2px solid var(--room-accent);outline-offset:1px}
+.folio-player .folio-control-row .folio-speed {grid-column:1;grid-row:1;justify-self:start;width:42px;height:42px;font:500 13px/1 var(--room-ui);color:var(--quiet)}
+.folio-player .folio-volume {grid-column:3;grid-row:1;justify-self:end;position:relative}
+.folio-player .folio-volume-button {width:42px;height:42px;color:var(--quiet)}
+.folio-player .folio-volume-button svg {width:19px;height:19px}
+.folio-player .folio-seek-row {display:grid;align-items:center;grid-template-columns:43px minmax(0,1fr) 43px;gap:9px;min-height:26px;font:500 12px/1 var(--room-ui);font-variant-numeric:tabular-nums;color:var(--quiet)}
+.folio-player .folio-seek-row .folio-clock-now {grid-column:1;grid-row:1;justify-self:start;color:var(--quiet)}
+.folio-player .folio-seek-row .folio-clock-end {grid-column:3;grid-row:1;justify-self:end}
+.folio-player .folio-seek-row .folio-range {grid-column:2;grid-row:1;width:100%;height:26px;min-height:26px}
+.folio-player .folio-range::-webkit-slider-runnable-track {height:4px;border:none;border-radius:8px;background:linear-gradient(to right,var(--disc) var(--p),#dfdad0 var(--p))}
+.folio-player .folio-range::-webkit-slider-thumb {appearance:none;width:10px;height:10px;border-radius:50%;background:var(--disc);margin-top:-3px;border:none;box-shadow:none}
+.folio-player .folio-range:hover::-webkit-slider-thumb,.folio-player .folio-range:focus-visible::-webkit-slider-thumb {width:13px;height:13px;margin-top:-4.5px}
+.folio-player .volume-popover {position:absolute;bottom:calc(100% + 4px);right:0;z-index:8;display:flex;align-items:center;gap:8px;width:186px;padding:9px 12px;border-radius:9px;background:#fffdf8;box-shadow:0 5px 24px #29251729,0 0 0 1px #312d2114}
+.folio-player .volume-popover input {appearance:none;width:100%;min-width:0;height:28px;cursor:pointer;background:transparent}
+.folio-player .volume-popover input::-webkit-slider-runnable-track {height:4px;border-radius:5px;background:linear-gradient(to right,var(--disc) var(--p),#dfdad0 var(--p))}
+.folio-player .volume-popover input::-webkit-slider-thumb {appearance:none;width:12px;height:12px;margin-top:-4px;background:var(--disc);border-radius:50%}
+.folio-player .volume-popover output {flex:none;font:500 11px var(--room-ui);color:var(--quiet);font-variant-numeric:tabular-nums}
+.pref-sheet .advanced[open] .advanced-model {display:none}
+@media(max-width:520px) {
+ .folio-player .folio-deck-inner {padding:3px 0 9px;max-width:360px}
+ .folio-player .folio-control-row {grid-template-columns:36px minmax(0,1fr) 36px;gap:0;min-height:48px}
+ .folio-player .folio-transport {grid-template-columns:35px 41px 48px 41px 35px;gap:3px}
+ .folio-player .folio-control-row :is(.folio-step,.folio-speed,.folio-volume-button) {width:36px;height:40px}
+ .folio-player .folio-control-row .track-skip {width:40px}
+ .folio-player .folio-control-row .folio-play {width:48px;height:48px}
+ .folio-player .folio-control-row .folio-play svg {width:31px;height:31px}
+ .folio-player .folio-control-row .track-skip svg {width:25px;height:25px}
+ .folio-player .folio-control-row .cue-skip svg {width:20px;height:20px}
+ .folio-player .folio-seek-row {grid-template-columns:39px minmax(0,1fr) 39px;gap:7px;font-size:11px;min-height:25px}
+ .folio-player .folio-seek-row .folio-range {height:25px;min-height:25px}
+}

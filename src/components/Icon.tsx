@@ -51,6 +51,9 @@ const PATHS: Record<string, ReactNode> = {
       <circle cx="4.8" cy="17" r="1.05" fill="currentColor" stroke="none" />
     </>
   ),
+  pane: <><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M10 4.5v15"/></>,
+  volume: <><path d="M3.8 9h4.5l5-4v14l-5-4H3.8z" fill="currentColor" stroke="none"/><path d="M16.2 8c2 2.3 2 5.7 0 8M19 5.5c3.3 3.7 3.3 9.3 0 13"/></>,
+  volumeOff: <><path d="M3.8 9h4.5l5-4v14l-5-4H3.8z" fill="currentColor" stroke="none"/><path d="M16 9l5 6m0-6-5 6"/></>,
   card: (
     <>
       <rect x="3.5" y="5" width="17" height="14" rx="3" />

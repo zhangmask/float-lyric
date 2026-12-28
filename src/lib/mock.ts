@@ -8,8 +8,21 @@ import type {
   SubtitleDoc,
 } from './types';
 import { DEFAULT_OVERLAY, DEFAULT_SETTINGS } from './types';
+import { findAsr, findTr } from './providers';
+import { boundedCueSource } from './subtitleTiming';
 
 const LS_KEY = 'floatlyric-mock-v2';
+function mockCredentialRef(ref: string, raw: string) {
+  // A masked demo key only; mimic native endpoint separation for route UI tests.
+  if (!raw?.trim()) return ref;
+  try {
+    const [kind, id] = ref.split(':');
+    const fallback=(kind==='asr'?findAsr(id):findTr(id)).baseUrl;
+    const effective=new URL(raw.trim()).href.replace(/\/$/,'');
+    if (fallback && effective===new URL(fallback).href.replace(/\/$/,'')) return ref;
+    return ref+":"+effective;
+  } catch { return ref+":"+raw.trim(); }
+}
 
 interface MockState {
   songs: SongView[];
@@ -193,10 +206,10 @@ function fmtSrt(ms: number): string {
 function exportContent(doc: SubtitleDoc, format: string): string {
   if (format === 'srt') {
     // Imported SRT uses explicit intervals, unlike start-only sources.
-    const visible = doc.source === 'import:srt'
+    const visible = boundedCueSource(doc.source)
       ? doc.lines.filter(l => !(l.end > l.t && l.end + doc.offsetMs <= 0))
       : doc.lines;
-    if (doc.source === 'import:srt' && !visible.length) {
+    if (boundedCueSource(doc.source) && !visible.length) {
       throw '时间偏移后没有可见字幕可以导出，请调整字幕偏移';
     }
     return visible
@@ -247,16 +260,16 @@ export async function runJob(
     onProgress?.({ id, stage, percent, message });
     await sleep(wait);
   };
-  await step('lookup', 8, '正在查询免费歌词库 LRCLIB…', 550);
+  await step('lookup', 8, '本机字幕检查完成（演示）', 150);
   let doc = st.subs[id];
   if (!doc || opts.forceAsr) {
-    await step('lookup', 14, '歌词库没有这首歌，改用识别服务', 450);
-    await step('asr', 32, '正在上传音频并识别（可能需要几十秒）…', 950);
+    await step('lookup', 14, '已确认使用识别服务（演示）', 120);
+    await step('asr', 32, '正在模拟识别，不发送音频…', 950);
     await step('asr', 62, '识别完成', 300);
     doc = jaDoc(id, song.title, song.artist, 'asr:elevenlabs');
   }
   await step('save', 72, '原文已缓存', 280);
-  if (!opts.skipTranslate) {
+  if (st.settings.autoTranslate && !opts.skipTranslate) {
     await step('translate', 84, '正在翻译歌词…', 850);
   }
   await step('save', 100, '已缓存', 220);
@@ -350,29 +363,36 @@ export async function invoke(cmd: string, rawArgs?: Record<string, unknown>): Pr
       browserDownload(name, exportContent(doc, String(args.format ?? 'lrc')));
       return path;
     }
+    case 'discover_subtitle': return st.subs[args.id] ?? null;
     case 'translate_subtitle': {
       const doc = st.subs[args.id];
       if (!doc) throw '这首歌还没有字幕，请先识别或导入字幕';
       await sleep(600);
-      return { subtitle: doc, warning: null } satisfies PipelineResult;
+      // Browser preview only; never present these placeholders as real translations.
+      const preview = { ...doc, targetLang: st.settings.targetLang, translator: '本地演示',
+        lines: doc.lines.map((line, i) => line.text.trim() && (args.replace || !line.translation.trim())
+          ? { ...line, translation: `[演示 · ${st.settings.targetLang} · ${i + 1}]` } : line) };
+      st.subs[args.id] = preview;
+      refreshView(st); save(st);
+      return { subtitle: preview, warning: null } satisfies PipelineResult;
     }
     case 'api_key_status':
-      return st.keys[args.keyRef] ?? { hasKey: false, masked: '' };
+      return st.keys[mockCredentialRef(String(args.keyRef), String(args.baseUrl ?? ""))] ?? { hasKey: false, masked: '' };
     case 'api_key_set': {
       const key = String(args.key ?? '').trim();
       if (key.length < 6) throw 'Key 太短，请检查是否复制完整';
       const status: KeyStatus = { hasKey: true, masked: '••••••' + key.slice(-4) };
-      st.keys[args.keyRef] = status;
+      st.keys[mockCredentialRef(String(args.keyRef), String(args.baseUrl ?? ""))] = status;
       save(st);
       return status;
     }
     case 'api_key_delete':
-      delete st.keys[args.keyRef];
+      delete st.keys[mockCredentialRef(String(args.keyRef), String(args.baseUrl ?? ""))];
       save(st);
       return { hasKey: false, masked: '' };
     case 'test_connection': {
-      const status = st.keys[args.keyRef];
-      if (!status?.hasKey) throw '还没有填写这个服务商的 API Key';
+      const status = st.keys[mockCredentialRef(String(args.keyRef), String(args.baseUrl ?? ""))];
+      if (!status?.hasKey && !(args.provider==='custom' && String(args.baseUrl??'').trim())) throw '还没有填写这个服务商的 API Key';
       await sleep(650);
       return args.kind === 'asr' ? '连接成功（模拟）' : '连接成功（模型回复：OK）';
     }

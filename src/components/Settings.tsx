@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { KeyStatus, OverlaySettings, Settings as SettingsType } from '../lib/types';
 import { TARGET_LANGS } from '../lib/types';
 import { apiKeyDelete, apiKeySet, apiKeyStatus, testConnection } from '../lib/api';
@@ -8,7 +8,14 @@ import { Confirm } from './Confirm';
 
 type Notify = (text: string, kind?: 'info' | 'error') => void;
 
+type Page = 'listening' | 'api' | 'appearance';
+export type SettingsPage = Page | 'asr' | 'translate' | 'custom-language';
+const sections: ReadonlyArray<[Page, string, 'lyrics' | 'key' | 'sliders']> = [
+  ['listening', '歌词翻译', 'lyrics'], ['api', '服务连接', 'key'], ['appearance', '显示与动效', 'sliders'],
+];
+
 interface Props {
+  initialPage: SettingsPage;
   settings: SettingsType;
   onChange: (patch: Partial<SettingsType>) => void;
   onUpdateOverlay: (patch: Partial<OverlaySettings>) => void;
@@ -18,12 +25,14 @@ interface Props {
 
 function KeyInput({
   keyRef,
+  baseUrl,
   hint,
   notify,
   onStatus,
   optional,
 }: {
   keyRef: string;
+  baseUrl: string;
   hint: string;
   notify: Notify;
   onStatus: (hasKey: boolean) => void;
@@ -41,7 +50,7 @@ function KeyInput({
     setStatus(null);
     setEditing(false);
     setValue('');
-    apiKeyStatus(keyRef)
+    apiKeyStatus(keyRef, baseUrl)
       .then((s) => {
         if (alive) {
           setStatus(s);
@@ -58,14 +67,14 @@ function KeyInput({
       alive = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [keyRef]);
+  }, [keyRef,baseUrl]);
 
   const save = async () => {
     const k = value.trim();
     if (!k && !optional) return;
     setBusy(true);
     try {
-      const s = k ? await apiKeySet(keyRef, k) : await apiKeyDelete(keyRef);
+      const s = k ? await apiKeySet(keyRef, k, baseUrl) : await apiKeyDelete(keyRef, baseUrl);
       setStatus(s);
       onStatus(s.hasKey);
       setEditing(false);
@@ -81,7 +90,7 @@ function KeyInput({
   const remove = async () => {
     setConfirmDelete(false);
     try {
-      const s = await apiKeyDelete(keyRef);
+      const s = await apiKeyDelete(keyRef, baseUrl);
       setStatus(s);
       onStatus(s.hasKey);
       setEditing(true);
@@ -93,7 +102,7 @@ function KeyInput({
 
   return (
     <div className="field">
-      <label className="field-label">API Key</label>
+      <label className="field-label" htmlFor={`key-${keyRef}`} title="密钥仅保存在本机系统凭据库，绑定当前服务地址；地址变更时须重新配置。">API Key</label>
       <div className="field-ctl">
         {status?.hasKey && !editing ? (
           <div className="key-saved">
@@ -112,24 +121,15 @@ function KeyInput({
               删除
             </button>
           </div>
-        ) : optional && !editing ? (
-          <div className="key-saved">
-            <span className="key-none" title="本地或自建服务通常不需要 Key；直接使用接口地址即可">
-              无需 Key
-            </span>
-            <span className="spacer" />
-            <button className="btn sm" onClick={() => setEditing(true)} title="如果服务要求 Key，可在这里填写">
-              填写 Key
-            </button>
-          </div>
         ) : (
           <div className="key-edit">
             <input
+              id={`key-${keyRef}`}
               className="input mono"
               type="password"
               autoComplete="off"
               spellCheck={false}
-              placeholder={optional ? '本地服务无需 Key，可留空' : '粘贴 API Key'}
+              placeholder={optional?'可选':'粘贴 API Key'}
               aria-label="API Key"
               title={hint}
               value={value}
@@ -141,13 +141,13 @@ function KeyInput({
             <button
               className="btn sm primary"
               onClick={save}
-              disabled={busy || (!value.trim() && !optional)}
+              disabled={busy || !value.trim()}
               title={`保存到系统凭据库（${hint}）`}
             >
               {busy ? <Icon name="spinner" size={14} className="spin" /> : null}
               保存
             </button>
-            {(status?.hasKey || optional) && (
+            {status?.hasKey && (
               <button
                 className="btn sm"
                 onClick={() => {
@@ -177,8 +177,6 @@ function KeyInput({
 
 interface SectionProps {
   kind: 'asr' | 'translate';
-  title: string;
-  subtitle: string;
   providers: ProviderPreset[];
   preset: ProviderPreset;
   model: string;
@@ -191,8 +189,6 @@ interface SectionProps {
 
 function ProviderSection({
   kind,
-  title,
-  subtitle,
   providers,
   preset,
   model,
@@ -202,23 +198,28 @@ function ProviderSection({
   notify,
 }: SectionProps) {
   const keyRef = `${kind === 'asr' ? 'asr' : 'tr'}:${preset.id}`;
-  const optional = preset.id === 'custom';
+  const optional=preset.id==='custom';
+  const format=kind==='translate'?'OpenAI Chat Completions':preset.id==='audioshake'?'AudioShake 原生歌词 Alignment Tasks':preset.id==='elevenlabs'?'ElevenLabs 原生 Speech to Text':preset.id==='gemini'?'Gemini 原生 generateContent':'OpenAI 兼容 Audio Transcriptions';
   const [testing, setTesting] = useState(false);
   const [result, setResult] = useState<{ ok: boolean; msg: string } | null>(null);
   const [hasKey, setHasKey] = useState(false);
+  const route = [preset.id, baseUrl, model, hasKey].join('\u001f');
+  const routeRef = useRef(route);
+  routeRef.current = route;
 
   useEffect(() => {
     setResult(null);
-  }, [preset.id]);
+  }, [preset.id, model, baseUrl, hasKey]);
+  useEffect(() => {setHasKey(false);}, [keyRef,baseUrl]);
 
   const test = async () => {
     setTesting(true);
     setResult(null);
     try {
       const msg = await testConnection(kind, preset.id, baseUrl, model, keyRef);
-      setResult({ ok: true, msg });
+      if (routeRef.current === route) setResult({ ok: true, msg });
     } catch (e) {
-      setResult({ ok: false, msg: String(e) });
+      if (routeRef.current === route) setResult({ ok: false, msg: String(e) });
     } finally {
       setTesting(false);
     }
@@ -226,10 +227,7 @@ function ProviderSection({
 
   return (
     <section className="settings-section">
-      <div className="sec-head">
-        <h3>{title}</h3>
-        <p className="sec-desc">{subtitle}</p>
-      </div>
+
 
       <div className="field">
         <label className="field-label" htmlFor={`${kind}-provider`}>
@@ -241,7 +239,7 @@ function ProviderSection({
               id={`${kind}-provider`}
               className="input select"
               value={preset.id}
-              title={`${preset.desc}（${preset.price}）`}
+              title={preset.name}
               onChange={(e) => {
                 const p = providers.find((x) => x.id === e.target.value);
                 if (p && p.id !== preset.id) {
@@ -251,19 +249,30 @@ function ProviderSection({
             >
               {providers.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.name}
-                  {p.tag ? ` · ${p.tag}` : ''}
+                  {kind==='asr'&&(p.id==='audioshake'||p.id==='elevenlabs'||p.id==='gemini')?`${p.name} · 原生接口`:p.name}
+
                 </option>
               ))}
             </select>
             <Icon name="chevronDown" size={14} className="select-chev" />
           </div>
-          <div className="field-hint" title={preset.desc}>
-            {preset.price}
-          </div>
         </div>
       </div>
 
+      <KeyInput
+        key={keyRef+":"+baseUrl}
+        keyRef={keyRef}
+        baseUrl={baseUrl}
+        hint={preset.keyHint}
+        optional={optional}
+        notify={notify}
+        onStatus={setHasKey}
+      />
+
+      {!hasKey&&!optional&&<p className="provider-note">密钥按接口地址独立保存。旧版升级或更换地址后需重新填写一次。</p>}
+      <details className="advanced" key={preset.id} open={optional||!!baseUrl?true:undefined}>
+        <summary>模型与接口地址{!optional&&<span className="advanced-model">{model}</span>}</summary>
+      <div className="field"><span className="field-label">API 协议</span><span className="field-value">{format}</span></div>
       <div className="field">
         <label className="field-label" htmlFor={`${kind}-model`}>
           模型
@@ -291,7 +300,7 @@ function ProviderSection({
         </div>
       </div>
 
-      {kind === 'asr' && optional && (
+      {kind === 'asr' && (optional || preset.id === 'audioshake') && (
         <div className="field">
           <label className="field-label" htmlFor="asr-language">
             语言
@@ -313,23 +322,11 @@ function ProviderSection({
               </select>
               <Icon name="chevronDown" size={14} className="select-chev" />
             </div>
-            <div className="field-hint">长前奏或方言歌曲建议手动指定</div>
           </div>
         </div>
       )}
 
-      <KeyInput
-        key={keyRef}
-        keyRef={keyRef}
-        hint={preset.keyHint}
-        optional={optional}
-        notify={notify}
-        onStatus={setHasKey}
-      />
-
-      <details className="advanced" open={!!baseUrl ? true : undefined}>
-        <summary>自定义接口地址</summary>
-        <div className="adv-body">
+        <div className="field"><label className="field-label" htmlFor={`${kind}-base`}>接口地址</label><div className="field-ctl">
           <input
             id={`${kind}-base`}
             key={`${preset.id}-base`}
@@ -344,22 +341,17 @@ function ProviderSection({
               if (v !== baseUrl) onChange({ baseUrl: v });
             }}
           />
-          <div className="adv-note">
-            {optional
-              ? '填本地或自建服务的地址，例如 http://127.0.0.1:8123/v1。'
-              : `留空使用官方地址${preset.baseUrl ? `（${preset.baseUrl}）` : ''}，仅在走中转或本地网关时填写。`}
-          </div>
-        </div>
+        </div></div>
       </details>
 
-      <div className="field">
-        <span className="field-label">连接测试</span>
+      {kind==='asr'&&<p className="provider-note">{preset.id==='audioshake' ? '歌曲歌词专用：alignment 返回同步歌词。按分钟向上取整消耗积分，使用自己的账号。' : '歌声识别、时间戳能力依模型而异；连接测试不等于识别精度测试。'}</p>}
+      <div className="field service-test"><span aria-hidden="true" />
         <div className="field-ctl">
           <div className="test-row">
             <button
               className="btn sm"
               onClick={test}
-              disabled={testing || (!hasKey && !optional)}
+              disabled={testing||(!hasKey&&!optional)||(optional&&!baseUrl.trim())||(kind==='translate'&&!model.trim())}
               title={
                 hasKey || optional
                   ? '向当前服务商发一次最小请求，验证 Key 与地址是否可用'
@@ -369,6 +361,7 @@ function ProviderSection({
               {testing ? <Icon name="spinner" size={13} className="spin" /> : <Icon name="zap" size={13} />}
               {testing ? '测试中…' : '测试连接'}
             </button>
+            {kind==='translate'&&<small className="fee-note">可能计费</small>}
             {result && (
               <span className={`test-result ${result.ok ? 'ok' : 'err'}`}>
                 <Icon name={result.ok ? 'check' : 'x'} size={13} />
@@ -390,7 +383,42 @@ function ProviderSection({
   );
 }
 
-export function Settings({ settings, onChange, onUpdateOverlay, onClose, notify }: Props) {
+export function Settings({ initialPage, settings, onChange, onUpdateOverlay, onClose, notify }: Props) {
+  const [page, setPage] = useState<Page>(initialPage === 'asr' || initialPage === 'translate' ? 'api' : initialPage === 'custom-language' ? 'listening' : initialPage);
+  const [service, setService] = useState<'asr'|'translate'|null>(initialPage === 'asr' || initialPage === 'translate' ? initialPage : null);
+  const [custom, setCustom] = useState(initialPage === 'custom-language' || !TARGET_LANGS.includes(settings.targetLang));
+  const [serviceStatus, setServiceStatus] = useState<Record<string, string>>({});
+  const content = useRef<HTMLDivElement>(null);
+  const openPage = (next: Page) => { setPage(next); setService(null); };
+  const openService = (next: 'asr'|'translate'|null) => {
+    const previous = service;
+    setService(next);
+    requestAnimationFrame(() => {
+      if (next) content.current?.querySelector<HTMLButtonElement>('.service-back')?.focus();
+      else content.current?.querySelector<HTMLButtonElement>(`[data-service="${previous}"]`)?.focus();
+    });
+  };
+  useEffect(() => {
+    if (page !== 'api' || service) return;
+    let active = true;
+    const entries = [['asr', settings.asrProvider, settings.asrBaseUrl], ['tr', settings.translateProvider, settings.translateBaseUrl]];
+    setServiceStatus({});
+    for (const [kind, id, base] of entries) {
+      apiKeyStatus(`${kind}:${id}`,base).then(result => {
+        if (active) setServiceStatus(prev => ({...prev, [kind]: result.hasKey ? '已存密钥' : id === 'custom' && base.trim() ? '已填地址' : '待配置'}));
+      }).catch(() => { if (active) setServiceStatus(prev => ({...prev,[kind]:'状态未知'})); });
+    }
+    return () => { active = false; };
+  }, [page, service, settings.asrProvider, settings.asrBaseUrl, settings.translateProvider, settings.translateBaseUrl]);
+  const [draft, setDraft] = useState(initialPage === 'custom-language' ? '' : settings.targetLang);
+  const panel = useRef<HTMLDivElement>(null);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+  const applyCustom = () => {
+    const value = draft.trim();
+    if (value && value !== settings.targetLang) onChange({targetLang: value});
+    else if (!value) setDraft(settings.targetLang);
+  };
   const asrPreset = findAsr(settings.asrProvider);
   const trPreset = findTr(settings.translateProvider);
   const ov = settings.overlay;
@@ -402,12 +430,24 @@ export function Settings({ settings, onChange, onUpdateOverlay, onClose, notify 
   }, [ov.opacity]);
 
   useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null;
+    if (initialPage === 'custom-language') panel.current?.querySelector<HTMLInputElement>('.custom-language')?.focus();
+    else if (initialPage === 'asr' || initialPage === 'translate') panel.current?.querySelector<HTMLSelectElement>(`#${initialPage}-provider`)?.focus();
+    else panel.current?.querySelector<HTMLButtonElement>('.pref-nav [aria-current="page"]')?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !document.querySelector('.confirm-backdrop')) onClose();
+      if (document.querySelector('.confirm-backdrop')) return;
+      if (e.key === 'Escape') { e.preventDefault(); closeRef.current(); }
+      if (e.key === 'Tab') {
+        const visible = Array.from(panel.current?.querySelectorAll<HTMLElement>('button:not(:disabled),input:not(:disabled),select:not(:disabled),summary') ?? [])
+          .filter(el => el.getClientRects().length && !el.closest('[hidden]'));
+        const first = visible[0], last = visible.at(-1);
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
+      }
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+    return () => { window.removeEventListener('keydown', onKey); if (opener?.isConnected) opener.focus(); };
+  }, []);
 
   const asrChange = (patch: { provider?: string; model?: string; baseUrl?: string; language?: string }) => {
     onChange({
@@ -425,15 +465,11 @@ export function Settings({ settings, onChange, onUpdateOverlay, onClose, notify 
     });
   };
 
-  const langOptions = TARGET_LANGS.includes(settings.targetLang)
-    ? TARGET_LANGS
-    : [settings.targetLang, ...TARGET_LANGS];
-
   const fontSizeOptions: [string, string][] = [
-    ['s', 'S'],
-    ['m', 'M'],
-    ['l', 'L'],
-    ['xl', 'XL'],
+    ['s', '小'],
+    ['m', '中'],
+    ['l', '大'],
+    ['xl', '特大'],
   ];
   const showOptions: [string, string][] = [
     ['bilingual', '双语'],
@@ -469,19 +505,35 @@ export function Settings({ settings, onChange, onUpdateOverlay, onClose, notify 
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="modal" role="dialog" aria-modal="true" aria-label="设置">
-        <div className="modal-head">
-          <h2>设置</h2>
-          <button className="icon-btn" onClick={onClose} title="关闭（Esc）" aria-label="关闭设置">
-            <Icon name="x" size={18} />
-          </button>
-        </div>
+      <div ref={panel} className="modal pref-sheet" role="dialog" aria-modal="true" aria-label="设置">
+        <header className="pref-titlebar"><h2>设置</h2><button className="quiet-close" onClick={onClose} title="关闭（Esc）" aria-label="关闭设置"><Icon name="x" size={17}/></button></header>
+        <div className="pref-layout">
+        <nav className="pref-nav" aria-label="设置分类">{sections.map(([id,label,icon]) => <button key={id} type="button" aria-current={id === page ? 'page' : undefined} onClick={() => openPage(id)}><Icon name={icon} size={16}/><span>{label}</span></button>)}</nav>
+        <div className="modal-body pref-content" ref={content} key={page + (service || '')}>
+          <div className="pane-heading">
+            {page === 'api' && service && <button className="service-back" onClick={() => openService(null)}><Icon name="chevronLeft" size={13}/>服务连接</button>}
+            <h3>{page === 'api' && service ? (service === 'asr' ? '歌词识别' : '歌词翻译') : sections.find(([id]) => id === page)?.[1]}</h3>
+            {service&&page==='api'&&<p>{service==='asr'?'上传音频前逐首确认。':'仅发送歌词文本，保留时间轴。'}</p>}
+          </div>
+          {page === 'api' && <>
+          {!service && <div className="service-list">{([
+            ['translate', '歌词翻译', trPreset.name, serviceStatus.tr, 'globe'],
+            ['asr', '歌词识别', asrPreset.name, serviceStatus.asr, 'mic'],
+          ] as const).map(([id,label,provider,status,icon]) => <button key={id} data-service={id} className="service-link" onClick={() => openService(id)}><Icon name={icon} size={19}/><span><strong>{label}</strong><small>{id==='asr'?'歌声 → 带时间戳的原文':'原文 → 目标语言译文'}</small></span><span className="service-value"><small>{provider}</small><em>{status||'读取中…'}</em></span><Icon name="chevronRight" size={15}/></button>)}</div>}
+          {service === 'translate' &&           <ProviderSection
+            kind="translate"
+            providers={TR_PROVIDERS}
+            preset={trPreset}
+            model={settings.translateModel}
+            baseUrl={settings.translateBaseUrl}
+            onChange={trChange}
+            notify={notify}
+          />
 
-        <div className="modal-body">
+          }
+          {service === 'asr' &&
           <ProviderSection
             kind="asr"
-            title="识别服务"
-            subtitle="没有现成歌词时，把音频听写成带时间戳的原文"
             providers={ASR_PROVIDERS}
             preset={asrPreset}
             model={settings.asrModel}
@@ -491,24 +543,10 @@ export function Settings({ settings, onChange, onUpdateOverlay, onClose, notify 
             notify={notify}
           />
 
-          <ProviderSection
-            kind="translate"
-            title="翻译服务"
-            subtitle="把原文逐行翻译成目标语言"
-            providers={TR_PROVIDERS}
-            preset={trPreset}
-            model={settings.translateModel}
-            baseUrl={settings.translateBaseUrl}
-            onChange={trChange}
-            notify={notify}
-          />
-
+          }
+          </>}
+          {page === 'listening' && <>
           <section className="settings-section">
-            <div className="sec-head">
-              <h3>流程</h3>
-              <p className="sec-desc">歌词获取与翻译的默认行为</p>
-            </div>
-
             <div className="field">
               <label className="field-label" htmlFor="target-lang">
                 目标语言
@@ -518,87 +556,48 @@ export function Settings({ settings, onChange, onUpdateOverlay, onClose, notify 
                   <select
                     id="target-lang"
                     className="input select"
-                    value={settings.targetLang}
+                    value={custom ? '__custom__' : settings.targetLang}
                     title="译文翻成哪种语言"
-                    onChange={(e) => onChange({ targetLang: e.target.value })}
+                    onChange={(e) => {
+                      if (e.target.value === '__custom__') { setCustom(true); setDraft(''); }
+                      else { setCustom(false); setDraft(e.target.value); onChange({ targetLang: e.target.value }); }
+                    }}
                   >
-                    {langOptions.map((l) => (
-                      <option key={l} value={l}>
+                    {TARGET_LANGS.map((l) => (
+                      <option key={l} value={l} dir="auto">
                         {l}
                       </option>
                     ))}
+                  <option value="__custom__">其他语言…</option>
                   </select>
                   <Icon name="chevronDown" size={14} className="select-chev" />
                 </div>
+                {custom && <input className="input custom-language" aria-label="自定义目标语言" placeholder="输入语言名称，如 Wolof" dir="auto" maxLength={64} value={draft} onChange={e => setDraft(e.target.value)} onBlur={applyCustom} onKeyDown={e => { if(e.key === 'Enter') e.currentTarget.blur(); }} />}
+
               </div>
             </div>
 
-            <div className="row">
-              <div className="row-text">
-                <div className="row-label">优先查 LRCLIB 歌词库</div>
-                <div className="row-desc">免费同步歌词，未命中再用识别服务</div>
-              </div>
-              <button
-                role="switch"
-                aria-checked={settings.useLrclib}
-                aria-label="优先查 LRCLIB 歌词库"
-                className={`switch ${settings.useLrclib ? 'on' : ''}`}
-                onClick={() => onChange({ useLrclib: !settings.useLrclib })}
-              />
-            </div>
 
             <div className="row">
               <div className="row-text">
-                <div className="row-label">生成字幕后自动翻译</div>
-                <div className="row-desc">关闭后只保存原文，可稍后在「⋯」里补全译文</div>
+                <div className="row-label">识别后翻译</div>
               </div>
               <button
                 role="switch"
                 aria-checked={settings.autoTranslate}
-                aria-label="生成字幕后自动翻译"
+                aria-label="识别后翻译"
                 className={`switch ${settings.autoTranslate ? 'on' : ''}`}
                 onClick={() => onChange({ autoTranslate: !settings.autoTranslate })}
               />
             </div>
           </section>
 
+          <p className="pref-footnote">联网识别或翻译前会询问。</p>
+          </>}
+          {page === 'appearance' && <>
           <section className="settings-section">
-            <div className="sec-head">
-              <h3>界面</h3>
-              <p className="sec-desc">动效与过渡</p>
-            </div>
+            <h4 className="pref-group-label">悬浮字幕</h4>
 
-            <div className="row">
-              <div className="row-text">
-                <div className="row-label">动效</div>
-                <div className="row-desc">系统关闭动画效果时，默认不播放过渡</div>
-              </div>
-              <div className="seg">
-                {motionOptions.map(([id, label]) => (
-                  <button
-                    key={id}
-                    className={motion === id ? 'active' : ''}
-                    title={
-                      id === 'system'
-                        ? '跟随系统的「动画效果」设置'
-                        : id === 'on'
-                          ? '始终播放按键、歌词与面板的过渡'
-                          : '关闭全部过渡'
-                    }
-                    onClick={() => onChange({ motion: id })}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </section>
-
-          <section className="settings-section">
-            <div className="sec-head">
-              <h3>悬浮字幕</h3>
-              <p className="sec-desc">也可以把鼠标移到悬浮窗上，用悬浮工具栏快速切换</p>
-            </div>
 
             <div className="row">
               <span className="row-label">字号</span>
@@ -606,7 +605,7 @@ export function Settings({ settings, onChange, onUpdateOverlay, onClose, notify 
                 {fontSizeOptions.map(([id, label]) => (
                   <button
                     key={id}
-                    className={ov.fontSize === id ? 'active' : ''}
+                    aria-pressed={ov.fontSize === id} className={ov.fontSize === id ? 'active' : ''}
                     title={`悬浮字幕字号：${label}`}
                     onClick={() => onUpdateOverlay({ fontSize: id })}
                   >
@@ -622,7 +621,7 @@ export function Settings({ settings, onChange, onUpdateOverlay, onClose, notify 
                 {showOptions.map(([id, label]) => (
                   <button
                     key={id}
-                    className={ov.show === id ? 'active' : ''}
+                    aria-pressed={ov.show === id} className={ov.show === id ? 'active' : ''}
                     title={`悬浮字幕显示：${label}`}
                     onClick={() => onUpdateOverlay({ show: id })}
                   >
@@ -638,7 +637,7 @@ export function Settings({ settings, onChange, onUpdateOverlay, onClose, notify 
                 {bgOptions.map(([id, label]) => (
                   <button
                     key={id}
-                    className={bg === id ? 'active' : ''}
+                    aria-pressed={bg === id} className={bg === id ? 'active' : ''}
                     title={
                       id === 'card'
                         ? '白色卡片背景，适合叠在任何窗口上'
@@ -654,7 +653,7 @@ export function Settings({ settings, onChange, onUpdateOverlay, onClose, notify 
               </div>
             </div>
 
-            <div className="row">
+            {bg !== 'text' && <div className="row">
               <span className="row-label">不透明度</span>
               <div className={`range-ctl ${bg === 'text' ? 'disabled' : ''}`} aria-disabled={bg === 'text'}>
                 <input
@@ -675,18 +674,36 @@ export function Settings({ settings, onChange, onUpdateOverlay, onClose, notify 
                 />
                 <span className="pct">{bg === 'text' ? '—' : `${opacityPct}%`}</span>
               </div>
-            </div>
+            </div>}
           </section>
 
-          <footer className="settings-foot">
-            <span>浮词 FloatLyric 0.1.0</span>
-            <span className="dot" />
-            <span>配置自动保存</span>
-            <span className="dot" />
-            <span>API Key 存于系统凭据库</span>
-            <span className="dot" />
-            <span>无后端 · 不代理请求</span>
-          </footer>
+          <section className="settings-section">
+            <div className="row">
+              <div className="row-text">
+                <div className="row-label">动效</div>
+              </div>
+              <div className="seg">
+                {motionOptions.map(([id, label]) => (
+                  <button
+                    key={id}
+                    aria-pressed={motion === id} className={motion === id ? 'active' : ''}
+                    title={
+                      id === 'system'
+                        ? '跟随系统的「动画效果」设置'
+                        : id === 'on'
+                          ? '始终播放按键、歌词与面板的过渡'
+                          : '关闭全部过渡'
+                    }
+                    onClick={() => onChange({ motion: id })}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </section>
+          </>}
+        </div>
         </div>
       </div>
     </div>

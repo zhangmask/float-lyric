@@ -137,5 +137,12 @@ export const TARGET_LANGS = [
   'Español',
   'Français',
   'Deutsch',
+  'العربية',
+  'Português',
+  'हिन्दी',
+  'Bahasa Indonesia',
+  'Türkçe',
+  'فارسی',
+  'Kiswahili',
   'Русский',
 ];

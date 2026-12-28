@@ -21,6 +21,7 @@
       if (cmd==='plugin:event|emit' && args.event==='subtitle:line') window.qaOverlayLines.push(args.payload);
       if (cmd.startsWith('plugin:event|')) return eventId++;
       if (cmd === 'get_settings') return state().settings;
+      if (cmd === 'save_settings') {const st=state();st.settings=structuredClone(args.settings);set(st);return st.settings;}
       if (cmd === 'list_songs') {if(window.qaBootGate) await window.qaBootGate; return state().songs;}
       if (cmd === 'get_subtitle') {
         if(window.qaReadGate) await window.qaReadGate;
@@ -30,10 +31,20 @@
       if (cmd === 'api_key_status') return { hasKey:false, masked:'' };
       if (cmd === 'get_song_artwork') {
         await wait(100);
-        if (args.id !== 'folio-1') return null;
+        if (window.qaUseDefaultArt || args.id !== 'folio-1') return null;
         const c = document.createElement('canvas'); c.width = c.height = 4;
         const ctx = c.getContext('2d'); ctx.fillStyle = '#26727a'; ctx.fillRect(0,0,4,4);
         return c.toDataURL('image/png');
+      }
+      if (cmd === 'discover_subtitle') {
+        (window.qaDiscoverIds ??= []).push(args.id);
+        if (window.qaDiscoveryError) throw Error('测试：本地字幕未读取完成');
+        if (!window.qaSidecar) return null;
+        const st=state(), d={...window.qaSidecar,hash:args.id};st.subs[args.id]=d;set(st);return d;
+      }
+      if (cmd === 'run_job' || cmd === 'translate_subtitle') {
+        (window.qaServiceCalls ??= []).push({cmd,args});
+        throw Error('测试：外部服务未调用');
       }
       if (cmd === 'delete_subtitle') {
         window.qaDeletingId = args.id;

@@ -1,4 +1,5 @@
 mod artwork;
+mod discovery;
 mod keys;
 mod lrc;
 mod meta;
@@ -6,6 +7,7 @@ mod models;
 mod pipeline;
 mod providers;
 mod storage;
+mod service_routes;
 
 use models::*;
 use std::collections::HashSet;
@@ -217,12 +219,32 @@ fn export_subtitle(
 // ---------------------------------------------------------------------------
 
 #[tauri::command]
+async fn discover_subtitle(app: AppHandle, id: String) -> Result<Option<SubtitleDoc>, String> {
+    let state = app.state::<AppState>();
+    let dir = state.data_dir.clone();
+    {
+        let mut running = state.running.lock().map_err(|_| "状态锁异常".to_string())?;
+        if !running.insert(id.clone()) { return Err("这首歌正在处理中，请稍候".into()); }
+    }
+    let track = id.clone();
+    let result = tauri::async_runtime::spawn_blocking(move || discovery::find(&dir, &track)).await
+        .map_err(|_| "本机字幕查找未完成".to_string()).and_then(|r| r);
+    if let Ok(mut running) = state.running.lock() { running.remove(&id); }
+    if matches!(result, Ok(Some(_))) { let _ = app.emit("library:updated", ()); }
+    result
+}
+
+#[tauri::command]
 async fn run_job(
     app: AppHandle,
     id: String,
     force_asr: Option<bool>,
     skip_translate: Option<bool>,
+    audio_confirmed: Option<bool>,
+    approved: Option<Settings>,
 ) -> Result<PipelineResult, String> {
+    let approved = approved.ok_or_else(|| "请确认当前服务".to_string())?;
+    if audio_confirmed != Some(true) { return Err("识别前须确认上传此音频及可能产生的费用".into()); }
     let dir = app.state::<AppState>().data_dir.clone();
     {
         let st = app.state::<AppState>();
@@ -238,6 +260,7 @@ async fn run_job(
         id.clone(),
         force_asr.unwrap_or(false),
         skip_translate.unwrap_or(false),
+        &approved,
     )
     .await;
     if let Ok(mut r) = app.state::<AppState>().running.lock() {
@@ -248,7 +271,9 @@ async fn run_job(
 }
 
 #[tauri::command]
-async fn translate_subtitle(app: AppHandle, id: String) -> Result<PipelineResult, String> {
+async fn translate_subtitle(app: AppHandle, id: String, replace: Option<bool>, text_confirmed: Option<bool>, approved: Option<Settings>) -> Result<PipelineResult, String> {
+    let approved = approved.ok_or_else(|| "请确认当前服务".to_string())?;
+    if text_confirmed != Some(true) { return Err("请先确认发送歌词文本及可能产生的费用".into()); }
     let dir = app.state::<AppState>().data_dir.clone();
     {
         let st = app.state::<AppState>();
@@ -258,7 +283,7 @@ async fn translate_subtitle(app: AppHandle, id: String) -> Result<PipelineResult
         }
         r.insert(id.clone());
     }
-    let res = pipeline::translate_existing(app.clone(), dir, id.clone()).await;
+    let res = pipeline::translate_existing(app.clone(), dir, id.clone(), replace.unwrap_or(false), &approved).await;
     if let Ok(mut r) = app.state::<AppState>().running.lock() {
         r.remove(&id);
     }
@@ -271,24 +296,27 @@ async fn translate_subtitle(app: AppHandle, id: String) -> Result<PipelineResult
 // ---------------------------------------------------------------------------
 
 #[tauri::command]
-fn api_key_status(key_ref: String) -> KeyStatus {
-    keys::status(&key_ref)
+fn api_key_status(key_ref: String, base_url: Option<String>) -> Result<KeyStatus,String> {
+    let scoped = service_routes::credential_ref(&key_ref, base_url.as_deref().unwrap_or(""))?;
+    Ok(keys::status(&scoped))
 }
 
 #[tauri::command]
-fn api_key_set(key_ref: String, key: String) -> Result<KeyStatus, String> {
+fn api_key_set(key_ref: String, key: String, base_url: Option<String>) -> Result<KeyStatus, String> {
     let k = key.trim();
     if k.is_empty() {
         return Err("Key 不能为空".into());
     }
-    keys::set_key(&key_ref, k)?;
-    Ok(keys::status(&key_ref))
+    let scoped = service_routes::credential_ref(&key_ref,base_url.as_deref().unwrap_or(""))?;
+    keys::set_key(&scoped, k)?;
+    Ok(keys::status(&scoped))
 }
 
 #[tauri::command]
-fn api_key_delete(key_ref: String) -> Result<KeyStatus, String> {
-    keys::delete_key(&key_ref)?;
-    Ok(keys::status(&key_ref))
+fn api_key_delete(key_ref: String, base_url: Option<String>) -> Result<KeyStatus, String> {
+    let scoped = service_routes::credential_ref(&key_ref,base_url.as_deref().unwrap_or(""))?;
+    keys::delete_key(&scoped)?;
+    Ok(keys::status(&scoped))
 }
 
 #[tauri::command]
@@ -299,20 +327,16 @@ async fn test_connection(
     model: String,
     key_ref: String,
 ) -> Result<String, String> {
-    let key = match keys::get_key(&key_ref) {
+    let namespace = match kind.as_str() { "asr" => "asr", "translate" => "tr", _ => return Err("未知的连接类型".into()) };
+    let expected = format!("{namespace}:{provider}");
+    if key_ref != expected { return Err("服务凭据不匹配".into()); }
+    let scoped = service_routes::credential_ref(&expected,&base_url)?;
+    let base = service_routes::effective_base(&provider,&base_url)?;
+    let key = match keys::get_key(&scoped) {
         Ok(k) => k,
-        // Local / self-hosted custom endpoints usually have no API key.
         Err(_) if provider == "custom" => String::new(),
         Err(e) => return Err(e),
     };
-    let base = if base_url.trim().is_empty() {
-        providers::provider_base(&provider).to_string()
-    } else {
-        base_url.trim().trim_end_matches('/').to_string()
-    };
-    if base.trim().is_empty() {
-        return Err("请填写接口地址（Base URL）".into());
-    }
     match kind.as_str() {
         "asr" => providers::test_asr(&provider, &base, &model, &key).await,
         "translate" => providers::test_llm(&provider, &base, &model, &key).await,
@@ -486,6 +510,7 @@ pub fn run() {
             save_subtitle,
             delete_subtitle,
             export_subtitle,
+            discover_subtitle,
             run_job,
             translate_subtitle,
             api_key_status,

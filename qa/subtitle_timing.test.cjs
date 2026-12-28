@@ -156,3 +156,15 @@ test('null and empty documents have no active or focus row', () => {
   assert.deepEqual(cueSelection(null,0),{activeIndex:-1,highlightIndex:-1,focusIndex:-1});
   assert.deepEqual(cueSelection({...source(),lines:[]},0),{activeIndex:-1,highlightIndex:-1,focusIndex:-1});
 });
+
+test('AudioShake line timings respect real end boundaries, gaps, and editing', () => {
+  const doc=source('asr:audioshake');
+  assert.equal(cueSelection(doc,2999).activeIndex,0);
+  assert.equal(cueSelection(doc,3000).activeIndex,-1);
+  assert.equal(cueSelection(doc,3500).highlightIndex,-1);
+  assert.equal(cueSelection(doc,4000).activeIndex,1);
+  assert.equal(cueSelection(doc,8115).activeIndex,-1);
+  const rows=editorRows(doc.lines);rows[0].translation='Updated';
+  assert.deepEqual(intervals(save(doc,rows)),intervals(doc.lines));
+  assert.deepEqual(intervals(save(doc,rows.filter((_,i)=>i!==1))),[[1000,3000],[8003,8115]]);
+});

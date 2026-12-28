@@ -13,3 +13,9 @@ src-tauri/gen/schemas/
 Thumbs.db
 .vscode/
 .idea/
+# Local regression harness outputs
+qa/native-discovery/target/
+qa/__pycache__/
+
+# Generated standalone discovery site
+/website/dist/

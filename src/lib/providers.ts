@@ -14,6 +14,16 @@ export interface ProviderPreset {
 
 export const ASR_PROVIDERS: ProviderPreset[] = [
   {
+    id: 'audioshake',
+    name: 'AudioShake · 歌词识别',
+    desc: '歌曲专用 alignment 接口，生成原文与词、句级时间戳；应用保存句级同步歌词。',
+    models: ['alignment'],
+    defaultModel: 'alignment',
+    price: '1 credit / 分钟，向上取整；以账号余额和服务商为准',
+    keyHint: 'AudioShake Dashboard → Settings → API Keys；使用自己的账号密钥，非内置免费额度',
+    baseUrl: 'https://api.audioshake.ai',
+  },
+  {
     id: 'elevenlabs',
     name: 'ElevenLabs',
     tag: '推荐',
@@ -59,16 +69,16 @@ export const ASR_PROVIDERS: ProviderPreset[] = [
   {
     id: 'openai',
     name: 'OpenAI',
-    desc: 'OpenAI 官方语音转写接口（verbose_json 分段）；支持 25MB 以内文件。',
-    models: ['gpt-4o-transcribe', 'whisper-1'],
-    defaultModel: 'gpt-4o-transcribe',
+    desc: 'whisper-1 旧版支持 verbose_json 时间戳；官方计划 2027-02-26 停止此模型。其他无时间戳模型暂不支持。',
+    models: ['whisper-1'],
+    defaultModel: 'whisper-1',
     price: '以 OpenAI 官网价格为准',
     keyHint: 'OpenAI Platform → API keys',
     baseUrl: 'https://api.openai.com/v1',
   },
   {
     id: 'custom',
-    name: '自定义（OpenAI 兼容）',
+    name: '自定义（OpenAI 音频转写兼容）',
     desc: '任何兼容 /audio/transcriptions 的服务：本地 Speaches / faster-whisper-server、whisper.cpp server、vLLM、FunASR，或云端 SiliconFlow、自建网关等。返回词级时间戳时自动按停顿断行。',
     models: ['whisper-large-v3-turbo', 'whisper-large-v3', 'Systran/faster-whisper-large-v3-turbo', 'FunAudioLLM/SenseVoiceSmall'],
     defaultModel: 'whisper-large-v3',
@@ -137,12 +147,12 @@ export const TR_PROVIDERS: ProviderPreset[] = [
   {
     id: 'deepseek',
     name: 'DeepSeek',
-    desc: 'DeepSeek-V4-Pro，横评 0.62 分，意译流畅但偶尔过度润色。',
-    models: ['deepseek-v4-pro', 'deepseek-chat'],
-    defaultModel: 'deepseek-v4-pro',
-    price: '按量计费，单曲几分钱',
-    keyHint: 'DeepSeek 开放平台 → API Key',
-    baseUrl: 'https://api.deepseek.com/v1',
+    desc: '官方 DeepSeek Flash / V4 Pro，歌词文本翻译使用非思考模式与有界输出。',
+    models: ['deepseek-flash', 'deepseek-v4-pro'],
+    defaultModel: 'deepseek-flash',
+    price: '按服务商官方价格与账号余额计费',
+    keyHint: 'DeepSeek 开放平台 → API keys',
+    baseUrl: 'https://api.deepseek.com',
   },
   {
     id: 'openrouter',
@@ -167,7 +177,7 @@ export const TR_PROVIDERS: ProviderPreset[] = [
   },
   {
     id: 'custom',
-    name: '自定义（OpenAI 兼容）',
+    name: '自定义（OpenAI Chat 兼容）',
     desc: '任何兼容 /chat/completions 的服务：本地 Ollama、LM Studio、vLLM，或 SiliconFlow、OneAPI 网关等。',
     models: ['qwen3:8b', 'llama3.3'],
     defaultModel: '',

@@ -27,3 +27,5 @@ lofty = "0.22"
 reqwest = { version = "0.12", default-features = false, features = ["json", "multipart", "rustls-tls"] }
 keyring = { version = "3", features = ["windows-native"] }
 base64 = "0.22"
+
+tokio = { version = "1", features = ["time"] }

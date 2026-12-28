@@ -1,8 +1,15 @@
 use crate::models::KeyStatus;
 
+// The release currently enables Windows Credential Manager only. Never
+// silently persist in keyring's non-persistent fallback on another OS.
+fn require_native_store() -> Result<(),String> {
+    if cfg!(target_os="windows") { Ok(()) } else { Err("此平台暂未集成原生安全凭据库".into()) }
+}
+
 const SERVICE: &str = "com.floatlyric.app";
 
 pub fn set_key(key_ref: &str, secret: &str) -> Result<(), String> {
+    require_native_store()?;
     let entry = keyring::Entry::new(SERVICE, key_ref)
         .map_err(|e| format!("系统凭据库初始化失败: {e}"))?;
     entry
@@ -11,6 +18,7 @@ pub fn set_key(key_ref: &str, secret: &str) -> Result<(), String> {
 }
 
 pub fn get_key(key_ref: &str) -> Result<String, String> {
+    require_native_store()?;
     let entry = keyring::Entry::new(SERVICE, key_ref)
         .map_err(|e| format!("系统凭据库初始化失败: {e}"))?;
     match entry.get_password() {
@@ -21,6 +29,7 @@ pub fn get_key(key_ref: &str) -> Result<String, String> {
 }
 
 pub fn delete_key(key_ref: &str) -> Result<(), String> {
+    require_native_store()?;
     let entry = keyring::Entry::new(SERVICE, key_ref)
         .map_err(|e| format!("系统凭据库初始化失败: {e}"))?;
     match entry.delete_credential() {

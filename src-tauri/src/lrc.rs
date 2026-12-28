@@ -264,7 +264,7 @@ pub fn to_srt(doc: &SubtitleDoc) -> Result<String, String> {
         // Only imported SRT has explicit bounded intervals. A valid cue
         // ending at or before zero is absent from playback; do not revive
         // it with the fallback for an invalid duration.
-        if doc.source == "import:srt" && l.end > l.t
+        if matches!(doc.source.as_str(), "import:srt" | "asr:audioshake") && l.end > l.t
             && i128::from(l.end) + i128::from(doc.offset_ms) <= 0
         {
             continue;
@@ -289,7 +289,7 @@ pub fn to_srt(doc: &SubtitleDoc) -> Result<String, String> {
         }
         out.push('\n');
     }
-    if doc.source == "import:srt" && out.is_empty() {
+    if matches!(doc.source.as_str(), "import:srt" | "asr:audioshake") && out.is_empty() {
         return Err("时间偏移后没有可见字幕可以导出，请调整字幕偏移".into());
     }
     Ok(out)

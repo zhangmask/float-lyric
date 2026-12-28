@@ -10,13 +10,15 @@ import type {
   ToastMessage,
 } from './lib/types';
 import { DEFAULT_OVERLAY, DEFAULT_SETTINGS } from './lib/types';
+import { findAsr, findTr } from './lib/providers';
 import { applyMotion } from './lib/motion';
 import { songDisplayTitle } from './lib/format';
-import { cueSelection, watchSrtClock } from './lib/subtitleTiming';
+import { boundedCueSource, cueSelection, watchSrtClock } from './lib/subtitleTiming';
 import {
   broadcast,
   convertSrc,
   deleteSubtitle,
+  discoverSubtitle,
   exportSubtitle,
   getSettings,
   getSubtitle,
@@ -40,7 +42,7 @@ import {
   windowLabel,
 } from './lib/api';
 import { Player } from './components/Player';
-import { Settings } from './components/Settings';
+import { Settings, type SettingsPage } from './components/Settings';
 import { Overlay } from './components/Overlay';
 import { Toast } from './components/Toast';
 import { Icon } from './components/Icon';
@@ -68,20 +70,30 @@ function EmptyState({
         <button className="folio-tool folio-tool-icon" disabled={status !== 'ready'} onClick={onOpenSettings} title="设置" aria-label="设置"><Icon name="sliders" /></button>
       </header>
       <div className="folio-welcome">
-        <div className="folio-welcome-art"><RecordArt src={null} /></div>
+        <div className="folio-welcome-art"><div className="sleeve-object"><i className="sleeve-vinyl" aria-hidden="true"/><RecordArt src={null} /></div></div>
         <div className="folio-welcome-copy">
-          <span className="folio-kicker">FLOATLYRIC / 本地曲库</span>
           {status === 'ready' ? <>
           <h1>从一首歌开始。</h1>
-          <p>把歌曲拖进窗口，或从电脑导入。<br />原文与译文，会在这里一起翻页。</p>
-          <button className="btn primary" onClick={onImport} title="导入本地歌曲（可多选）"><Icon name="plus" size={17} />导入歌曲</button>
-          <small>支持 MP3 · FLAC · WAV · M4A · OGG · AIFF 等格式</small>
+          <p>拖入歌曲，或从本机导入。</p>
+          <button className="btn primary" onClick={onImport} title="导入本地歌曲（可多选：MP3、FLAC、WAV、M4A、OGG 等）"><Icon name="plus" size={17} />导入歌曲</button>
           </> : status === 'loading' ? <div role="status" aria-busy="true"><h1>正在打开曲库…</h1><p>读取本机的歌曲与设置。</p></div>
           : <div role="alert"><h1>曲库暂未打开。</h1><p>读取失败，没有更改已有歌曲。</p><button className="btn" onClick={onRetry}>重新读取曲库</button></div>}
         </div>
       </div>
+
     </section>
   );
+}
+
+type ServiceApproval = { id: string; generation: number; settings: AppSettings; action: 'asr' | 'translate'; replace: boolean; durationMs?: number };
+function destination(raw: string, fallback: string) {
+  try { return new URL(raw.trim() || fallback).host || '自定义接口'; } catch { return '未配置的接口'; }
+}
+function consentCopy(req: ServiceApproval) {
+  const s = req.settings, tr = findTr(s.translateProvider), asr = findAsr(s.asrProvider);
+  const textRoute = `${tr.name}（${destination(s.translateBaseUrl, tr.baseUrl)}）`;
+  if (req.action === 'translate') return `只将歌词原文、歌名与歌手发送给 ${textRoute}，翻译为 ${s.targetLang}。不发送音频。可能按服务商标准计费。${req.replace ? '成功后替换现有译文，原文和时间轴不变。' : ''}`;
+  return `${req.replace ? '将重新识别，并覆盖这首歌的现有字幕。' : '本机未找到可用的同步歌词。'}继续会将此音频发送给 ${asr.name}（${destination(s.asrBaseUrl, asr.baseUrl)}）进行识别。${s.autoTranslate ? `随后把歌词文本发送给 ${textRoute}，翻译为 ${s.targetLang}。` : '不会自动翻译。'}服务可能计费；请仅提交你获准处理的内容。${s.asrProvider==='audioshake' ? `AudioShake 每开始一分钟约 1 credit${req.durationMs ? `，本曲预计 ${Math.ceil(req.durationMs/60000)} credit` : ''}，以服务商结算和账号余额为准。` : ''}`;
 }
 
 function MainApp() {
@@ -96,7 +108,9 @@ function MainApp() {
   const readState: ReadState = selectedId && read?.id === selectedId ? read.status : 'loading';
   // One source of truth prevents stale cues reaching the page, overlay or editor.
   const doc = readState === 'ready' && selectedId && storedDoc?.hash === selectedId ? storedDoc : null;
-  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [settingsPage, setSettingsPage] = useState<SettingsPage | null>(null);
+  const settingsOpen = settingsPage !== null;
+  const setSettingsOpen = (open: boolean) => setSettingsPage(open ? 'listening' : null);
   const [libraryOpen, setLibraryOpen] = useState(false);
   const [job, setJob] = useState<JobProgress | null>(null);
   const [toast, setToast] = useState<ToastMessage | null>(null);
@@ -105,7 +119,9 @@ function MainApp() {
   const [currentMs, setCurrentMs] = useState(0);
   const [durationMs, setDurationMs] = useState(0);
   const [speed, setSpeed] = useState(1);
+  const [volume,setVolume]=useState(1);
   const [confirmRemove, setConfirmRemove] = useState<SongView | null>(null);
+  const [approval, setApproval] = useState<ServiceApproval | null>(null);
   const [dropActive, setDropActive] = useState(false);
 
   const libraryRef = useRef<HTMLElement | null>(null);
@@ -126,6 +142,9 @@ function MainApp() {
   const selectionGeneration = useRef(0);
   const selectedIdRef = useRef<string | null>(null);
   const settingsRef = useRef(settings);
+  // The native pipeline reads its preferences from disk. Wait for the latest
+  // write before a paid request so a quick language switch cannot use the old one.
+  const settingsWrite = useRef<Promise<unknown>>(Promise.resolve());
   const songsRef = useRef(songs);
   const docRef = useRef<SubtitleDoc | null>(null);
   if (selectedIdRef.current !== selectedId) selectionGeneration.current += 1;
@@ -303,6 +322,7 @@ function MainApp() {
     const a = audioRef.current;
     if (a) a.playbackRate = speed;
   }, [speed, selectedId]);
+  useEffect(()=>{if(audioRef.current)audioRef.current.volume=volume;},[volume,selectedId]);
 
   // ---- Mock playback timer (browser preview only) ----
   useEffect(() => {
@@ -327,7 +347,7 @@ function MainApp() {
   // Keep the existing progress cadence; additionally sample at SRT cue edges.
   useEffect(() => {
     const media = audioRef.current;
-    if (!inTauri() || !playing || !media || doc?.source !== 'import:srt') return;
+    if (!inTauri() || !playing || !media || !doc || !boundedCueSource(doc.source)) return;
     return watchSrtClock(media, doc, setCurrentMs);
   }, [playing, doc, selectedId]);
 
@@ -549,13 +569,14 @@ function MainApp() {
 
   // ---- Pipeline actions ----
   const runJobAction = useCallback(
-    async (opts: { forceAsr?: boolean; skipTranslate?: boolean } = {}) => {
+    async (opts: { forceAsr?: boolean; skipTranslate?: boolean; approved: AppSettings }) => {
       const id = selectedIdRef.current;
       if (!id || jobIdRef.current) return;
       jobIdRef.current = id;
       setJob({ id, stage: 'start', percent: 0, message: '准备中…' });
       try {
         await offsetWrites.current.get(id);
+        await settingsWrite.current;
         const res = await runJob(id, opts, (p) => {
           if (jobIdRef.current === id) setJob(p);
         });
@@ -575,14 +596,16 @@ function MainApp() {
     [notify, refreshSongs],
   );
 
-  const translateAction = useCallback(async () => {
+  const translateAction = useCallback(async (replace: boolean, approved: AppSettings) => {
     const id = selectedIdRef.current;
     if (!id || jobIdRef.current) return;
     jobIdRef.current = id;
     setJob({ id, stage: 'translate', percent: 30, message: '正在翻译歌词…' });
     try {
       await offsetWrites.current.get(id);
-      const res = await translateSubtitle(id);
+      await settingsWrite.current;
+      await offsetWrites.current.get(id);
+      const res = await translateSubtitle(id, replace, approved);
       jobIdRef.current = null;
       if (selectedIdRef.current === id) setDoc(res.subtitle);
       setJob(null);
@@ -595,6 +618,26 @@ function MainApp() {
       notify(String(e), 'error');
       void refreshSongs();
     }
+  }, [notify, refreshSongs]);
+
+  const requestService = useCallback((action: ServiceApproval['action'], replace: boolean) => {
+    const id = selectedIdRef.current;
+    if (!id || jobIdRef.current) return;
+    setApproval({ id, generation: selectionGeneration.current, settings: settingsRef.current, action, replace, durationMs: songsRef.current.find(s=>s.id===id)?.durationMs });
+  }, []);
+
+  const lookupAction = useCallback(async () => {
+    const id = selectedIdRef.current, generation = selectionGeneration.current;
+    if (!id || jobIdRef.current) return;
+    jobIdRef.current = id;
+    setJob({ id, stage: 'lookup', percent: 5, message: '正在查找本机同步歌词…' });
+    try {
+      const found = await discoverSubtitle(id);
+      if (id !== selectedIdRef.current || generation !== selectionGeneration.current) return;
+      if (found) { setDoc(found); notify('已载入本机字幕，没有发送音频'); void refreshSongs(); }
+      else setApproval({ id, generation, settings: settingsRef.current, action:'asr', replace:false, durationMs: songsRef.current.find(s=>s.id===id)?.durationMs });
+    } catch(e) { notify(String(e), 'error'); }
+    finally { jobIdRef.current = null; setJob(null); }
   }, [notify, refreshSongs]);
 
   const saveDocAction = useCallback(
@@ -695,8 +738,10 @@ function MainApp() {
       const next = { ...settingsRef.current, ...patch };
       settingsRef.current = next;
       setSettings(next);
+      const write = settingsWrite.current.catch(() => undefined).then(() => saveSettings(next));
+      settingsWrite.current = write;
       try {
-        await saveSettings(next);
+        await write;
       } catch (e) {
         notify(String(e), 'error');
       }
@@ -802,6 +847,8 @@ function MainApp() {
             focusIndex={focusIndex}
             overlayOpen={overlayOpenState}
             speed={speed}
+            volume={volume}
+            onVolume={setVolume}
             libraryCount={songs.length}
             onTogglePlay={togglePlay}
             onPrev={() => stepSong(-1)}
@@ -812,8 +859,8 @@ function MainApp() {
             onCycleSpeed={() =>
               setSpeed((s) => SPEEDS[(SPEEDS.indexOf(s) + 1) % SPEEDS.length])
             }
-            onRunJob={runJobAction}
-            onTranslate={translateAction}
+            onRunJob={(opts) => opts?.forceAsr ? requestService('asr', true) : void lookupAction()}
+            onTranslate={(replace) => requestService('translate', !!replace)}
             onImportSubtitle={importSubtitleAction}
             onSaveDoc={saveDocAction}
             onExport={exportAction}
@@ -821,7 +868,8 @@ function MainApp() {
             onOpenOverlay={openOverlay}
             onHideOverlay={hideOverlay}
             onUpdateOverlay={updateOverlay}
-            onOpenSettings={() => setSettingsOpen(true)}
+            onOpenSettings={(page) => setSettingsPage(page ?? 'listening')}
+            onTargetLanguage={targetLang => { void updateSettings({targetLang}); }}
             onDeleteSubtitle={deleteSubtitleAction}
           />
         ) : (
@@ -836,7 +884,7 @@ function MainApp() {
             <div className="lib-head">
               <span className="lib-title">曲目 · {songs.length}</span>
               <div className="lib-head-actions">
-                <button className="lib-act" onClick={importAudio} title="导入本地歌曲（可多选）">
+                <button className="lib-act" onClick={importAudio} title="导入本地歌曲（可多选：MP3、FLAC、WAV、M4A、OGG 等）">
                   <Icon name="plus" size={13} />
                   导入
                 </button>
@@ -897,6 +945,7 @@ function MainApp() {
 
       {settingsOpen && (
         <Settings
+          initialPage={settingsPage ?? 'listening'}
           settings={settings}
           onChange={updateSettings}
           onUpdateOverlay={updateOverlay}
@@ -905,6 +954,18 @@ function MainApp() {
         />
       )}
 
+      {approval && approval.id === selectedId && approval.generation === selectionGeneration.current && <Confirm
+        title={approval.action === 'asr' ? '使用歌词识别服务？' : approval.replace ? '替换现有译文？' : '使用歌词翻译服务？'}
+        message={consentCopy(approval)} confirmLabel={approval.action === 'asr' ? '发送并识别' : approval.replace ? '重新翻译' : '发送并翻译'}
+        secondaryLabel="服务设置" onSecondary={() => { const dest = approval.action; setApproval(null); setSettingsPage(dest); }}
+        onCancel={() => setApproval(null)}
+        onConfirm={() => {
+          const req = approval; setApproval(null);
+          if (req.id !== selectedIdRef.current || req.generation !== selectionGeneration.current || jobIdRef.current) return;
+          if (req.action === 'asr') void runJobAction({forceAsr:req.replace, approved:req.settings});
+          else void translateAction(req.replace, req.settings);
+        }}
+      />}
       {confirmRemove && (
         <Confirm
           title="从媒体库移除？"

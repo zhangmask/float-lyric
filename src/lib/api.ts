@@ -38,11 +38,12 @@ export const saveSubtitle = (doc: SubtitleDoc) => call<SubtitleDoc>('save_subtit
 export const deleteSubtitle = (id: string) => call<void>('delete_subtitle', { id });
 export const exportSubtitle = (id: string, format: string, path: string) =>
   call<string>('export_subtitle', { id, format, path });
-export const translateSubtitle = (id: string) => call<PipelineResult>('translate_subtitle', { id });
+export const discoverSubtitle = (id: string) => call<SubtitleDoc | null>('discover_subtitle', { id });
+export const translateSubtitle = (id: string, replace: boolean, approved: Settings) => call<PipelineResult>('translate_subtitle', { id, replace, textConfirmed: true, approved });
 
-export const apiKeyStatus = (keyRef: string) => call<KeyStatus>('api_key_status', { keyRef });
-export const apiKeySet = (keyRef: string, key: string) => call<KeyStatus>('api_key_set', { keyRef, key });
-export const apiKeyDelete = (keyRef: string) => call<KeyStatus>('api_key_delete', { keyRef });
+export const apiKeyStatus = (keyRef: string, baseUrl = '') => call<KeyStatus>('api_key_status', { keyRef, baseUrl });
+export const apiKeySet = (keyRef: string, key: string, baseUrl = '') => call<KeyStatus>('api_key_set', { keyRef, key, baseUrl });
+export const apiKeyDelete = (keyRef: string, baseUrl = '') => call<KeyStatus>('api_key_delete', { keyRef, baseUrl });
 export const testConnection = (
   kind: 'asr' | 'translate',
   provider: string,
@@ -61,13 +62,14 @@ export const overlaySavePosition = (x: number, y: number) => call<void>('overlay
 
 export async function runJob(
   id: string,
-  opts: { forceAsr?: boolean; skipTranslate?: boolean } = {},
+  opts: { forceAsr?: boolean; skipTranslate?: boolean; approved: Settings },
   onProgress?: (p: JobProgress) => void,
 ): Promise<PipelineResult> {
   if (inTauri()) {
     return invoke<PipelineResult>('run_job', {
       id,
       forceAsr: opts.forceAsr ?? false,
+      audioConfirmed: true, approved: opts.approved,
       skipTranslate: opts.skipTranslate ?? false,
     });
   }

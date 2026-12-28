@@ -11,7 +11,13 @@ const read = name => stripTypeScriptTypes(
   readFileSync(new URL('../src/lib/' + name, import.meta.url), 'utf8'), { mode: 'transform' },
 );
 const types = uri(read('types.ts'));
-const { invoke } = await import(uri(read('mock.ts').replace(/(['"])\.\/types\1/g, JSON.stringify(types))));
+const providers = uri(read('providers.ts'));
+const format = uri(read('format.ts'));
+const timing = uri(read('subtitleTiming.ts').replace(/(['"])\.\/format\1/g,JSON.stringify(format)));
+const { invoke } = await import(uri(read('mock.ts')
+  .replace(/(['"])\.\/types\1/g, JSON.stringify(types))
+  .replace(/(['"])\.\/providers\1/g, JSON.stringify(providers))
+  .replace(/(['"])\.\/subtitleTiming\1/g, JSON.stringify(timing))));
 const cue = (t, end, text, translation = '') => ({ t, end, text, translation });
 const base = [cue(100,150,'Diagnostic A'), cue(180,450,'Diagnostic B','乙'), cue(800,900,'Diagnostic C')];
 const doc = (offsetMs, source='import:srt', lines=base) => ({
@@ -66,4 +72,11 @@ test('SRT invalid duration fallback, LRC and ASR behavior remain unchanged', asy
   }
   assert.match(await exportDoc(doc(-200),'lrc'),/\[00:00\.00\]Diagnostic A/);
   assert.match(await exportDoc(doc(-200),'txt'),/Diagnostic A/);
+});
+
+test('AudioShake uses real end times in offset export', async () => {
+  assert.deepEqual(blocks(await exportDoc(doc(-200,'asr:audioshake'))),[
+    ['1','00:00:00,000 --> 00:00:00,250','Diagnostic B','乙'],
+    ['2','00:00:00,600 --> 00:00:00,700','Diagnostic C'],
+  ]);
 });

@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+"""Build a standalone, no-JS public site. No publishing or network calls."""
+import argparse, json, posixpath, shutil
+from html import escape as h
+from pathlib import Path
+from urllib.parse import urlsplit, urljoin
+from xml.etree import ElementTree as ET
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+REPO = "https://github.com/zhangmask/float-lyric"
+RELEASE = REPO + "/releases/tag/v0.1.3"
+ROUTES = {"en": ("", "guide/"), "zh-Hans": ("zh/", "zh/guide/")}
+DATA = json.loads((HERE / "content.json").read_text(encoding="utf-8"))
+
+def build(out, base):
+    u = urlsplit(base)
+    if u.scheme != "https" or not u.hostname or u.username or u.password or u.query or u.fragment:
+        raise ValueError("Use the final HTTPS site URL, without credentials, query or fragment.")
+    base = base.rstrip("/") + "/"
+    out.mkdir(parents=True, exist_ok=True)
+    assets = out / "assets"
+    assets.mkdir(exist_ok=True)
+    for source, name in [(HERE/"style.css","style.css"),(ROOT/"docs/screenshots/player.png","player.png"),(ROOT/"src-tauri/icons/128x128.png","icon.png")]:
+        shutil.copyfile(source, assets/name)
+    sitemap = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
+    for lang,d in DATA.items():
+        other = next(x for x in DATA if x != lang)
+        for typ,route in enumerate(ROUTES[lang]):
+            def rel(dst):
+                path = posixpath.relpath(dst or ".", route or ".")
+                return ("./" if path == "." else path.rstrip("/") + "/") if dst in sum((list(v) for v in ROUTES.values()),[]) else path
+            can = urljoin(base,route)
+            title,desc = (d["guideTitle"], d["guideDesc"]) if typ else (d["title"],d["description"])
+            altlinks = "".join(f'<link rel="alternate" hreflang="{language}" href="{h(urljoin(base,ROUTES[l][typ]))}">' for language,l in [("en","en"),("zh-Hans","zh-Hans"),("x-default","en")])
+            altpage = rel(ROUTES[other][typ]); home = rel(ROUTES[lang][0]); guide = rel(ROUTES[lang][1])
+            ld = {"@context":"https://schema.org","@type":"WebPage" if not typ else "TechArticle","url":can,"inLanguage":lang,"name":title,"description":desc}
+            app = {"@type":"SoftwareApplication","name":"FloatLyric","alternateName":"浮词","operatingSystem":"Windows 10/11 x64","applicationCategory":"MultimediaApplication","softwareVersion":"0.1.3","downloadUrl":RELEASE,"license":REPO+"/blob/main/LICENSE","sameAs":REPO}
+            if not typ: ld["mainEntity"] = app
+            else: ld["about"] = app
+            head = f'''<!doctype html>
+<html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{h(title)}</title><meta name="description" content="{h(desc)}"><link rel="canonical" href="{h(can)}">{altlinks}
+<meta property="og:type" content="{'article' if typ else 'website'}"><meta property="og:site_name" content="FloatLyric"><meta property="og:locale" content="{'zh_CN' if lang=='zh-Hans' else 'en_US'}"><meta property="og:title" content="{h(title)}"><meta property="og:description" content="{h(desc)}"><meta property="og:url" content="{h(can)}"><meta property="og:image" content="{h(urljoin(base,'assets/player.png'))}"><meta property="og:image:alt" content="{h(d['alt'])}"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="{rel('assets/icon.png')}"><link rel="stylesheet" href="{rel('assets/style.css')}">
+<script type="application/ld+json">{json.dumps(ld,ensure_ascii=False).replace('<',chr(92)+'u003c')}</script></head>'''
+            header = f'''<body><a class="skip" href="#main">{h(d['skip'])}</a><header><a href="{home}" class="brand"><img src="{rel('assets/icon.png')}" width="28" height="28" alt="">{h(d['brand'])}</a><nav aria-label="{'主导航' if lang=='zh-Hans' else 'Main navigation'}"><a href="{guide}">{h(d['guide'])}</a><a lang="{other}" hreflang="{other}" href="{altpage}">{h(d['other'])}</a></nav></header><main id="main">'''
+            heading = h(d["guideH1" if typ else "headline"]).replace("\n","<br>")
+            hero = f'''<div class="hero"><p class="kicker">{h(d['guideKicker' if typ else 'eyebrow'])}</p><h1>{heading}</h1><p class="lead">{h(d['guideLead' if typ else 'lead'])}</p>'''
+            if typ:
+                body = hero + "</div>" + "".join(f'<section class="chapter"><span aria-hidden="true">{h(n)}</span><div><h2>{h(t)}</h2><p>{h(p)}</p></div></section>' for n,t,p in d["sections"])
+                body += f'<p class="refs"><a href="{home}">{h(d["back"])}</a><a href="{REPO}/issues">{h(d["help"])}</a></p>'
+            else:
+                body = hero + f'''<div class="actions"><a class="primary" href="{RELEASE}">{h(d['primary'])}</a><a href="{guide}">{h(d['secondary'])}</a></div><p class="note">{h(d['installnote'])}</p></div>
+<figure><img src="{rel('assets/player.png')}" alt="{h(d['alt'])}" width="1080" height="720"><figcaption>{h(d['cap'])}</figcaption></figure>
+<section><h2>{h(d['stepsTitle'])}</h2><ol class="steps">''' + "".join(f"<li><h3>{h(t)}</h3><p>{h(p)}</p></li>" for t,p in d["steps"]) + f'</ol><a href="{guide}">{h(d["readGuide"])}</a></section>'
+                body += f'<section><h2>{h(d["factsTitle"])}</h2><dl>' + "".join(f'<dt>{h(q)}</dt><dd>{h(ans)}</dd>' for q,ans in d["facts"]) + '</dl></section>'
+            footer = f'''</main><footer><span>FloatLyric · <a href="{REPO}/blob/main/LICENSE">{h(d['license'])}</a></span><a href="{REPO}">{h(d['source'])}</a><a href="{RELEASE}">{h(d['proof'])}</a></footer></body></html>'''
+            dest = out/route/"index.html"
+            dest.parent.mkdir(parents=True,exist_ok=True)
+            dest.write_text(head+header+body+footer+"\n",encoding="utf-8")
+            ET.SubElement(ET.SubElement(sitemap,"url"),"loc").text=can
+    ET.ElementTree(sitemap).write(out/"sitemap.xml",encoding="utf-8",xml_declaration=True)
+    shutil.copyfile(ROOT/"llms.txt", out/"llms.txt")
+    (out/".nojekyll").touch()
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--base-url",required=True,help="Your final public HTTPS origin and project subpath")
+    parser.add_argument("--out",type=Path,default=HERE/"dist")
+    args=parser.parse_args()
+    build(args.out,args.base_url)

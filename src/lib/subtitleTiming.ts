@@ -1,6 +1,9 @@
 import type { Line, SubtitleDoc } from './types';
 import { fmtLrcStamp, parseStamp } from './format';
 
+/** Only sources with genuinely explicit end times use bounded playback. */
+export const boundedCueSource = (source: string | undefined) => source === 'import:srt' || source === 'asr:audioshake';
+
 /** Keep the original timing attached to a row across insertions and deletions. */
 export interface EditableCue {
   t: string;
@@ -48,7 +51,7 @@ export function appendEditorRow(rows: EditableCue[], source: string): EditableCu
   // Preserve the existing add-row default for all start-only sources.
   const last = rows.length ? (parseStamp(rows[rows.length - 1].t) ?? 0) : 0;
   let next = last + 4000;
-  if (source === 'import:srt') {
+  if (boundedCueSource(source)) {
     for (const row of rows) {
       const t = parseStamp(row.t);
       if (t !== null) next = Math.max(next, t + 4000, movedEnd(row, t));
@@ -73,21 +76,21 @@ export function editedCueLines(doc: SubtitleDoc, rows: EditableCue[]): { lines: 
 
   const structureChanged = parsed.length !== doc.lines.length ||
     parsed.some(({ row, t }) => !row.original || row.original.t !== t);
-  const recalculate = doc.source !== 'import:srt' && structureChanged;
+  const recalculate = !boundedCueSource(doc.source) && structureChanged;
   // Text-only edits keep the original valid intervals. Moving an explicit cue
-  // moves its end by the same delta. For LRC and other non-SRT structure
+  // moves its end by the same delta. For LRC and other start-only structure
   // changes, keep the legacy next-start inference; LRC tags have no explicit end.
   const lines: Line[] = parsed.map(({ row, t, text, translation }) => ({
     t, end: recalculate ? 0 : movedEnd(row, t), text, translation,
   })).sort((a, b) => a.t - b.t);
-  if (doc.source === 'import:srt' && structureChanged &&
+  if (boundedCueSource(doc.source) && structureChanged &&
       lines.some((line, i) => i > 0 && line.t === lines[i - 1].t)) {
-    return { error: 'SRT 的字幕起点不能重复，请调整时间戳' };
+    return { error: '同步字幕起点不能重复，请调整时间戳' };
   }
   return { lines: lines.map((line, i) => ({ ...line, end: cueEnd(lines, i) })) };
 }
 
-/** SRT's explicitly bounded cue is active on [start,end). For LRC, LRCLIB
+/** SRT and AudioShake explicitly bounded cue is active on [start,end). For LRC, LRCLIB
  * and other legacy sources, keep the established start-only playback behavior. */
 export function cueSelection(doc: SubtitleDoc | null, currentMs: number): {
   activeIndex: number;
@@ -101,7 +104,7 @@ export function cueSelection(doc: SubtitleDoc | null, currentMs: number): {
     else break;
   }
   const focusIndex = started >= 0 ? started : 0;
-  if (doc.source !== 'import:srt') {
+  if (!boundedCueSource(doc.source)) {
     return { activeIndex: started, highlightIndex: focusIndex, focusIndex };
   }
   const activeIndex = started >= 0 && currentMs < cueEnd(doc.lines, started) + doc.offsetMs ? started : -1;

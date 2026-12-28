@@ -1,0 +1,184 @@
+{
+  "en": {
+    "brand": "FloatLyric",
+    "other": "简体中文",
+    "home": "Overview",
+    "guide": "Listening guide",
+    "skip": "Skip to content",
+    "release": "Windows release",
+    "source": "Source code",
+    "license": "MIT license",
+    "lang": "en",
+    "title": "FloatLyric — bilingual lyrics for your Windows music library",
+    "description": "Play local music with a floating bilingual lyrics window on Windows. Import timed LRC or SRT subtitles, edit translations and export them again.",
+    "eyebrow": "FLOATLYRIC / OPEN-SOURCE WINDOWS PLAYER",
+    "headline": "Your music.\nTwo languages.",
+    "lead": "Follow a song in its original language and read a translation on the next line. FloatLyric plays your local files and keeps the words in time, in the player or in a small window above your desktop.",
+    "primary": "Download for Windows",
+    "secondary": "How to start",
+    "installnote": "v0.1.3 · Windows 10/11 x64 · unsigned installer",
+    "cap": "Development preview, not the v0.1.3 installer. The cover and sample captions are demonstration material.",
+    "alt": "Development player with album artwork, German sample text, Arabic translation and playback controls.",
+    "stepsTitle": "Start with one recording.",
+    "steps": [
+      [
+        "Add your audio.",
+        "Import a local file you have permission to use. You don't need a streaming account, a cloud key or lyrics just to listen."
+      ],
+      [
+        "Bring the words.",
+        "If you have a timed LRC or SRT for the same recording, import it. Use the existing timings instead of transcribing the audio again."
+      ],
+      [
+        "Read in two languages.",
+        "Keep an existing translation, or configure a text translation service. Review the lines in the editor and open the always-on-top lyrics window."
+      ]
+    ],
+    "factsTitle": "Before you install",
+    "facts": [
+      [
+        "Which version is available?",
+        "The public installer is v0.1.3 for Windows 10/11 x64. The newer player shown above and the per-track cloud confirmation flow are development changes, not part of that installer."
+      ],
+      [
+        "Does the app come with music or credits?",
+        "No. Bring your own recordings and subtitles. FloatLyric is free MIT-licensed software. Cloud services may bill you separately; a paid subscription or a sponsored allowance is not included."
+      ],
+      [
+        "Where does my audio go?",
+        "Local playback and manual subtitle import do not require cloud processing. With cloud transcription, the selected service receives the track; a cloud text translation service receives text. v0.1.3 can query LRCLIB by track metadata and fall back to your chosen recognizer. Review settings before running it."
+      ],
+      [
+        "Can I use it offline?",
+        "Playback and imported subtitles work locally. Offline recognition and translation need compatible local services and models that you install separately. API keys for cloud services are stored in the system credential store."
+      ],
+      [
+        "Which services have been tested in the development version?",
+        "One synthetic recording passed AudioShake lyric alignment, native cache and SRT export. A separately installed local English-to-Chinese model and official DeepSeek Flash German-to-Arabic cloud translation passed small original-fixture tests. Other hosted text services were not verified successfully. Cloud services may charge; no credits, keys or models are bundled. Upgrading requires saving API keys again once because credentials are scoped to the configured endpoint."
+      ]
+    ],
+    "proof": "Check the release notes",
+    "devdocs": "Project repository",
+    "readGuide": "Read the listening guide",
+    "guideTitle": "Use an LRC or SRT with a local song on Windows | FloatLyric",
+    "guideDesc": "Choose the right subtitle file, keep a translation in sync, and know when a song needs speech recognition rather than text translation.",
+    "guideKicker": "LISTENING GUIDE / TIMED LYRICS",
+    "guideH1": "Translate the words,\nkeep their timing.",
+    "guideLead": "A local recording and matching subtitles are enough to start. The important question is not which model to use. It is whether you already have the words and their timing.",
+    "sections": [
+      [
+        "01",
+        "I have timed lyrics for the recording.",
+        "Import the song, select it, then import the matching LRC or SRT. LRC uses a timestamp for each line; SRT describes a start and end. Play the opening, middle and final phrase. If every line is late by the same amount, adjust the offset. If the gap grows or begins at a different verse, find subtitles for this recording or edit the cue times; a global shift won't fix a different cut."
+      ],
+      [
+        "02",
+        "I have the words, but not my language.",
+        "If your German recording already has timed German lyrics, keep those timings and translate the text. There is no need to send the recording for speech recognition. The development version adds Arabic and a custom target-language entry. A model's language coverage and translation quality still vary. Untimed text alone cannot tell the player when to show a line."
+      ],
+      [
+        "03",
+        "I only have the recording.",
+        "On the released v0.1.3, check the recognition and translation endpoints before starting the job: after an optional metadata lookup, the configured recognizer may receive the audio. The development version instead checks only the local cache and a matching LRC or SRT next to the song. On a miss, it asks before sending a track to an endpoint. Transcription is an estimate; harmonies, crowd noise and long intros can require manual corrections."
+      ],
+      [
+        "04",
+        "I want the translation outside the player.",
+        "Review the original and translated lines in the editor. Export bilingual LRC for another compatible lyrics player, SRT for a subtitle editor, or TXT for plain text. Exporting does not grant rights to publish a track, lyrics or their translation."
+      ]
+    ],
+    "back": "Back to the player",
+    "help": "Report a playback or subtitle issue"
+  },
+  "zh-Hans": {
+    "brand": "浮词 FloatLyric",
+    "other": "English",
+    "home": "播放器",
+    "guide": "听歌指南",
+    "skip": "跳到正文",
+    "release": "Windows 正式版",
+    "source": "项目源码",
+    "license": "MIT 许可证",
+    "lang": "zh-Hans",
+    "title": "浮词 FloatLyric：Windows 本地音乐播放器与双语悬浮歌词",
+    "description": "给自己的本地音乐配上双语歌词。在 Windows 桌面悬浮显示原文与译文，导入 LRC/SRT，编辑时间轴并导出字幕。",
+    "eyebrow": "浮词 / 开源 WINDOWS 播放器",
+    "headline": "听原声，\n读懂另一种语言。",
+    "lead": "不必换一个音乐平台。把本地歌曲放进浮词，原文和译文就能跟着播放进度走。想一边工作一边听，也可以只留一扇桌面悬浮歌词窗。",
+    "primary": "下载 Windows 版",
+    "secondary": "从一首歌开始",
+    "installnote": "v0.1.3 · Windows 10/11 x64 · 安装包未签名",
+    "cap": "开发版界面预览，并非 v0.1.3 安装包。封套和字幕为演示素材。",
+    "alt": "开发版浮词播放器：左侧封套，右侧德语演示原文与阿拉伯语译文，底部为播放控件。",
+    "stepsTitle": "从一首歌开始。",
+    "steps": [
+      [
+        "先把歌放进来。",
+        "导入自己有权使用的本地音频。只听歌不需要流媒体账号、云端密钥或歌词。"
+      ],
+      [
+        "有字幕，就沿用。",
+        "如果手里有对应录音的 LRC 或 SRT，直接导入即可保留原时间轴，不必把整首歌再识别一次。"
+      ],
+      [
+        "保留原文，添上译文。",
+        "已有双语字幕可以直接看；需要翻译时再配置文本服务。可以逐行检查文字，或用桌面悬浮窗随听随看。"
+      ]
+    ],
+    "factsTitle": "安装前，先弄清这几件事",
+    "facts": [
+      [
+        "现在能下载哪个版本？",
+        "公开安装包是 Windows 10/11 x64 的 v0.1.3。上图新版播放器以及逐曲确认云处理的流程仍是开发版变更，不在该安装包中。"
+      ],
+      [
+        "软件自带音乐、曲库或免费云额度吗？",
+        "都不附带。请导入自己有权使用的歌曲和字幕。浮词软件本身按 MIT 许可免费开源；云服务可单独计费，下载应用不等于获得供应商额度。"
+      ],
+      [
+        "我的音频会发到哪里？",
+        "本地播放、手动导入字幕不依赖云处理。选云端识别时，相应服务会收到该曲音频；云端翻译接收文本。v0.1.3 可以用曲目信息查询 LRCLIB，未命中后转入已配置的识别服务，开始任务前请先核对设置。"
+      ],
+      [
+        "能离线用吗？",
+        "播放和读取已导入的字幕可以离线。要离线识别和翻译，需另行安装兼容本机服务及模型。云服务密钥保存在系统凭据库。"
+      ],
+      [
+        "开发版实测了哪些服务？",
+        "一段原创合成音频通过 AudioShake 歌词识别、原生缓存和 SRT 导出实测；另行部署的本机英语→中文模型及官方 DeepSeek Flash 德语→阿拉伯语云端翻译也通过少量原创样本实测。其他云端文本服务未验证成功。云服务可能收费，未附赠额度、密钥或模型。升级后需重新保存一次 API Key，因为新版密钥按配置的接口地址隔离。"
+      ]
+    ],
+    "proof": "核对版本记录",
+    "devdocs": "查看项目仓库",
+    "readGuide": "阅读听歌指南",
+    "guideTitle": "怎样让本地歌曲配上 LRC / SRT 双语歌词？| 浮词 FloatLyric",
+    "guideDesc": "从匹配同一录音的时间轴开始，分清已有歌词只需文本翻译、没有歌词才需要语音识别的两种情况。",
+    "guideKicker": "听歌指南 / 同步歌词",
+    "guideH1": "换一种语言，\n保留原来的时间轴。",
+    "guideLead": "先别急着选模型。手里的录音有没有对应歌词？歌词有没有时间戳？这两个问题决定了你是直接导入、只翻译文字，还是需要重新识别。",
+    "sections": [
+      [
+        "01",
+        "我有带时间戳的歌词。",
+        "导入歌曲并选中它，再导入对应的 LRC 或 SRT。LRC 通常标记每行开始的时间，SRT 还标记结束时间。分别试听开头、中段和最后一句：如果始终慢半拍，可以整体调整偏移；如果越听越不对，或者第二段才开始错位，应确认是否用了现场版、剪辑版的不同录音，必要时逐行调整时间，不能只靠整体平移。"
+      ],
+      [
+        "02",
+        "有德语原词，但没有想看的译文。",
+        "若已有德语同步歌词，保留时间戳，翻译文本即可，不必把音频送去识别。开发版新增阿拉伯语及自定义目标语，不需要先翻成英文再转译。语种覆盖和译文质量取决于所选模型。只有纯文本而没有时间戳时，播放器还不知道每行该在哪一刻出现。"
+      ],
+      [
+        "03",
+        "我只有录音，没有字幕。",
+        "使用已发布的 v0.1.3 时，请先核对识别与翻译接口：在线曲目信息查询未命中后，已配置的识别服务可能收到音频。开发版则先在本机查缓存和与歌曲同名的 LRC / SRT，未命中才询问是否发送该曲。合唱、现场杂音、长前奏都可能使识别结果有误，最好试听并校对。"
+      ],
+      [
+        "04",
+        "我想把结果带到其他播放器。",
+        "先在编辑器中校对原文、译文和时间。导出双语 LRC 可用于兼容的歌词播放器；SRT 适合字幕编辑器；TXT 适合不需要时间信息的文字。能够导出，不代表已获得公开分发歌曲、歌词或译文的许可。"
+      ]
+    ],
+    "back": "回到播放器简介",
+    "help": "反馈播放或字幕问题"
+  }
+}
