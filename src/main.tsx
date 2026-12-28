@@ -9,6 +9,7 @@ import './styles/visual-recovery.css';
 import './styles/transport.css';
 import './styles/overlay.css';
 import './styles/interaction.css';
+import './styles/header.css';
 import { installPressFeedback } from './lib/pressFeedback';
 
 const removePressFeedback = installPressFeedback();

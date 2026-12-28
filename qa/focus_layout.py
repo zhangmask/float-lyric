@@ -27,8 +27,8 @@ def main():
             ctx.route('**/*',route);pg=ctx.new_page();pg.set_default_timeout(4000);pg.on('pageerror',lambda e:errors.append(str(e)));pg.goto(origin)
             btn=lambda name:pg.get_by_role('button',name=name,exact=True)
             expect(pg.locator('.folio-orig').first).to_be_visible()
-            # Main global toolbar: library, overlay, preferences; specialist actions are not rendered until asked.
-            assert pg.locator('.folio-tools button').count()==3 and not pg.locator('.folio-offset').count()
+            # Toolbar: library/view leading; lyrics context and floating/preferences trailing.
+            assert pg.locator('.toolbar-leading button').count()==2 and pg.locator('.folio-tools button').count()==2 and not pg.locator('.folio-offset').count()
             expect(pg.locator('.folio-tr').first).to_have_attribute('dir','auto')
             assert pg.locator('.folio-tr').first.evaluate('e=>getComputedStyle(e).direction')=='rtl'
             pg.screenshot(path=str(a.out/f'player-{w}.png'))

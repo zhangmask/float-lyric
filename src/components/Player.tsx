@@ -8,7 +8,7 @@ import { Editor } from './Editor';
 import { JobInline, JobStage } from './JobCard';
 import { Icon } from './Icon';
 import { Confirm } from './Confirm';
-import { FolioBrand, RecordArt } from './FolioArt';
+import { RecordArt } from './FolioArt';
 import { useCoverArtwork } from '../hooks/useCoverArtwork';
 import { MusicTransport } from './MusicTransport';
 import { useLyricFollow } from '../hooks/useLyricFollow';
@@ -105,7 +105,7 @@ export function Player(props: Props) {
   const stageDesc='先查本机歌词，不上传音频。';
 
   const lyricActions=(
-    <div className="lyric-heading-actions">
+    <div className="lyric-heading-actions toolbar-lyrics" role="group" aria-label="歌词语言与操作">
             <label className="language-link" title={`译文目标语言：${settings.targetLang}（更改后不会自动发送请求）`}>
               <Icon name="globe" size={14}/><span className="target-caption">{differentLanguage?"目标":""}</span><bdi>{settings.targetLang}</bdi><Icon name="chevronDown" size={12}/>
               <select aria-label="译文语言" aria-describedby={differentLanguage?"current-translation-language":undefined} disabled={props.pipelineBusy} value={settings.targetLang} onChange={e=>{
@@ -127,57 +127,43 @@ export function Player(props: Props) {
 
   return (
     <section ref={rootRef} className="folio folio-player" data-cover={coverHidden?"hidden":"shown"} style={{ '--art-tint': artwork.accent || undefined } as CSSProperties}>
-      <header className="folio-head">
-        <div className="folio-identity">
-          <button className="folio-tool pane-toggle" aria-controls="record-pane" aria-expanded={!coverHidden} aria-label={coverHidden?'显示封面':'收起封面'} title={coverHidden?'显示封面':'收起封面，专注歌词'} onClick={toggleCover}>
-            <Icon name="pane" size={19}/>
+      <header className="folio-head folio-toolbar">
+        <nav className="toolbar-leading" aria-label="曲库与视图">
+          <button className="folio-tool folio-library" onClick={props.onOpenLibrary}
+            title="曲目列表（切换歌曲、导入、移除）" aria-label="曲目列表">
+            <Icon name="musicList" size={18}/><span className="toolbar-library-label">曲库</span>
           </button>
-          {coverHidden?<div className="compact-song"><h1 dir="auto" title={[songDisplayTitle(song),song.artist].filter(Boolean).join(' · ')}>{songDisplayTitle(song)}</h1></div>:<FolioBrand/>}
-        </div>
-        {coverHidden && lyricActions}
-        <nav className="folio-tools" aria-label="播放器工具">
-          <button
-            className="folio-tool folio-library"
-            onClick={props.onOpenLibrary}
-            title="曲目列表（切换歌曲、导入、移除）"
-            aria-label="曲目列表"
-          >
-            <Icon name="list" size={15} />
+          <button className="folio-tool pane-toggle" aria-controls="record-pane" aria-expanded={!coverHidden}
+            aria-label={coverHidden?'显示封面':'收起封面'} title={coverHidden?'显示封面':'收起封面，专注歌词'} onClick={toggleCover}>
+            <Icon name="pane" size={18}/>
           </button>
-            <button
-              className={`folio-tool folio-switch ${overlayOpen ? 'active' : ''}`}
-              onClick={overlayOpen ? props.onHideOverlay : props.onOpenOverlay}
-              title={overlayOpen ? '关闭桌面悬浮字幕' : '在桌面最上层显示悬浮字幕'}
-              aria-pressed={overlayOpen} aria-label="悬浮字幕"
-            >
-              <Icon name="pip" size={17}/>
-            </button>
-
-            {overlayOpen && (
-              <button
-                className={`folio-tool folio-tool-icon ${settings.overlay.locked ? 'active' : ''}`}
-                onClick={() => props.onUpdateOverlay({ locked: !settings.overlay.locked })}
-                title={
-                  settings.overlay.locked
-                    ? '已锁定：鼠标穿透悬浮窗，点击解锁'
-                    : '锁定悬浮窗（鼠标穿透，不挡其他应用）'
-                }
-                aria-label={settings.overlay.locked ? '解锁悬浮窗' : '锁定悬浮窗'}
-                aria-pressed={settings.overlay.locked}
-              >
-                <Icon name={settings.overlay.locked ? 'lock' : 'unlock'} size={15} />
-              </button>
-            )}
-
-            <button
-              className="folio-tool folio-tool-icon"
-              onClick={() => props.onOpenSettings('listening')}
-              title="设置（识别、翻译、悬浮字幕）"
-              aria-label="设置"
-            >
-              <Icon name="sliders" size={15} />
-            </button>
         </nav>
+        <div className="toolbar-title-space" data-tauri-drag-region>
+          {coverHidden&&<div className="compact-song" data-tauri-drag-region>
+            <h1 dir="auto" data-tauri-drag-region title={[songDisplayTitle(song),song.artist].filter(Boolean).join(' · ')}>{songDisplayTitle(song)}</h1>
+          </div>}
+        </div>
+        <div className="toolbar-trailing">
+          {lyricActions}
+          <nav className="folio-tools" aria-label="播放器工具">
+            <div className="toolbar-floating" data-open={overlayOpen} role="group" aria-label="悬浮字幕控制">
+              <button className={`folio-tool folio-switch ${overlayOpen?'active':''}`} onClick={overlayOpen?props.onHideOverlay:props.onOpenOverlay}
+                title={overlayOpen?'关闭桌面悬浮字幕':'在桌面最上层显示悬浮字幕'} aria-pressed={overlayOpen} aria-label="悬浮字幕">
+                <Icon name="pip" size={18}/>
+              </button>
+              {overlayOpen&&<button className={`folio-tool folio-lock ${settings.overlay.locked?'active':''}`}
+                onClick={()=>props.onUpdateOverlay({locked:!settings.overlay.locked})}
+                title={settings.overlay.locked?'已锁定：鼠标穿透悬浮窗，点击解锁':'锁定悬浮窗（鼠标穿透，不挡其他应用）'}
+                aria-label={settings.overlay.locked?'解锁悬浮窗':'锁定悬浮窗'} aria-pressed={settings.overlay.locked}>
+                <Icon name={settings.overlay.locked?'lock':'unlock'} size={18}/>
+              </button>}
+            </div>
+            <button className="folio-tool toolbar-settings" onClick={()=>props.onOpenSettings('listening')}
+              title="设置（识别、翻译、悬浮字幕）" aria-label="设置">
+              <Icon name="gear" size={18}/>
+            </button>
+          </nav>
+        </div>
       </header>
 
       <div className="folio-body">
@@ -193,7 +179,6 @@ export function Player(props: Props) {
         </aside>
         <div className="folio-page">
         <h2 className="visually-hidden">同步歌词</h2>
-        {!coverHidden && <div className="lyric-heading">{lyricActions}</div>}
         {coverHidden && !hasTr && hasDoc && <small className="compact-substate">仅原文</small>}
         {hasDoc && !job && (differentLanguage||missingTr)&&<div className="translation-options">
           {differentLanguage&&<small id="current-translation-language">当前译文：<bdi>{doc?.targetLang||'未知语言'}</bdi></small>}

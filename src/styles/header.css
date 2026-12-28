@@ -1,0 +1,88 @@
+/* Native-style action toolbar beneath the operating system's window chrome.
+   Navigation and view controls lead; current-song controls trail as a group;
+   application/desktop controls sit together. No duplicate branding or second bar. */
+.folio .folio-toolbar {
+  height:58px;gap:12px;align-items:center;justify-content:flex-start;
+  isolation:isolate;
+}
+.folio-toolbar .toolbar-leading,.folio-toolbar .toolbar-trailing,
+.folio-toolbar .toolbar-floating {display:flex;align-items:center;flex:none}
+.folio-toolbar .toolbar-leading {gap:3px}
+.folio-toolbar .toolbar-title-space {
+  flex:1;min-width:0;align-self:stretch;display:flex;align-items:center;
+}
+.folio-toolbar .compact-song {min-width:0;flex:1}
+.folio-toolbar .compact-song h1 {max-width:100%;font:600 16px/1.35 var(--room-ui);letter-spacing:-.015em;overflow:hidden;text-overflow:ellipsis}
+.folio-toolbar .toolbar-trailing {gap:13px}
+.folio-player .folio-toolbar .folio-tools {gap:7px;flex:none}
+.folio-toolbar .toolbar-floating {gap:2px;border-radius:9px}
+.folio-toolbar .toolbar-floating[data-open=true] {background:#ede9e0}
+.folio-player .folio-toolbar .folio-tool,.folio-standby .folio-toolbar .folio-tool {
+  width:36px;height:36px;min-width:36px;min-height:36px;padding:0;border-radius:8px;flex:none;
+  color:#45453e;
+}
+.folio-player .folio-toolbar .folio-library {
+  width:auto;min-width:64px;padding-inline:7px;gap:6px;
+}
+.folio-toolbar .toolbar-library-label {font:550 13px/1 var(--room-ui);white-space:nowrap}
+.folio-toolbar .folio-tool svg {width:18px;height:18px;flex:none}
+.folio-player .folio-toolbar .pane-toggle[aria-expanded=false] {color:var(--room-accent);background:transparent}
+.folio-player .folio-toolbar :is(.folio-switch,.folio-lock)[aria-pressed=true] {color:var(--room-accent)}
+.folio-player .folio-toolbar .toolbar-floating[data-open=true] .folio-tool:not(:hover):not(:active):not([data-pressed=true]) {background:transparent}
+.folio-player .folio-toolbar .toolbar-lyrics {
+  max-width:none;flex:none;min-width:0;display:flex;align-items:center;gap:2px
+}
+.folio-player[data-cover=hidden] .folio-toolbar .toolbar-lyrics {max-width:none}
+.folio-player .folio-toolbar .language-link {
+  position:relative;max-width:168px;min-width:36px;min-height:36px;height:36px;
+  padding-inline:9px;gap:5px;border-radius:8px;flex:none;color:#56564e;
+}
+.folio-toolbar .language-link bdi {max-width:118px;min-width:0}
+.folio-toolbar .language-link svg {flex:none}
+.folio-toolbar .language-link svg:first-of-type {width:15px;height:15px}
+.folio-toolbar .language-link svg:last-of-type {width:11px;height:11px}
+.folio-toolbar .language-link select {border:0;border-radius:inherit}
+.folio-toolbar .lyric-tools .tools-sheet {z-index:10}
+.folio-toolbar .tools-sheet:dir(rtl) {transform-origin:top left}
+.folio-standby .folio-toolbar .folio-brand svg {width:24px}
+.folio-standby .folio-toolbar .folio-brand span {font-size:20px}
+@media(max-width:740px) {
+ .folio .folio-toolbar {height:50px;gap:7px}
+ .folio-player .folio-toolbar .folio-library {width:36px;min-width:36px;padding:0}
+ .folio-toolbar .toolbar-library-label {display:none}
+ .folio-toolbar .toolbar-trailing {gap:7px}
+ .folio-player .folio-toolbar .folio-tools {gap:3px}
+ .folio-toolbar .compact-song h1 {font-size:15px}
+ .folio-player .folio-toolbar .language-link {padding-inline:6px}
+ .folio-toolbar .language-link bdi {max-width:80px}
+}
+@media(max-width:560px) {
+ .folio .folio-toolbar {height:46px;gap:4px}
+ .folio-toolbar .toolbar-leading {gap:1px}
+ .folio-toolbar .toolbar-trailing {gap:3px}
+ .folio-toolbar .toolbar-floating {gap:0}
+ .folio-player .folio-toolbar .folio-tools {gap:2px}
+ .folio-player .folio-toolbar .toolbar-lyrics {gap:0}
+ .folio-player .folio-toolbar .folio-tool,.folio-player .folio-toolbar .folio-library {width:32px;min-width:32px;height:36px;min-height:36px}
+ .folio-player .folio-toolbar .language-link {width:32px;min-width:32px;max-width:32px;height:36px;min-height:36px;padding:0;justify-content:center}
+ .folio-player .folio-toolbar .language-link bdi,.folio-player .folio-toolbar .language-link .target-caption,.folio-player .folio-toolbar .language-link svg:last-of-type {display:none}
+ .folio-player .folio-toolbar .language-link svg:first-of-type {width:17px;height:17px;display:block}
+ .folio-toolbar .compact-song h1 {font-size:14px}
+ .folio-player .folio-toolbar .tools-sheet,.folio-player[data-cover=hidden] .folio-toolbar .tools-sheet {
+   position:fixed;inset-block-start:46px;inset-block-end:auto;inset-inline-end:var(--page-x);inset-inline-start:auto;
+ }
+}
+@media(max-height:465px) {.folio .folio-toolbar {height:46px}}
+@media(any-pointer:coarse) {
+ .folio-player .folio-toolbar .folio-tool,.folio-standby .folio-toolbar .folio-tool {width:42px;min-width:42px;height:42px;min-height:42px}
+ .folio-player .folio-toolbar .folio-library {width:auto;min-width:68px;padding-inline:8px}
+ .folio-player .folio-toolbar .language-link {height:42px;min-height:42px}
+}
+@media(any-pointer:coarse) and (max-width:740px) {
+ .folio-player .folio-toolbar .folio-library {width:42px;min-width:42px;padding:0}
+}
+@media(any-pointer:coarse) and (max-width:560px) {
+ .folio-player .folio-toolbar .folio-tool,.folio-player .folio-toolbar .folio-library {width:36px;min-width:36px;height:40px;min-height:40px;padding:0}
+ .folio-player .folio-toolbar .language-link {width:36px;min-width:36px;max-width:36px;height:40px;min-height:40px}
+ .folio .folio-toolbar {gap:3px}
+}

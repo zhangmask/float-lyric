@@ -66,9 +66,10 @@ function EmptyState({
 }) {
   return (
     <section className="folio folio-standby">
-      <header className="folio-head">
+      <header className="folio-head folio-toolbar standby-toolbar">
         <FolioBrand />
-        <button className="folio-tool folio-tool-icon" disabled={status !== 'ready'} onClick={onOpenSettings} title="设置" aria-label="设置"><Icon name="sliders" /></button>
+        <div className="toolbar-title-space" data-tauri-drag-region />
+        <button className="folio-tool toolbar-settings" disabled={status !== 'ready'} onClick={onOpenSettings} title="设置" aria-label="设置"><Icon name="gear" size={18}/></button>
       </header>
       <div className="folio-welcome">
         <div className="folio-welcome-art"><div className="sleeve-object"><i className="sleeve-vinyl" aria-hidden="true"/><RecordArt src={null} /></div></div>
