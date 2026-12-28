@@ -25,12 +25,16 @@ def main():
   overlay=ctx.new_page();overlay.goto(origin+'/?overlay=1');expect(overlay.locator('html')).to_have_attribute('lang','en')
   pg.get_by_role('button',name='Settings',exact=True).click();dlg=pg.get_by_role('dialog',name='Settings');dlg.get_by_role('button',name=dictionaries['en']['显示与动效'],exact=True).click()
   locale=pg.locator('#ui-locale');locale.click();lst=pg.get_by_role('listbox');expect(lst.locator('[aria-selected=true]')).to_have_attribute('data-language-option','system')
+  expected=['system','zh-Hans','zh-Hant','en','fil','fr','de','id','it','ja','ko','ms','pl','pt','ru','es','th','vi','ar']
+  def assert_order():
+   assert lst.get_by_role('option').evaluate_all('els=>els.map(e=>e.dataset.languageOption)')==expected
+  assert_order()
   # Live switch the actual picker while the app and detached overlay are both open.
   for lang in dictionaries:
    lst.locator(f'[data-language-option="{lang}"]').click();expect(pg.locator('html')).to_have_attribute('lang',lang);expect(overlay.locator('html')).to_have_attribute('lang',lang)
    expect(pg.locator('html')).to_have_attribute('dir','rtl' if lang=='ar' else 'ltr')
    expect(pg.get_by_role('dialog',name=dictionaries[lang].get('设置','设置'))).to_be_visible()
-   expect(lst.locator('[aria-selected=true]')).to_have_attribute('data-language-option',lang)
+   expect(lst.locator('[aria-selected=true]')).to_have_attribute('data-language-option',lang);assert_order()
    assert pg.evaluate("JSON.parse(localStorage.getItem('floatlyric-mock-v2')).settings.targetLang") in ['ar','العربية']
    checks.append('live switching + open overlay '+lang)
   lst.locator('[data-language-option=ar]').click()

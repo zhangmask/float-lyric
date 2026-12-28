@@ -11,11 +11,9 @@ import { isLocalService } from '../lib/playbackPreferences';
 import { Confirm } from './Confirm';
 import { OverlayPreview } from './Overlay';
 import { LanguageEntry, LanguagePicker, type LanguageChoice } from './LanguagePicker';
+import { languageFlag,sortLanguages } from '../lib/languagePresentation';
 
-/** These particular UI translations are national-standard localizations.
- * Generic multilingual standards (including MSA, English and script variants)
- * use a globe rather than claiming one country represents a language. */
-const interfaceRegions:Partial<Record<string,string>>={ja:'JP',ko:'KR',pl:'PL',id:'ID',vi:'VN',th:'TH',fil:'PH'};
+
 
 type Notify = (text: string, kind?: 'info' | 'error') => void;
 
@@ -562,8 +560,8 @@ export function Settings({ initialPage, settings, onChange, onUpdateOverlay, onR
   };
 
   const uiPreference=getUiLocalePreference();
-  const uiChoices:LanguageChoice[]=[{id:'system',label:t("跟随系统语言")},...UI_LOCALES.map(([id,label])=>({id,label,lang:id,region:interfaceRegions[id]}))];
-  const targetChoices:LanguageChoice[]=[...TARGET_LANGUAGES.map(l=>({id:l.id,label:l.label,lang:l.id,region:l.region})),{id:'__custom__',label:t("其他语言…")}];
+  const uiChoices:LanguageChoice[]=[{id:'system',label:t("跟随系统语言")},...sortLanguages(UI_LOCALES.map(([id,label])=>({id,label,lang:id,region:languageFlag(id)})))];
+  const targetChoices:LanguageChoice[]=[...sortLanguages(TARGET_LANGUAGES).map(l=>({id:l.id,label:l.label,lang:l.id,region:languageFlag(l.id,l.region)})),{id:'__custom__',label:t("其他语言…")}];
   const chooseTarget=(id:string)=>{
     setCustomError(false);
     if(id==='__custom__'){

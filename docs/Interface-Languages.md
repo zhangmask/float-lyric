@@ -25,9 +25,11 @@ the interface; the music time axis stays left-to-right and lyric text follows it
 writing direction. Compact settings allow longer translations to wrap rather than clip.
 
 Country flags are local, licensed SVGs from flag-icons (see the bundled license),
-not emoji or downloaded at runtime. A flag identifies an explicit country variant
-or a national-standard UI localization; generic languages and scripts use a neutral
-globe. Modern Standard Arabic is not assigned to any one country.
+not emoji or downloaded at runtime. A flag identifies an explicit country variant or a representative visual navigation
+cue. It does not infer a user’s nationality or change a language ID. Modern Standard
+Arabic and Latin American Spanish use multi-country tiles; System and Custom use
+neutral symbols. Both selection lists use stable English A–Z language groups,
+with Arabic and its dialects together at the end (Custom remains separate).
 
 Validation:
 - `python qa/locale_dictionaries.test.py` (keys and placeholders)

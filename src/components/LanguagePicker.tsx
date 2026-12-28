@@ -6,9 +6,14 @@ export interface LanguageChoice {
 }
 const flags=import.meta.glob<string>('../assets/flags/*.svg',{eager:true,import:'default',query:'?url'});
 
-/** Region marks identify a regional locale, never the entirety of a language.
- * Generic/region-neutral standards intentionally use the same quiet globe. */
+/** Flags are presentation cues only. Regional languages use several real
+ * flags, rather than falsely choosing one dialect country as the standard. */
+const regionalFlags:Record<string,readonly string[]>={ARAB:['EG','SA','LB','MA'],LATAM:['MX','CO','AR','CL']};
 export function RegionMark({region,symbol}:{region?:string;symbol?:"gear"|"plus"}) {
+  const countries=region?regionalFlags[region]:undefined;
+  if(countries)return <span className="language-mark multi-region" data-region={region} aria-hidden="true">
+    {countries.map(country=><img key={country} src={flags[`../assets/flags/${country.toLowerCase()}.svg`]} alt="" draggable={false}/>)}
+  </span>;
   const src=region&&flags[`../assets/flags/${region.toLowerCase()}.svg`];
   return src?<span className="language-mark" data-region={region}><img src={src} alt="" aria-hidden="true" draggable={false}/></span>:
     <span className="language-mark neutral" data-region="neutral" aria-hidden="true"><Icon name={symbol??"globe"} size={18}/></span>;
