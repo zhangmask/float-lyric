@@ -1213,5 +1213,485 @@
         "원문과 번역, 시간 정보를 확인한 뒤 이중 언어 LRC, SRT 또는 TXT로 내보내세요. 내보내기는 타인의 음악이나 가사를 공개 배포할 권리를 부여하지 않습니다."
       ]
     ]
+  },
+  "id": {
+    "home": "Gambaran umum",
+    "guide": "Panduan",
+    "skip": "Lewati ke isi",
+    "release": "Rilis Windows",
+    "source": "Kode sumber",
+    "license": "Lisensi MIT",
+    "primary": "Unduh untuk Windows",
+    "secondary": "Cara menggunakan",
+    "proof": "Lihat catatan rilis",
+    "devdocs": "Repositori proyek",
+    "readGuide": "Baca panduan",
+    "back": "Kembali ke pemutar",
+    "help": "Laporkan masalah pemutaran atau lirik",
+    "languageLabel": "Pilih bahasa",
+    "navLabel": "Navigasi utama",
+    "brand": "FloatLyric",
+    "other": "English",
+    "lang": "id",
+    "route": "id/",
+    "nativeName": "Bahasa Indonesia",
+    "ogLocale": "id_ID",
+    "title": "FloatLyric — lirik lagu dan terjemahan bahasa Indonesia di Windows",
+    "description": "Putar musik dari koleksi sendiri sambil membaca lirik asli dan terjemahan yang sinkron. Impor LRC atau SRT, sunting terjemahannya, lalu ekspor kembali.",
+    "eyebrow": "FLOATLYRIC / PEMUTAR MUSIK SUMBER TERBUKA",
+    "headline": "Dengar lagunya.\nPahami liriknya.",
+    "lead": "Suka mendengarkan lagu Jepang atau Korea, tetapi sulit menemukan terjemahan bahasa Indonesia yang pas? Dengan FloatLyric, lirik asli dan artinya dapat muncul baris demi baris mengikuti musik dari berkas lokal, baik di pemutar maupun di jendela kecil di atas desktop.",
+    "installnote": "v0.1.3 · Windows 10/11 x64 · pemasang tanpa tanda tangan digital",
+    "cap": "Cuplikan versi pengembangan, bukan pemasang v0.1.3. Sampul dan contoh teks hanya untuk demonstrasi.",
+    "alt": "Pemutar versi pengembangan dengan sampul album, contoh teks bahasa Jerman, terjemahan bahasa Arab, dan kontrol pemutaran.",
+    "stepsTitle": "Mulai dari satu lagu.",
+    "steps": [
+      [
+        "Masukkan berkas audio",
+        "Impor rekaman lokal yang boleh Anda gunakan. Untuk mendengarkan saja, tidak perlu akun layanan streaming, kunci API, atau berkas lirik."
+      ],
+      [
+        "Cari lirik sesuai rekamannya",
+        "Jika sudah memiliki LRC atau SRT bertanda waktu yang cocok dengan rekaman, impor berkas tersebut. Tak perlu mengulang transkripsi audio."
+      ],
+      [
+        "Baca lirik beserta artinya",
+        "Gunakan terjemahan yang sudah ada atau atur layanan penerjemahan teks. Periksa tiap baris di penyunting, lalu buka jendela lirik yang selalu berada di depan."
+      ]
+    ],
+    "factsTitle": "Sebelum menginstal",
+    "facts": [
+      [
+        "Versi mana yang tersedia?",
+        "Pemasang publik adalah v0.1.3 untuk Windows 10/11 x64. Tampilan pemutar terbaru dan permintaan izin per lagu sebelum mengirim data ke layanan cloud merupakan perubahan pada versi pengembangan, bukan pada pemasang tersebut. Situs berbahasa Indonesia ini bukan jaminan bahwa antarmuka aplikasi tersedia dalam bahasa Indonesia."
+      ],
+      [
+        "Apakah musik dan kuota API sudah termasuk?",
+        "Tidak. Gunakan rekaman dan lirik Anda sendiri. FloatLyric adalah perangkat lunak gratis berlisensi MIT. Layanan cloud mungkin mengenakan biaya tersendiri; tidak ada langganan berbayar atau kuota gratis yang disertakan."
+      ],
+      [
+        "Apakah audio saya dikirim ke internet?",
+        "Pemutaran lokal dan impor lirik manual tidak memerlukan cloud. Untuk transkripsi cloud, rekaman dikirim ke layanan yang dipilih; penerjemahan teks cloud mengirimkan teks. v0.1.3 dapat mencari di LRCLIB berdasarkan metadata lagu, lalu memakai layanan transkripsi pilihan. Periksa pengaturan sebelum memulai."
+      ],
+      [
+        "Bisakah digunakan tanpa internet?",
+        "Pemutaran dan lirik yang telah diimpor bekerja secara lokal. Transkripsi dan penerjemahan luring memerlukan layanan serta model lokal yang kompatibel dan dipasang terpisah. Kunci API cloud disimpan di penyimpanan kredensial sistem."
+      ],
+      [
+        "Layanan apa saja yang telah diuji di versi pengembangan?",
+        "Satu rekaman sintetis berhasil diuji untuk penyelarasan lirik AudioShake, cache lokal, dan ekspor SRT. Uji kecil dengan materi orisinal juga berhasil pada model lokal Inggris–Mandarin yang dipasang terpisah dan terjemahan cloud Jerman–Arab melalui DeepSeek Flash resmi. Layanan teks cloud lain belum berhasil diverifikasi. Biaya layanan mungkin berlaku; tidak ada kuota, kunci, atau model yang disertakan. Saat memperbarui, simpan ulang kunci API sekali karena kredensial dibatasi pada alamat layanan yang diatur."
+      ]
+    ],
+    "guideTitle": "Cara memasang lirik LRC atau SRT pada lagu lokal di Windows | FloatLyric",
+    "guideDesc": "Pelajari cara memilih lirik sesuai versi lagu, mengatur waktu tampil terjemahan, dan menentukan kapan transkripsi audio benar-benar dibutuhkan.",
+    "guideKicker": "PANDUAN / LIRIK SINKRON",
+    "guideH1": "Terjemahkan maknanya.\nPertahankan waktunya.",
+    "guideLead": "Rekaman konser dan versi studio sering punya durasi berbeda. Sebelum menerjemahkan, pastikan dulu lirik yang dipakai sesuai dengan versi lagu yang Anda dengarkan.",
+    "sections": [
+      [
+        "01",
+        "Sudah punya lirik dengan penanda waktu?",
+        "Impor lagu, pilih lagunya, lalu impor LRC atau SRT yang sesuai. LRC menandai waktu setiap baris; SRT memuat waktu mulai dan selesai. Periksa bagian awal, tengah, dan akhir. Jika selisih selalu sama, atur offset; jika makin besar atau muncul pada bait lain, cari lirik sesuai versi rekaman atau koreksi waktunya satu per satu."
+      ],
+      [
+        "02",
+        "Lirik sudah ada, tetapi belum ada artinya?",
+        "Untuk lagu Korea yang memiliki LRC berbahasa Korea, misalnya, pertahankan waktunya dan terjemahkan teks saja. Tidak perlu mengirim audio untuk transkripsi. Versi pengembangan menawarkan bahasa Arab dan isian bahasa sasaran khusus. Dukungan bahasa dan mutu terjemahan bergantung pada model. Teks tanpa penanda waktu belum bisa tampil sinkron."
+      ],
+      [
+        "03",
+        "Hanya punya rekamannya?",
+        "Pada v0.1.3, periksa alamat layanan transkripsi dan terjemahan sebelum memulai: setelah pencarian metadata opsional, layanan yang diatur mungkin menerima audio. Versi pengembangan terlebih dahulu memeriksa cache lokal serta LRC atau SRT pendamping lagu. Jika belum ada, aplikasi meminta izin sebelum mengirim rekaman ke alamat layanan. Hasil transkripsi vokal tidak selalu tepat, terutama saat ada harmoni, suara penonton, atau intro panjang."
+      ],
+      [
+        "04",
+        "Ingin memakai lirik di aplikasi lain?",
+        "Periksa teks asli dan terjemahan di penyunting. Ekspor LRC dwibahasa untuk pemutar yang mendukungnya, SRT untuk penyunting takarir, atau TXT sebagai teks biasa. Ekspor tidak memberikan hak untuk menerbitkan rekaman, lirik, atau terjemahannya."
+      ]
+    ]
+  },
+  "vi": {
+    "home": "Tổng quan",
+    "guide": "Hướng dẫn",
+    "skip": "Đến nội dung",
+    "release": "Bản phát hành Windows",
+    "source": "Mã nguồn",
+    "license": "Giấy phép MIT",
+    "primary": "Tải cho Windows",
+    "secondary": "Cách sử dụng",
+    "proof": "Xem ghi chú phát hành",
+    "devdocs": "Kho mã dự án",
+    "readGuide": "Đọc hướng dẫn",
+    "back": "Về trang giới thiệu",
+    "help": "Báo lỗi phát nhạc hoặc lời bài hát",
+    "languageLabel": "Chọn ngôn ngữ",
+    "navLabel": "Điều hướng chính",
+    "brand": "FloatLyric",
+    "other": "English",
+    "lang": "vi",
+    "route": "vi/",
+    "nativeName": "Tiếng Việt",
+    "ogLocale": "vi_VN",
+    "title": "FloatLyric — lời bài hát song ngữ và bản dịch tiếng Việt trên Windows",
+    "description": "Nghe nhạc từ tệp trên máy và xem lời bài hát kèm bản dịch đồng bộ. Nhập tệp LRC hoặc SRT, chỉnh sửa bản dịch và xuất lại.",
+    "eyebrow": "FLOATLYRIC / TRÌNH PHÁT NHẠC MÃ NGUỒN MỞ",
+    "headline": "Nghe nhạc.\nHiểu từng câu hát.",
+    "lead": "Thích nhạc Hoa, nhạc Hàn hay nhạc Âu Mỹ nhưng chưa tìm được lời Việt? FloatLyric phát nhạc từ tệp trên máy, hiển thị lời gốc và bản dịch theo từng dòng, đúng nhịp bản thu. Bạn có thể xem ngay trong trình phát hoặc trong cửa sổ lời bài hát nổi trên màn hình.",
+    "installnote": "v0.1.3 · Windows 10/11 x64 · bộ cài chưa được ký số",
+    "cap": "Hình minh họa phiên bản đang phát triển, không phải bộ cài v0.1.3. Ảnh bìa và đoạn chữ mẫu chỉ dùng để minh họa.",
+    "alt": "Trình phát đang phát triển có ảnh bìa, đoạn chữ mẫu tiếng Đức, bản dịch tiếng Ả Rập và nút điều khiển phát nhạc.",
+    "stepsTitle": "Bắt đầu với một bản thu.",
+    "steps": [
+      [
+        "Thêm tệp nhạc",
+        "Nhập tệp âm thanh trên máy mà bạn được phép sử dụng. Chỉ để nghe nhạc thì không cần tài khoản nghe nhạc trực tuyến, khóa API hay tệp lời bài hát."
+      ],
+      [
+        "Nhập lời đã căn thời gian",
+        "Nếu có LRC hoặc SRT khớp đúng bản thu, hãy nhập tệp đó và tận dụng mốc thời gian có sẵn thay vì nhận dạng lại giọng hát."
+      ],
+      [
+        "Đọc cùng bản dịch",
+        "Giữ bản dịch có sẵn hoặc cấu hình dịch vụ dịch văn bản. Kiểm tra từng dòng trong trình chỉnh sửa rồi mở cửa sổ lời bài hát luôn nổi."
+      ]
+    ],
+    "factsTitle": "Điều cần biết trước khi cài",
+    "facts": [
+      [
+        "Có thể tải phiên bản nào?",
+        "Bộ cài công khai là v0.1.3 cho Windows 10/11 x64. Giao diện trình phát mới trong hình và bước xác nhận riêng trước khi gửi từng bài lên dịch vụ đám mây thuộc bản đang phát triển, chưa có trong bộ cài đó. Website tiếng Việt không đồng nghĩa với việc ứng dụng đã có giao diện tiếng Việt."
+      ],
+      [
+        "Có sẵn nhạc hoặc lượt dùng API miễn phí không?",
+        "Không. Bạn tự cung cấp bản thu và lời bài hát. FloatLyric là phần mềm miễn phí theo giấy phép MIT. Các dịch vụ đám mây có thể tính phí riêng; ứng dụng không kèm gói thuê bao trả phí hay hạn mức tài trợ."
+      ],
+      [
+        "Tệp nhạc của tôi có rời khỏi máy không?",
+        "Phát nhạc và nhập lời thủ công không cần xử lý đám mây. Nếu dùng dịch vụ nhận dạng trực tuyến, dịch vụ đã chọn sẽ nhận bản thu; dịch vụ dịch văn bản trực tuyến chỉ nhận văn bản. v0.1.3 có thể tra LRCLIB theo thông tin bài hát rồi chuyển sang dịch vụ nhận dạng đã cấu hình. Hãy kiểm tra cài đặt trước khi chạy."
+      ],
+      [
+        "Có dùng ngoại tuyến được không?",
+        "Phát nhạc và xem lời đã nhập đều chạy trên máy. Nhận dạng và dịch ngoại tuyến cần dịch vụ và mô hình cục bộ tương thích, cài riêng. Khóa API đám mây lưu trong kho thông tin xác thực của hệ điều hành."
+      ],
+      [
+        "Bản đang phát triển đã thử nghiệm dịch vụ nào?",
+        "Một bản thu tổng hợp đã qua thử nghiệm căn thời gian bằng AudioShake, bộ nhớ đệm cục bộ và xuất SRT. Thử nghiệm nhỏ với nội dung gốc cũng thành công trên mô hình Anh–Trung cục bộ cài riêng và DeepSeek Flash chính thức dịch Đức–Ả Rập qua đám mây. Các dịch vụ dịch văn bản trực tuyến khác chưa được xác minh thành công. Dịch vụ có thể tính phí; không kèm lượt dùng, khóa hay mô hình. Khi nâng cấp cần lưu lại khóa API một lần vì thông tin xác thực gắn với địa chỉ dịch vụ đã cấu hình."
+      ]
+    ],
+    "guideTitle": "Cách ghép lời LRC hoặc SRT vào nhạc trên máy Windows | FloatLyric",
+    "guideDesc": "Cách chọn đúng lời theo bản thu, giữ mốc thời gian khi dịch sang tiếng Việt và nhận biết khi nào cần nhận dạng giọng hát.",
+    "guideKicker": "HƯỚNG DẪN / LỜI BÀI HÁT ĐỒNG BỘ",
+    "guideH1": "Dịch lời,\ngiữ nguyên mốc thời gian.",
+    "guideLead": "Không phải bản vietsub nào cũng khớp với bản nhạc của bạn. Hãy đối chiếu đúng bản thu và mốc thời gian trước khi quyết định có cần dùng dịch vụ AI hay không.",
+    "sections": [
+      [
+        "01",
+        "Đã có LRC hoặc SRT khớp bản thu",
+        "Nhập và chọn bài hát, sau đó nhập tệp lời tương ứng. LRC ghi mốc thời gian cho từng dòng; SRT ghi thời điểm bắt đầu và kết thúc. Nghe thử đầu, giữa và cuối bài. Nếu lời luôn chậm cùng một khoảng, chỉnh độ lệch. Nếu độ lệch tăng dần hoặc nhảy sang câu khác, hãy tìm lời đúng bản thu hoặc sửa từng mốc thời gian."
+      ],
+      [
+        "02",
+        "Có lời gốc nhưng chưa có bản dịch",
+        "Ví dụ, đã có LRC tiếng Trung cho bản nhạc Hoa, hãy giữ mốc thời gian và chỉ dịch văn bản. Không cần gửi âm thanh để nhận dạng lại. Bản đang phát triển bổ sung tiếng Ả Rập và ô nhập ngôn ngữ đích tùy chỉnh. Khả năng hỗ trợ và chất lượng dịch tùy mô hình. Chỉ có chữ mà không có thời gian thì chưa thể hiển thị đồng bộ."
+      ],
+      [
+        "03",
+        "Chỉ có bản thu",
+        "Ở v0.1.3, trước khi bắt đầu hãy kiểm tra địa chỉ dịch vụ nhận dạng và dịch: sau bước tra metadata tùy chọn, dịch vụ nhận dạng có thể nhận tệp âm thanh. Bản đang phát triển kiểm tra bộ nhớ đệm và LRC hoặc SRT cạnh tệp nhạc trước. Nếu không có, ứng dụng hỏi xác nhận trước khi gửi bản thu đến dịch vụ. Hòa giọng, tiếng khán giả hoặc đoạn nhạc dạo dài có thể khiến kết quả nhận dạng sai."
+      ],
+      [
+        "04",
+        "Muốn mang lời sang trình phát khác",
+        "Soát lời gốc và bản dịch trong trình chỉnh sửa. Xuất LRC song ngữ nếu trình phát khác hỗ trợ, SRT để chỉnh phụ đề hoặc TXT để lưu văn bản thường. Xuất tệp không cấp quyền công bố bản thu, lời bài hát hay bản dịch."
+      ]
+    ]
+  },
+  "th": {
+    "home": "ภาพรวม",
+    "guide": "วิธีใช้",
+    "skip": "ข้ามไปยังเนื้อหา",
+    "release": "รุ่นสำหรับ Windows",
+    "source": "ซอร์สโค้ด",
+    "license": "สัญญาอนุญาต MIT",
+    "primary": "ดาวน์โหลดสำหรับ Windows",
+    "secondary": "เริ่มต้นใช้งาน",
+    "proof": "ดูบันทึกการออกรุ่น",
+    "devdocs": "ที่เก็บโค้ดโครงการ",
+    "readGuide": "อ่านคู่มือ",
+    "back": "กลับหน้าหลัก",
+    "help": "แจ้งปัญหาการเล่นเพลงหรือเนื้อเพลง",
+    "languageLabel": "เลือกภาษา",
+    "navLabel": "เมนูหลัก",
+    "brand": "FloatLyric",
+    "other": "English",
+    "lang": "th",
+    "route": "th/",
+    "nativeName": "ไทย",
+    "ogLocale": "th_TH",
+    "title": "FloatLyric — เนื้อเพลงพร้อมคำแปลภาษาไทยบน Windows",
+    "description": "เปิดเพลงจากไฟล์ในเครื่องแล้วอ่านเนื้อเพลงสองภาษาที่ตรงจังหวะ นำเข้า LRC หรือ SRT แก้คำแปล และส่งออกไฟล์ได้",
+    "eyebrow": "FLOATLYRIC / โปรแกรมเล่นเพลงโอเพนซอร์ส",
+    "headline": "ฟังเพลงโปรด\nเข้าใจทุกถ้อยคำ",
+    "lead": "เคยอยากรู้ความหมายเพลงเกาหลี เพลงญี่ปุ่น หรือเพลงสากล แต่หาคำแปลไทยไม่เจอไหม? FloatLyric เล่นไฟล์เพลงในเครื่องและแสดงเนื้อเพลงต้นฉบับคู่กับคำแปลตามเวลาในเพลง จะอ่านในตัวเล่นเพลงหรือเปิดหน้าต่างเนื้อเพลงลอยบนเดสก์ท็อปก็ได้",
+    "installnote": "v0.1.3 · Windows 10/11 x64 · ตัวติดตั้งยังไม่มีลายเซ็นดิจิทัล",
+    "cap": "ภาพตัวอย่างรุ่นที่กำลังพัฒนา ไม่ใช่ตัวติดตั้ง v0.1.3 ภาพปกและข้อความตัวอย่างใช้เพื่อสาธิตเท่านั้น",
+    "alt": "ตัวเล่นเพลงรุ่นพัฒนา พร้อมภาพปกอัลบั้ม ข้อความตัวอย่างภาษาเยอรมัน คำแปลภาษาอาหรับ และปุ่มควบคุมการเล่น",
+    "stepsTitle": "เริ่มจากเพลงหนึ่งเวอร์ชัน",
+    "steps": [
+      [
+        "เพิ่มไฟล์เพลง",
+        "นำเข้าไฟล์เสียงในเครื่องที่คุณมีสิทธิ์ใช้งาน หากต้องการฟังเพลงอย่างเดียว ไม่จำเป็นต้องมีบัญชีสตรีมมิง คีย์ API หรือไฟล์เนื้อเพลง"
+      ],
+      [
+        "นำเข้าเนื้อเพลงที่ตรงกับไฟล์เสียง",
+        "ถ้ามี LRC หรือ SRT ที่ระบุเวลาไว้และตรงกับเวอร์ชันเพลงที่ฟัง ให้ใช้เวลาที่มีอยู่แล้ว ไม่ต้องถอดเสียงร้องใหม่"
+      ],
+      [
+        "อ่านเนื้อเพลงคู่กับคำแปล",
+        "ใช้คำแปลที่มีอยู่ หรือตั้งค่าบริการแปลข้อความ ตรวจทีละบรรทัดในตัวแก้ไข แล้วเปิดหน้าต่างเนื้อเพลงที่อยู่เหนือหน้าต่างอื่น"
+      ]
+    ],
+    "factsTitle": "ข้อควรรู้ก่อนติดตั้ง",
+    "facts": [
+      [
+        "ตอนนี้ดาวน์โหลดรุ่นไหนได้บ้าง",
+        "ตัวติดตั้งสาธารณะคือ v0.1.3 สำหรับ Windows 10/11 x64 ภาพตัวเล่นเพลงแบบใหม่และขั้นตอนขออนุญาตก่อนส่งเพลงแต่ละเพลงไปยังบริการคลาวด์เป็นส่วนของรุ่นพัฒนา ยังไม่รวมในตัวติดตั้งดังกล่าว เว็บไซต์ภาษาไทยไม่ได้รับรองว่าแอปมีเมนูภาษาไทยแล้ว"
+      ],
+      [
+        "มีเพลงหรือโควตา API แถมมาไหม",
+        "ไม่มี ผู้ใช้เตรียมไฟล์เสียงและเนื้อเพลงเอง FloatLyric เป็นซอฟต์แวร์ฟรีภายใต้สัญญาอนุญาต MIT บริการคลาวด์อาจคิดค่าบริการแยก ไม่รวมแพ็กเกจเสียเงินหรือโควตาที่ได้รับการสนับสนุน"
+      ],
+      [
+        "ไฟล์เสียงถูกส่งไปที่ไหน",
+        "การเล่นเพลงในเครื่องและการนำเข้าเนื้อเพลงเองไม่ต้องใช้คลาวด์ หากใช้บริการถอดเสียงบนคลาวด์ บริการที่เลือกจะได้รับไฟล์เสียง ส่วนบริการแปลข้อความจะได้รับข้อความ v0.1.3 อาจค้นข้อมูลเพลงใน LRCLIB แล้วใช้บริการถอดเสียงที่ตั้งไว้หากไม่พบเนื้อเพลง ควรตรวจการตั้งค่าก่อนเริ่ม"
+      ],
+      [
+        "ใช้แบบออฟไลน์ได้หรือไม่",
+        "เล่นเพลงและอ่านเนื้อเพลงที่นำเข้าไว้ได้โดยไม่ต้องต่ออินเทอร์เน็ต การถอดเสียงและแปลแบบออฟไลน์ต้องติดตั้งบริการและโมเดลในเครื่องที่เข้ากันได้แยกต่างหาก คีย์ API ของบริการคลาวด์เก็บในที่เก็บข้อมูลรับรองของระบบ"
+      ],
+      [
+        "รุ่นพัฒนาทดสอบบริการใดแล้ว",
+        "ทดสอบไฟล์เสียงสังเคราะห์หนึ่งไฟล์ผ่านการจับเวลาเนื้อเพลงด้วย AudioShake การเก็บแคชในเครื่อง และการส่งออก SRT นอกจากนี้ การทดสอบขนาดเล็กด้วยข้อมูลต้นฉบับผ่านบนโมเดลแปลอังกฤษเป็นจีนในเครื่องที่ติดตั้งแยก และบริการ DeepSeek Flash ทางการสำหรับแปลเยอรมันเป็นอาหรับบนคลาวด์ บริการแปลข้อความออนไลน์อื่นยังไม่ได้รับการยืนยันว่าทำงานสำเร็จ บริการอาจคิดเงิน ไม่มีโควตา คีย์ หรือโมเดลแถมมา เมื่ออัปเกรดต้องบันทึกคีย์ API ใหม่หนึ่งครั้ง เพราะข้อมูลรับรองผูกกับที่อยู่บริการที่ตั้งไว้"
+      ]
+    ],
+    "guideTitle": "วิธีใช้ไฟล์เนื้อเพลง LRC หรือ SRT กับเพลงในเครื่อง Windows | FloatLyric",
+    "guideDesc": "เลือกเนื้อเพลงให้ตรงกับเวอร์ชันที่ฟัง รักษาเวลาเดิมเมื่อแปล และดูว่าเมื่อใดจึงจำเป็นต้องถอดเสียง",
+    "guideKicker": "คู่มือ / เนื้อเพลงตรงเวลา",
+    "guideH1": "แปลความหมาย\nเก็บเวลาเดิมไว้",
+    "guideLead": "เพลงจากอัลบั้มกับเพลงจากเวทีสดอาจมีช่วงเกริ่นไม่เท่ากัน ก่อนหาคำแปลไทย ลองตรวจว่าไฟล์เนื้อเพลงและไฟล์เสียงเป็นเวอร์ชันเดียวกันหรือไม่",
+    "sections": [
+      [
+        "01",
+        "มีไฟล์เนื้อเพลงพร้อมเวลาอยู่แล้ว",
+        "นำเข้าและเลือกเพลง จากนั้นนำเข้า LRC หรือ SRT ที่ตรงกัน LRC ระบุเวลาแต่ละบรรทัด ส่วน SRT ระบุเวลาเริ่มและจบ ลองฟังต้นเพลง กลางเพลง และท้ายเพลง ถ้าคลาดเท่าเดิมทุกบรรทัด ให้ปรับค่าชดเชยเวลา ถ้ายิ่งฟังยิ่งคลาดหรือขึ้นผิดท่อน ให้หาไฟล์ของเวอร์ชันที่ตรงกันหรือแก้เวลาแต่ละช่วง"
+      ],
+      [
+        "02",
+        "มีเนื้อเพลงต้นฉบับแต่ยังไม่มีคำแปล",
+        "ตัวอย่างเช่น มี LRC ภาษาญี่ปุ่นอยู่แล้ว ให้เก็บเวลาเดิมและแปลเฉพาะข้อความ ไม่ต้องส่งไฟล์เพลงไปถอดเสียง รุ่นพัฒนาเพิ่มภาษาอาหรับและช่องกำหนดภาษาปลายทางเอง ภาษาที่รองรับและคุณภาพคำแปลขึ้นอยู่กับโมเดล หากเป็นข้อความที่ไม่มีเวลา ตัวเล่นยังไม่ทราบว่าควรขึ้นแต่ละบรรทัดเมื่อไร"
+      ],
+      [
+        "03",
+        "มีเพียงไฟล์เสียง",
+        "ใน v0.1.3 ให้ตรวจที่อยู่บริการถอดเสียงและแปลก่อนเริ่ม หลังค้นจากข้อมูลเพลงหากเปิดใช้ บริการถอดเสียงที่ตั้งไว้อาจได้รับไฟล์เสียง รุ่นพัฒนาตรวจแคชในเครื่องและ LRC หรือ SRT ที่อยู่คู่กับเพลงก่อน หากไม่พบ จะขออนุญาตก่อนส่งไฟล์ไปที่บริการ ผลถอดเสียงอาจคลาดเคลื่อนเมื่อมีเสียงประสาน เสียงผู้ชม หรือช่วงดนตรีนำยาว"
+      ],
+      [
+        "04",
+        "อยากนำเนื้อเพลงไปใช้ที่อื่น",
+        "ตรวจแก้ต้นฉบับและคำแปลในตัวแก้ไข ส่งออก LRC สองภาษาสำหรับตัวเล่นที่รองรับ SRT สำหรับโปรแกรมแก้ซับไตเติล หรือ TXT สำหรับข้อความธรรมดา การส่งออกไม่ได้ให้สิทธิ์นำไฟล์เสียง เนื้อเพลง หรือคำแปลไปเผยแพร่"
+      ]
+    ]
+  },
+  "ms": {
+    "home": "Gambaran keseluruhan",
+    "guide": "Panduan",
+    "skip": "Langkau ke kandungan",
+    "release": "Keluaran Windows",
+    "source": "Kod sumber",
+    "license": "Lesen MIT",
+    "primary": "Muat turun untuk Windows",
+    "secondary": "Cara bermula",
+    "proof": "Lihat nota keluaran",
+    "devdocs": "Repositori projek",
+    "readGuide": "Baca panduan",
+    "back": "Kembali ke pemain",
+    "help": "Laporkan masalah main balik atau lirik",
+    "languageLabel": "Pilih bahasa",
+    "navLabel": "Navigasi utama",
+    "brand": "FloatLyric",
+    "other": "English",
+    "lang": "ms",
+    "route": "ms/",
+    "nativeName": "Bahasa Melayu",
+    "ogLocale": "ms_MY",
+    "title": "FloatLyric — lirik lagu bersama terjemahan Bahasa Melayu pada Windows",
+    "description": "Dengar muzik daripada fail sendiri sambil membaca lirik asal dan terjemahan mengikut masa lagu. Import LRC atau SRT, sunting dan eksport semula.",
+    "eyebrow": "FLOATLYRIC / PEMAIN MUZIK SUMBER TERBUKA",
+    "headline": "Nikmati muzik.\nHayati maksudnya.",
+    "lead": "Minat lagu Korea, Jepun atau Mandarin tetapi sukar mencari maksud lirik dalam Bahasa Melayu? FloatLyric memainkan fail muzik dalam komputer dan memaparkan lirik asal bersama terjemahan mengikut masa rakaman, dalam pemain atau dalam tetingkap lirik terapung di desktop.",
+    "installnote": "v0.1.3 · Windows 10/11 x64 · pemasang tanpa tandatangan digital",
+    "cap": "Pratonton versi pembangunan, bukan pemasang v0.1.3. Kulit album dan teks contoh adalah untuk demonstrasi.",
+    "alt": "Pemain versi pembangunan dengan kulit album, teks contoh bahasa Jerman, terjemahan bahasa Arab dan kawalan main balik.",
+    "stepsTitle": "Cuba dengan satu rakaman dahulu.",
+    "steps": [
+      [
+        "Tambah fail muzik",
+        "Import rakaman tempatan yang anda mempunyai hak untuk gunakan. Untuk mendengar sahaja, anda tidak memerlukan akaun penstriman, kunci API atau fail lirik."
+      ],
+      [
+        "Padankan lirik dengan rakaman",
+        "Jika ada LRC atau SRT bertanda masa bagi rakaman yang sama, import fail tersebut. Gunakan masa yang tersedia tanpa perlu membuat transkripsi audio sekali lagi."
+      ],
+      [
+        "Baca dua bahasa serentak",
+        "Gunakan terjemahan sedia ada atau konfigurasikan perkhidmatan terjemahan teks. Semak baris demi baris dalam penyunting, kemudian buka tetingkap lirik yang kekal di hadapan."
+      ]
+    ],
+    "factsTitle": "Sebelum pemasangan",
+    "facts": [
+      [
+        "Apakah versi yang boleh dimuat turun?",
+        "Pemasang awam ialah v0.1.3 untuk Windows 10/11 x64. Rupa pemain baharu dalam gambar dan pengesahan bagi setiap lagu sebelum dihantar ke awan ialah perubahan dalam versi pembangunan, bukan pemasang tersebut. Laman dalam Bahasa Melayu ini tidak menjamin antara muka aplikasi telah dilokalkan."
+      ],
+      [
+        "Adakah muzik atau kredit API disertakan?",
+        "Tidak. Sediakan rakaman dan lirik anda sendiri. FloatLyric ialah perisian percuma berlesen MIT. Perkhidmatan awan mungkin mengenakan caj berasingan; tiada langganan berbayar atau kuota tajaan disertakan."
+      ],
+      [
+        "Ke manakah fail audio dihantar?",
+        "Main balik tempatan dan import lirik secara manual tidak memerlukan pemprosesan awan. Untuk transkripsi awan, perkhidmatan terpilih menerima rakaman; perkhidmatan terjemahan teks awan menerima teks. v0.1.3 boleh membuat carian LRCLIB berdasarkan metadata lagu, kemudian beralih kepada perkhidmatan transkripsi pilihan. Semak tetapan sebelum bermula."
+      ],
+      [
+        "Boleh digunakan tanpa Internet?",
+        "Main balik dan lirik yang diimport berfungsi secara tempatan. Transkripsi serta terjemahan luar talian memerlukan perkhidmatan dan model tempatan yang serasi, dipasang secara berasingan. Kunci API awan disimpan dalam stor kelayakan sistem."
+      ],
+      [
+        "Perkhidmatan manakah telah diuji dalam versi pembangunan?",
+        "Satu rakaman sintetik lulus ujian penjajaran lirik AudioShake, cache tempatan dan eksport SRT. Ujian kecil menggunakan bahan asli juga berjaya dengan model tempatan Inggeris–Cina yang dipasang berasingan serta terjemahan awan Jerman–Arab melalui DeepSeek Flash rasmi. Perkhidmatan teks dalam talian yang lain belum berjaya disahkan. Caj mungkin dikenakan; kredit, kunci dan model tidak disertakan. Selepas naik taraf, simpan semula kunci API sekali kerana kelayakan terikat pada alamat perkhidmatan yang ditetapkan."
+      ]
+    ],
+    "guideTitle": "Cara menggunakan lirik LRC atau SRT untuk lagu dalam komputer Windows | FloatLyric",
+    "guideDesc": "Padankan fail lirik dengan rakaman, kekalkan masa semasa menterjemah dan ketahui bila transkripsi audio diperlukan.",
+    "guideKicker": "PANDUAN / LIRIK MENGIKUT MASA",
+    "guideH1": "Terjemahkan lirik.\nKekalkan masa asal.",
+    "guideLead": "Versi konsert dan versi studio lagu yang sama mungkin mempunyai susunan berbeza. Mulakan dengan memadankan lirik kepada rakaman sebelum memilih model terjemahan.",
+    "sections": [
+      [
+        "01",
+        "Sudah ada lirik bertanda masa",
+        "Import lagu, pilihnya, kemudian import LRC atau SRT yang sepadan. LRC menandakan masa setiap baris, sementara SRT mempunyai masa mula dan tamat. Semak bahagian awal, tengah dan akhir lagu. Jika kelewatan sama untuk semua baris, laraskan ofset. Jika perbezaannya semakin besar atau rangkap bertukar, cari fail untuk rakaman tersebut atau laraskan masa setiap baris."
+      ],
+      [
+        "02",
+        "Sudah ada lirik asal, belum ada terjemahan",
+        "Contohnya, jika LRC lagu Mandarin sudah ada, terjemahkan teksnya sahaja dan kekalkan masa sedia ada. Tidak perlu menghantar rakaman untuk transkripsi. Versi pembangunan menambah bahasa Arab dan ruangan bahasa sasaran tersuai. Sokongan bahasa dan mutu terjemahan berbeza mengikut model. Teks tanpa penanda masa belum boleh dipaparkan seiring lagu."
+      ],
+      [
+        "03",
+        "Hanya mempunyai rakaman",
+        "Dalam v0.1.3, semak alamat perkhidmatan transkripsi dan terjemahan sebelum bermula. Selepas carian metadata pilihan, perkhidmatan transkripsi yang ditetapkan mungkin menerima audio. Versi pembangunan menyemak cache tempatan dan LRC atau SRT di sebelah fail muzik terlebih dahulu. Jika tiada, aplikasi meminta izin sebelum menghantar rakaman ke alamat perkhidmatan. Harmoni suara, bunyi penonton dan intro panjang boleh menyebabkan kesilapan transkripsi."
+      ],
+      [
+        "04",
+        "Ingin menggunakan lirik di tempat lain",
+        "Semak lirik asal dan terjemahan dalam penyunting. Eksport LRC dwibahasa untuk pemain yang serasi, SRT untuk penyunting sari kata atau TXT untuk teks biasa. Mengeksport tidak memberikan hak untuk menerbitkan rakaman, lirik atau terjemahannya."
+      ]
+    ]
+  },
+  "fil": {
+    "home": "Pangkalahatang-ideya",
+    "guide": "Gabay",
+    "skip": "Lumaktaw sa nilalaman",
+    "release": "Release para sa Windows",
+    "source": "Source code",
+    "license": "Lisensiyang MIT",
+    "primary": "I-download para sa Windows",
+    "secondary": "Paano magsimula",
+    "proof": "Tingnan ang mga tala ng release",
+    "devdocs": "Repository ng proyekto",
+    "readGuide": "Basahin ang gabay",
+    "back": "Bumalik sa player",
+    "help": "Mag-ulat ng problema sa pag-play o lyrics",
+    "languageLabel": "Pumili ng wika",
+    "navLabel": "Pangunahing nabigasyon",
+    "brand": "FloatLyric",
+    "other": "English",
+    "lang": "fil",
+    "route": "fil/",
+    "nativeName": "Filipino",
+    "ogLocale": "fil_PH",
+    "title": "FloatLyric — lyrics ng kanta at salin sa Filipino sa Windows",
+    "description": "Magpatugtog ng sariling music files habang binabasa ang lyrics at salin na sabay sa kanta. Mag-import ng LRC o SRT, mag-edit at mag-export.",
+    "eyebrow": "FLOATLYRIC / OPEN-SOURCE NA MUSIC PLAYER",
+    "headline": "Pakinggan ang kanta.\nUnawain ang lyrics.",
+    "lead": "Mahilig ka ba sa K-pop, J-pop o ibang kantang walang mahanap na salin sa Filipino? Sa FloatLyric, puwedeng basahin nang magkasunod na linya ang orihinal na lyrics at salin habang tumutugtog ang music file sa computer. Makikita ito sa player o sa maliit na lumulutang na lyrics window sa desktop.",
+    "installnote": "v0.1.3 · Windows 10/11 x64 · installer na walang digital signature",
+    "cap": "Preview ng development version, hindi ng v0.1.3 installer. Pang-demo lamang ang album cover at halimbawang teksto.",
+    "alt": "Music player sa development version na may album cover, halimbawang teksto sa German, salin sa Arabic at playback controls.",
+    "stepsTitle": "Magsimula sa isang recording.",
+    "steps": [
+      [
+        "Idagdag ang audio file",
+        "Mag-import ng lokal na recording na may pahintulot kang gamitin. Kung makikinig ka lang, hindi kailangan ng streaming account, API key o lyrics file."
+      ],
+      [
+        "Hanapin ang katugmang lyrics",
+        "Kung may LRC o SRT ka nang naka-time para sa mismong recording, i-import ito. Gamitin ang kasalukuyang timestamps sa halip na ulitin ang audio transcription."
+      ],
+      [
+        "Basahin ang lyrics at salin",
+        "Gamitin ang salin na mayroon ka o mag-set up ng text translation service. Suriin ang bawat linya sa editor at buksan ang lyrics window na nananatili sa ibabaw ng ibang window."
+      ]
+    ],
+    "factsTitle": "Bago mag-install",
+    "facts": [
+      [
+        "Anong version ang puwedeng i-download?",
+        "Ang pampublikong installer ay v0.1.3 para sa Windows 10/11 x64. Ang bagong player na nasa larawan at pagkumpirma bago ipadala ang bawat kanta sa cloud ay pagbabago sa development version, hindi sa installer na iyon. Hindi garantiya ng website na ito na Filipino na ang interface ng app."
+      ],
+      [
+        "May kasama bang musika o libreng API credits?",
+        "Wala. Magdala ng sarili mong recordings at lyrics. Libreng software ang FloatLyric sa ilalim ng lisensiyang MIT. Maaaring may hiwalay na singil ang cloud services; walang kasamang bayad na subscription o sponsored na allowance."
+      ],
+      [
+        "Saan napupunta ang audio ko?",
+        "Hindi kailangan ng cloud processing sa lokal na pag-play at manual na pag-import ng lyrics. Sa cloud transcription, natatanggap ng napiling serbisyo ang recording; sa cloud text translation, teksto ang natatanggap. Maaaring maghanap ang v0.1.3 sa LRCLIB gamit ang metadata ng kanta at saka gumamit ng naka-set na transcription service. Suriin muna ang settings."
+      ],
+      [
+        "Puwede bang offline?",
+        "Lokal na gumagana ang pag-play at naka-import na lyrics. Para sa offline transcription at translation, kailangan ng compatible na local services at models na hiwalay na ini-install. Nasa credential store ng operating system ang mga API key ng cloud services."
+      ],
+      [
+        "Aling serbisyo ang nasubukan sa development version?",
+        "Isang synthetic na recording ang pumasa sa lyric alignment ng AudioShake, local cache at export sa SRT. Pumasa rin ang maliliit na test gamit ang orihinal na materyal sa hiwalay na local English-to-Chinese model at opisyal na DeepSeek Flash para sa German-to-Arabic cloud translation. Hindi pa matagumpay na nabe-verify ang iba pang hosted text services. Posibleng may bayad; walang kasamang credits, keys o models. Sa pag-upgrade, kailangang i-save ulit ang API keys nang isang beses dahil nakatali ang credentials sa naka-configure na address ng serbisyo."
+      ]
+    ],
+    "guideTitle": "Paano gumamit ng LRC o SRT na lyrics sa lokal na kanta sa Windows | FloatLyric",
+    "guideDesc": "Alamin kung paano pumili ng tamang lyrics file, panatilihin ang timing sa pagsasalin at tukuyin kung kailan kailangan ang transcription.",
+    "guideKicker": "GABAY / LYRICS NA SABAY SA KANTA",
+    "guideH1": "Isalin ang lyrics.\nPanatilihin ang timing.",
+    "guideLead": "Maaaring hindi magkapareho ang simula o haba ng live at studio version ng isang kanta. Bago maghanap ng salin, tiyaking tugma ang lyrics sa recording na pinapakinggan mo.",
+    "sections": [
+      [
+        "01",
+        "May lyrics file ka nang may timestamps",
+        "I-import at piliin ang kanta, saka i-import ang katugmang LRC o SRT. May timestamp bawat linya sa LRC; sa SRT ay nakasaad ang simula at katapusan. Pakinggan ang una, gitna at huling bahagi. Kung pare-pareho ang pagkaantala, ayusin ang offset. Kung lumalaki ang agwat o napupunta sa ibang taludtod, hanapin ang lyrics para sa mismong recording o itama ang oras ng bawat linya."
+      ],
+      [
+        "02",
+        "May orihinal na lyrics pero wala pang salin",
+        "Halimbawa, may LRC ka na sa Korean. Panatilihin ang timestamps at teksto lang ang isalin; hindi kailangang ipadala ang recording para sa transcription. Sa development version, may dagdag na Arabic at opsyong magtakda ng sariling target language. Depende pa rin sa model ang suporta sa wika at kalidad ng salin. Hindi masasabi ng tekstong walang timestamp kung kailan lalabas ang bawat linya."
+      ],
+      [
+        "03",
+        "Recording lang ang mayroon ka",
+        "Sa v0.1.3, tingnan muna ang address ng transcription at translation services: pagkatapos ng opsyonal na metadata lookup, maaaring matanggap ng naka-configure na transcription service ang audio. Sa development version, uunahin ang local cache at katugmang LRC o SRT sa tabi ng file ng kanta. Kapag walang nahanap, hihingi muna ng pahintulot bago ipadala ang recording sa serbisyo. Posibleng magkamali ang transcription lalo na kung may sabay-sabay na boses, ingay ng audience o mahabang intro."
+      ],
+      [
+        "04",
+        "Gusto mong gamitin ang lyrics sa ibang app",
+        "Suriin ang orihinal at salin sa editor. Mag-export ng bilingual LRC para sa compatible na lyrics player, SRT para sa subtitle editor o TXT para sa plain text. Ang pag-export ay hindi nagbibigay ng karapatang ilathala ang recording, lyrics o salin."
+      ]
+    ]
   }
 }

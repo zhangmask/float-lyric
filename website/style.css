@@ -18,3 +18,10 @@ h1,h2,h3,p,li,dd,dt{overflow-wrap:anywhere}
 :lang(zh) h1,:lang(zh) h2{letter-spacing:normal}
 @media(max-width:620px){nav{width:100%;justify-content:space-between}.language-picker{position:static}.language-grid{inset-inline-start:20px;inset-inline-end:20px;top:100%;width:auto;grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media print{.language-picker{display:none}}
+
+/* Thai combining marks and word boundaries need native typography and breathing room. */
+:lang(th) h1,:lang(th) h2,:lang(th) h3{font-family:"Noto Serif Thai","Noto Sans Thai","Leelawadee UI",Tahoma,sans-serif;letter-spacing:normal;line-height:1.42;text-wrap:wrap;overflow-wrap:break-word}
+:lang(th) body{font-family:"Noto Sans Thai","Leelawadee UI",Tahoma,sans-serif;line-height:1.8}
+:lang(th) .kicker{letter-spacing:normal}
+:lang(th) h1{font-size:clamp(2.2rem,6.6vw,5rem)}
+.language-grid{max-height:min(65vh,25rem);overflow:auto;overscroll-behavior:contain}

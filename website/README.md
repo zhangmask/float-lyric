@@ -1,6 +1,6 @@
 # FloatLyric public listening guides
 
-This directory builds a small public-facing project site; it is **not** the Tauri frontend. There are 26 independent, static HTML pages: an overview and a listening guide in each of 13 website locales. The locale is the language of the public website, not a claim about the language of the shipped app or the provider's model coverage. They work without JavaScript or fonts, trackers, advertisements, third-party requests, or an API key. The only script element contains descriptive JSON-LD, not executable code.
+This directory builds a small public-facing project site; it is **not** the Tauri frontend. There are 36 independent, static HTML pages: an overview and a listening guide in each of 18 website locales. The locale is the language of the public website, not a claim about the language of the shipped app or the provider's model coverage. They work without JavaScript or fonts, trackers, advertisements, third-party requests, or an API key. The only script element contains descriptive JSON-LD, not executable code.
 
 ## Build and preview (does not publish)
 
@@ -19,7 +19,7 @@ Edit the real content in `content.json`, not in generated HTML. Review the Chine
 ## What to deploy, when the maintainer is ready
 
 1. Review all generated public text and images, then build with the confirmed production base URL. Publish **only the contents of `website/dist/`** as a static artifact, never the whole working tree, private notes, or an installer. GitHub Pages can [deploy a custom static artifact](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages). No deployment workflow or publication is enabled by these changes.
-2. Once live, check all 26 pages, the release button, `/float-lyric/sitemap.xml` under the chosen base and reciprocal language switches. Check the final URLs return 200 and HTML can be read without JavaScript. Only then set the repository's About → Website to the verified homepage and link to the live pages from the READMEs. The repository already has relevant topics; no extra keyword list is needed.
+2. Once live, check all 36 pages, the release button, `/float-lyric/sitemap.xml` under the chosen base and reciprocal language switches. Check the final URLs return 200 and HTML can be read without JavaScript. Only then set the repository's About → Website to the verified homepage and link to the live pages from the READMEs. The repository already has relevant topics; no extra keyword list is needed.
 3. A project-site `robots.txt` at `/float-lyric/robots.txt` **does not control the origin**. Check the actual hostname's `/robots.txt` and hosting/CDN policy for desired access; coordinate with the hostname owner before making an origin-wide change. Search access and model-training preferences are separate. Nothing in this repository changes them.
 4. Verify ownership before submitting the sitemap to Google Search Console and/or Bing Webmaster Tools. Inspect one page from each language after publication. Evaluate index coverage, branded and use-case queries, click-through and subsequent release asset downloads over a meaningful period. Downloads do not equal unique users, installs or MAU. Do not add cross-site user tracking to attribute conversions.
 5. Do not promise search rankings, rich results or inclusion in generated answers. Query-locale variants, a concrete timestamp guide and versioned public evidence are the work; `llms.txt` is an optional summary, not a ranking signal or search protocol.
@@ -43,8 +43,13 @@ All pages provide real localized answers, a workflow and practical FAQs rather t
 | العربية | /ar/ | كيف أعرض كلمات أغنية أجنبية وترجمتها العربية بالتزامن مع الموسيقى؟ |
 | 日本語 | /ja/ | 洋楽の歌詞と和訳を曲に合わせて表示するには？ |
 | 한국어 | /ko/ | 외국 노래 가사와 한국어 번역을 음악에 맞춰 동시에 보는 방법은? |
+| Bahasa Indonesia | /id/ | Bagaimana cara menampilkan lirik lagu dan terjemahan bahasa Indonesia yang sinkron di laptop Windows? |
+| Tiếng Việt | /vi/ | Làm sao xem lời bài hát và bản dịch tiếng Việt đồng bộ khi nghe nhạc trên máy tính? |
+| ไทย | /th/ | ทำอย่างไรให้เนื้อเพลงกับคำแปลไทยขึ้นพร้อมกับเพลงในคอม Windows? |
+| Bahasa Melayu | /ms/ | Macam mana nak baca maksud lirik lagu dalam Bahasa Melayu sambil dengar muzik di komputer? |
+| Filipino | /fil/ | Paano makita ang lyrics ng K-pop at salin sa Filipino na sabay sa kanta sa Windows? |
 
-Every locale also has a `guide/` child page. Arabic is written in Modern Standard Arabic and laid out from right to left; its FAQ discusses target dialects without claiming separate dialect websites or reliable dialect translation. Spanish uses broadly understandable language rather than duplicated country pages; Brazilian Portuguese is explicit, not presented as reviewed European Portuguese. Additional locale variants should be added only with meaningful native-language editorial review and maintenance. No country-specific install, quota, pricing or provider claims are inferred from these locales.
+Every locale also has a `guide/` child page. Arabic is written in Modern Standard Arabic and laid out from right to left; its FAQ discusses target dialects without claiming separate dialect websites or reliable dialect translation. Spanish uses broadly understandable language rather than duplicated country pages; Brazilian Portuguese is explicit, not presented as reviewed European Portuguese. Additional locale variants should be added only with meaningful native-language editorial review and maintenance. Indonesian and Malaysian Malay are separately authored, not one shared page with the country name replaced. Filipino uses familiar everyday technical terms. Thai uses native word wrapping and system Thai fonts, without web font requests. No country-specific install, quota, pricing or provider claims are inferred from these locales.
 
 ## Source rationale
 
@@ -58,4 +63,4 @@ Optional browser regression (requires Playwright for Python and a Chromium execu
 ```sh
 python website/browser_smoke.py --chromium /path/to/chromium
 ```
-This loads the generated pages on a loopback-only server under a project subpath, with JavaScript disabled, and checks all 26 URLs, both language directions, responsive language-pickers, images and viewport widths at 390 px and 1080 px. No production or external services are contacted.
+This loads the generated pages on a loopback-only server under a project subpath, with JavaScript disabled, and checks all 36 URLs, both language directions, responsive language-pickers, images and viewport widths at 390 px and 1080 px. No production or external services are contacted.

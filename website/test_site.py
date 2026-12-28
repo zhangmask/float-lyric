@@ -87,7 +87,7 @@ class SiteTest(unittest.TestCase):
             self.assertTrue((root/"llms.txt").is_file())
 
     def test_localized_content_is_full_and_unique(self):
-        self.assertEqual(len(ROUTES),13)
+        self.assertEqual(len(ROUTES),18)
         self.assertEqual(len({r for pair in ROUTES.values() for r in pair}),2*len(DATA))
         for k in ["title","description","lead","guideTitle","guideDesc","guideLead"]:
             self.assertEqual(len({d[k] for d in DATA.values()}),len(DATA),k)
