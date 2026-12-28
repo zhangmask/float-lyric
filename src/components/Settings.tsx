@@ -444,6 +444,13 @@ export function Settings({ initialPage, settings, onChange, onUpdateOverlay, onR
     return () => { active = false; };
   }, [page, service, settings.asrProvider, settings.asrBaseUrl, settings.translateProvider, settings.translateBaseUrl]);
   const [draft, setDraft] = useState(initialPage === 'custom-language' ? '' : settings.targetLang);
+  const syncedTarget=useRef(settings.targetLang);
+  useEffect(()=>{
+    if(syncedTarget.current===settings.targetLang)return;
+    syncedTarget.current=settings.targetLang;
+    setDraft(settings.targetLang);
+    setCustom(!TARGET_LANGS.includes(settings.targetLang));
+  },[settings.targetLang]);
   const panel = useRef<HTMLDivElement>(null);
   const openerRef = useRef<HTMLElement|null>(document.activeElement instanceof HTMLElement ? document.activeElement : null);
   const closeRef = useRef(onClose);
