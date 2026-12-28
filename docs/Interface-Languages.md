@@ -17,7 +17,7 @@ choices (including Arabic, Spanish and Portuguese) control the translation promp
 Existing subtitle language labels are compared compatibly without rewriting original
 lyrics, timestamps or cached translations. See [Translation languages](Translation-Languages.md).
 
-The interface has 506 source message keys. All selectable dictionaries have exact
+The interface has 509 source message keys. All selectable dictionaries have exact
 coverage and numbered interpolation placeholders. User-provided content, provider model
 IDs, URLs and raw external technical error details are not machine-translated. App-owned
 consent, validation, progress and known backend warnings are localized. Arabic mirrors
