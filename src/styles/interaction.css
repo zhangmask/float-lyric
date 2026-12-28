@@ -1,0 +1,247 @@
+/* Listening Room touch grammar: physical, quick, never animate time or layout.
+   Active states are immediate; release is a restrained return to rest. */
+:root {
+  --touch-down: 65ms;
+  --touch-up: 155ms;
+  --touch-reveal: 165ms;
+  --touch-ease: cubic-bezier(.2,.72,.28,1);
+  --touch-rest: #e9e5dc;
+  --touch-pressed: #ded8cb;
+}
+
+/* Feedback is visual only. Keep the interactive hit box static. */
+:is(.folio, .pref-sheet, .library-drawer, .confirm-box, .overlay-root) button,
+.pref-sheet summary, .folio .language-link {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+:is(.folio, .pref-sheet, .library-drawer) :is(button,summary),
+.folio .language-link {
+  transition-property: background-color, color, box-shadow, opacity;
+  transition-duration: var(--touch-up);
+  transition-timing-function: var(--touch-ease);
+}
+:is(.folio,.pref-sheet,.library-drawer) button:active {
+  transform: none; /* older device-style 1px drop would shift the target */
+}
+:is(.folio, .pref-sheet, .library-drawer) :is(button,summary):is([data-pressed=true],:active):not(:disabled),
+.folio .language-link:is([data-pressed=true],:active) {
+  transition-duration: var(--touch-down);
+}
+.folio .folio-tool,
+.folio .folio-control-row :is(.folio-speed,.folio-step,.folio-play,.folio-volume-button),
+.pref-sheet .quiet-close {
+  position: relative;
+}
+.folio .folio-tool > svg,
+.folio .folio-control-row :is(.folio-step,.folio-speed,.folio-volume-button) > svg,
+.folio .folio-control-row .folio-play > .play-ico,
+.pref-sheet .quiet-close > svg,
+.overlay-root .ov-controls > button > svg {
+  transform-origin: center;
+  transition: transform var(--touch-up) var(--touch-ease);
+}
+.folio .folio-tool:is([data-pressed=true],:active):not(:disabled) > svg,
+.folio .folio-control-row :is(.folio-step,.folio-volume-button):is([data-pressed=true],:active):not(:disabled) > svg,
+.folio .folio-control-row .folio-play:is([data-pressed=true],:active):not(:disabled) > .play-ico,
+.pref-sheet .quiet-close:is([data-pressed=true],:active) > svg,
+.overlay-root .ov-controls > button:is([data-pressed=true],:active) > svg {
+  transform: scale(.91);
+  transition-duration:var(--touch-down);
+}
+.folio .folio-tool:is([data-pressed=true],:active):not(:disabled),
+.folio-player .folio-control-row :is(.folio-step,.folio-play,.folio-speed,.folio-volume-button):is([data-pressed=true],:active):not(:disabled),
+.folio .language-link:is([data-pressed=true],:active),
+.folio .tools-sheet button:is([data-pressed=true],:active):not(:disabled) {
+  background:var(--touch-pressed);
+  color:var(--type);
+}
+.folio .folio-control-row .folio-volume-button[aria-expanded=true] {
+  background:#e5e0d5; color:var(--type);
+}
+.folio .translation-action:is([data-pressed=true],:active):not(:disabled) {color:#662f19}
+.folio .btn:not(.primary):is([data-pressed=true],:active):not(:disabled),
+.pref-sheet .btn:not(.primary):is([data-pressed=true],:active):not(:disabled) {background:var(--touch-pressed)}
+.folio .btn.primary:is([data-pressed=true],:active):not(:disabled),
+.pref-sheet .btn.primary:is([data-pressed=true],:active):not(:disabled) {background:#171814}
+.folio .folio-line:is([data-pressed=true],:active):not(:disabled) {background:#e8e4db50}
+/* Cue font sizes/colours remain tied to media time, not an animation. */
+
+/* Play/pause swap only the glyph, never the playback clock or control area. */
+@keyframes fl-glyph-in {
+  from { opacity:.65; transform:scale(.92) }
+  to { opacity:1; transform:scale(1) }
+}
+.folio .folio-play .play-ico {animation:fl-glyph-in 120ms var(--touch-ease)}
+.folio .folio-play:is([data-pressed=true],:active) .play-ico {animation:none}
+
+/* Range controls: actual native values move immediately. Scaling the thumb
+   keeps its centre fixed; never animate width, fill, margin, time or value. */
+.folio-player .folio-range,
+.folio-player .volume-popover input[type=range],
+.pref-sheet .setting-range {
+  touch-action:pan-y;
+  -webkit-tap-highlight-color:transparent;
+}
+.folio-player .folio-range::-webkit-slider-thumb,
+.folio-player .folio-range:hover::-webkit-slider-thumb,
+.folio-player .folio-range:focus-visible::-webkit-slider-thumb {
+  width:12px; height:12px; margin-top:-4px;
+  transform:scale(1);
+  transition:transform var(--touch-up) var(--touch-ease),box-shadow var(--touch-up) var(--touch-ease);
+}
+.folio-player .folio-range:focus-visible::-webkit-slider-thumb {
+  transform:scale(1.18);
+  box-shadow:0 0 0 3px #93452421;
+}
+.folio-player .volume-popover input::-webkit-slider-thumb,
+.pref-sheet .setting-range::-webkit-slider-thumb {
+  transition:transform var(--touch-up) var(--touch-ease),box-shadow var(--touch-up) var(--touch-ease);
+}
+@media (hover:hover) and (pointer:fine) {
+  html:not([data-pointer=touch]) .folio-player .folio-range:hover::-webkit-slider-thumb,
+  html:not([data-pointer=touch]) .folio-player .volume-popover input:hover::-webkit-slider-thumb,
+  html:not([data-pointer=touch]) .pref-sheet .setting-range:hover::-webkit-slider-thumb {transform:scale(1.15)}
+}
+.folio-player .folio-range:is([data-pressed=true],[data-scrubbing=true],:active)::-webkit-slider-thumb,
+.folio-player .volume-popover input:is([data-pressed=true],:active)::-webkit-slider-thumb,
+.pref-sheet .setting-range:is([data-pressed=true],:active)::-webkit-slider-thumb {
+  transform:scale(1.38);
+  box-shadow:0 0 0 3px #93452426;
+  transition-duration:var(--touch-down);
+}
+
+/* Popovers appear quickly, and close synchronously so no invisible hit
+   shield remains. The outer settings modal/drawer retains its focus trap. */
+@keyframes fl-pop-in {
+  from {opacity:.72; transform:translateY(3px) scale(.985)}
+  to {opacity:1; transform:none}
+}
+.folio .volume-popover {transform-origin:bottom right; animation:fl-pop-in var(--touch-reveal) var(--touch-ease)}
+.folio .tools-sheet {transform-origin:top right; animation:fl-pop-in var(--touch-reveal) var(--touch-ease)}
+.folio .volume-popover:dir(rtl),.folio .tools-sheet:dir(rtl) {transform-origin:bottom left}
+@keyframes fl-settle {
+  from {opacity:.84}
+  to {opacity:1}
+}
+/* Page/compact disclosure settles optically without interpolating viewport,
+   card size, row positions or the active scrolling/lyric geometry. */
+.pref-sheet .pref-content > :is(.pane-heading,.settings-section,.service-list,.overlay-preferences) {
+  animation:fl-settle 130ms var(--touch-ease);
+}
+.pref-sheet .advanced[open] > :not(summary) {animation:fl-settle 145ms var(--touch-ease)}
+.pref-sheet .advanced summary::before {
+  transition:transform var(--touch-up) var(--touch-ease);
+}
+.folio-player .folio-record:not([hidden]),.folio-player .compact-song {animation:fl-settle 145ms var(--touch-ease)}
+.pref-sheet :is(.pref-nav button,.service-link,.service-back,.quiet-close,.seg button):is([data-pressed=true],:active):not(:disabled) {
+  background:#ddd7ca;color:var(--ink);
+}
+.pref-sheet .advanced summary:is([data-pressed=true],:active) {color:var(--ink)}
+.pref-sheet .switch::after {
+  transition:transform var(--touch-up) var(--touch-ease),box-shadow var(--touch-up) var(--touch-ease),scale var(--touch-up) var(--touch-ease);
+}
+.pref-sheet .switch:is([data-pressed=true],:active):not(:disabled)::after {
+  scale: .89; box-shadow:0 1px 3px #26201b40; transition-duration:var(--touch-down);
+}
+.pref-sheet .switch:is([data-pressed=true],:active):not(:disabled) {
+  background:#70746b;
+}
+.pref-sheet .switch.on:is([data-pressed=true],:active):not(:disabled) {background:#71351b}
+.pref-sheet .seg button.active {transition:background-color var(--touch-up) var(--touch-ease),box-shadow var(--touch-up) var(--touch-ease),color var(--touch-up) var(--touch-ease)}
+
+/* Overlay rail: reserved height never changes on hover/press. Opacity and
+   glyph feedback only, no animation on measured lyric card width/height. */
+.overlay-root .ov-controls {
+  transition:opacity 140ms var(--touch-ease),transform 140ms var(--touch-ease);
+  transform:translateY(2px);
+}
+.overlay-root:hover .ov-controls,.overlay-root:focus-within .ov-controls {
+  transform:none;
+}
+html[data-pointer=touch] .overlay-root[data-locked=false] .ov-controls {
+  opacity:1; pointer-events:auto; transform:none;
+}
+.overlay-root .ov-controls button {
+  transition:background-color var(--touch-up) var(--touch-ease),color var(--touch-up) var(--touch-ease);
+}
+.overlay-root .ov-controls button:is([data-pressed=true],:active):not(:disabled) {
+  background:#ffffff35;color:white;transition-duration:var(--touch-down);
+}
+.overlay-root .ov-grip:is([data-pressed=true],:active) {cursor:grabbing;color:#f4f1eb}
+.overlay-root .overlay-card {transition:background-color 130ms var(--touch-ease)}
+/* Do not let touch-created :hover remain as a bright hover after release.
+   Preserve actual selected/expanded states, focus, disabled and presses. */
+html[data-pointer=touch] .folio-player .folio-control-row :is(.folio-step,.folio-play,.folio-speed,.folio-volume-button):hover:not([data-pressed=true]):not(:active):not([aria-expanded=true]):not(:focus-visible):not(:disabled),
+html[data-pointer=touch] .folio .folio-tool:hover:not([data-pressed=true]):not(:active):not(.active):not([aria-pressed=true]):not([aria-expanded=true]):not(:focus-visible),
+html[data-pointer=touch] .folio .language-link:hover:not([data-pressed=true]):not(:focus-within),
+html[data-pointer=touch] .pref-sheet .pref-nav button:hover:not([aria-current=page]):not([data-pressed=true]):not(:active):not(:focus-visible),
+html[data-pointer=touch] .overlay-root .ov-controls button:hover:not([data-pressed=true]):not(:active):not(:focus-visible) {
+  background:transparent;
+}
+html[data-pointer=touch] .folio-player .folio-control-row :is(.folio-speed,.folio-volume-button,.cue-skip):hover:not([data-pressed=true]):not(:active):not([aria-expanded=true]):not(:focus-visible) {color:var(--quiet)}
+html[data-pointer=touch] .folio .folio-tool:hover:not([data-pressed=true]):not(:active):not(.active):not([aria-pressed=true]):not(:focus-visible) {color:#45453e}
+html[data-pointer=touch] .folio .pane-toggle[aria-expanded=false]:hover:not([data-pressed=true]):not(:active):not(:focus-visible) {color:var(--room-accent)}
+
+@media (any-pointer:coarse) {
+  /* Genuine touch targets. Visual rail size is fixed at each viewport size,
+     never reacts to hover or pointerdown. Keep row arithmetic from overlapping. */
+  .folio-player .folio-control-row .folio-range,
+  .folio-player .folio-seek-row .folio-range {height:40px;min-height:40px}
+  .folio-player .folio-control-row :is(.folio-step,.folio-speed,.folio-volume-button) {height:44px;width:44px}
+  .folio-player .folio-tool {width:42px;min-width:42px;height:42px}
+  .folio-player .folio-seek-row {min-height:40px}
+  .folio-player .volume-popover input {height:40px}
+  .pref-sheet .setting-range {height:40px}
+  .pref-sheet .switch::before {content:'';position:absolute;inset:-10px -3px}
+  .pref-sheet .row {min-height:48px}
+  .pref-sheet .pref-nav button,.pref-sheet .btn,.pref-sheet .seg button {min-height:38px}
+  .pref-sheet .quiet-close {width:40px;height:40px}
+  .pref-sheet .advanced summary {min-height:38px}
+  .overlay-root .ov-rail {height:48px}
+  .overlay-root .ov-controls {height:44px;padding:2px 4px}
+  .overlay-root .ov-controls button {width:42px;height:40px}
+  .overlay-root .ov-grip {width:22px;height:40px}
+  .folio .tools-sheet > button {min-height:42px}
+}
+@media (any-pointer:coarse) and (max-width:520px) {
+  .folio-player .folio-control-row {grid-template-columns:44px minmax(0,1fr) 44px;min-height:48px}
+  .folio-player .folio-transport {grid-template-columns:44px 44px 48px 44px 44px;gap:3px}
+  .folio-player .folio-control-row .folio-play {width:48px;height:48px}
+  .folio-player .folio-tool {width:40px;min-width:40px;height:40px}
+  .folio-player[data-cover=hidden] .folio-head .language-link {width:36px;height:40px}
+}
+@media (any-pointer:coarse) and (max-width:350px) {
+  .folio-player .folio-control-row {grid-template-columns:38px minmax(0,1fr) 38px}
+  .folio-player .folio-transport {grid-template-columns:38px 40px 44px 40px 38px;gap:2px}
+  .folio-player .folio-control-row :is(.folio-step,.folio-speed,.folio-volume-button){width:38px;height:42px}
+  .folio-player .folio-control-row .folio-play{width:44px;height:44px}
+  .folio-player .folio-tool{width:36px;min-width:36px;height:40px}
+  .overlay-root .ov-controls button {width:39px;height:40px}
+  .overlay-root .ov-grip {width:20px}
+}
+@media (hover:none) {
+  .overlay-root:not([data-locked=true]) .ov-controls {opacity:1;pointer-events:auto;transform:none}
+}
+
+/* Honor both OS and in-app settings. Reduced motion retains colour press
+   feedback and native knob repositioning, but no animated/spatial press/pop. */
+html[data-motion=off] :is(.folio,.pref-sheet,.overlay-root) :is(button,summary,[data-pressed=true]) :is(svg,.play-ico),
+html[data-motion=off] :is(.folio,.pref-sheet) .volume-popover,
+html[data-motion=off] .overlay-root .ov-controls {transform:none!important}
+html[data-motion=off] .pref-sheet .switch::after {scale:1!important}
+html[data-motion=off] .folio-player :is(.folio-range,.volume-popover input)::-webkit-slider-thumb,
+html[data-motion=off] .pref-sheet .setting-range::-webkit-slider-thumb{transform:none!important}
+@media(prefers-reduced-motion:reduce) {
+  html:not([data-motion=on]) :is(.folio,.pref-sheet,.overlay-root) :is(button,summary,[data-pressed=true]) :is(svg,.play-ico),
+  html:not([data-motion=on]) .folio .volume-popover,
+  html:not([data-motion=on]) .overlay-root .ov-controls{transform:none!important}
+  html:not([data-motion=on]) .pref-sheet .switch::after{scale:1!important}
+  html:not([data-motion=on]) .folio-player :is(.folio-range,.volume-popover input)::-webkit-slider-thumb,
+  html:not([data-motion=on]) .pref-sheet .setting-range::-webkit-slider-thumb{transform:none!important}
+}
+html[data-pointer=touch] :is(.folio,.pref-sheet) .btn:not(.primary):hover:not([data-pressed=true]):not(:active):not(:focus-visible):not(:disabled) {background:#ece8df}
+html[data-pointer=touch] :is(.folio,.pref-sheet) .btn.primary:hover:not([data-pressed=true]):not(:active):not(:focus-visible):not(:disabled) {background:var(--room-ink)}
+html[data-pointer=touch] .pref-sheet .service-link:hover:not([data-pressed=true]):not(:active):not(:focus-visible) strong {text-decoration:none}
+html[data-pointer=touch] .pref-sheet :is(.service-back,.quiet-close):hover:not([data-pressed=true]):not(:active):not(:focus-visible) {background:transparent}
+html[data-pointer=touch] .folio .tools-sheet>button:hover:not([data-pressed=true]):not(:active):not(:focus-visible) {background:transparent}

@@ -1,16 +1,48 @@
-import {useEffect,useRef,useState,type CSSProperties} from 'react';
+import {useEffect,useRef,useState,type CSSProperties,type PointerEvent as ReactPointerEvent,type ChangeEvent} from 'react';
 import {fmtTime} from '../lib/format';
 import {Icon} from './Icon';
 
 interface Props {
-  currentMs:number; durationMs:number; playing:boolean; canSwitch:boolean;
+  trackId:string; currentMs:number; durationMs:number; playing:boolean; canSwitch:boolean;
   speed:number; volume:number; onSeek:(ms:number)=>void;
   onSkip:(ms:number)=>void; onPrev:()=>void; onNext:()=>void;
   onTogglePlay:()=>void; onCycleSpeed:()=>void; onVolume:(value:number)=>void;
 }
 export function MusicTransport(props:Props) {
-  const {currentMs,durationMs,playing,canSwitch,speed,volume}=props;
-  const pct=durationMs>0?Math.min(100,Math.max(0,currentMs/durationMs*100)):0;
+  const {trackId,currentMs,durationMs,playing,canSwitch,speed,volume}=props;
+  const [scrub,setScrub]=useState<{trackId:string;value:number}|null>(null);
+  const drag=useRef<{pointerId:number;trackId:string}|null>(null);
+  const clearScrub=()=>{drag.current=null;setScrub(null);};
+  useEffect(()=>{
+    const release=(e:PointerEvent)=>{if(drag.current?.pointerId===e.pointerId)clearScrub();};
+    const blur=()=>clearScrub();
+    // Native range keeps handling its drag. Observe global release/cancel
+    // only; no manual capture and no deferred seek on pointerup.
+    document.addEventListener('pointerup',release,true);
+    document.addEventListener('pointercancel',release,true);
+    document.addEventListener('lostpointercapture',release,true);
+    window.addEventListener('blur',blur);
+    return()=>{
+      document.removeEventListener('pointerup',release,true);
+      document.removeEventListener('pointercancel',release,true);
+      document.removeEventListener('lostpointercapture',release,true);
+      window.removeEventListener('blur',blur);
+    };
+  },[]);
+  useEffect(()=>{clearScrub();},[trackId]);
+  const onScrubStart=(e:ReactPointerEvent<HTMLInputElement>)=>{
+    if(e.button!==0||!e.isPrimary||durationMs<=0)return;
+    drag.current={pointerId:e.pointerId,trackId};
+    setScrub({trackId,value:Number(e.currentTarget.value)});
+  };
+  const onScrubChange=(e:ChangeEvent<HTMLInputElement>)=>{
+    const value=Number(e.currentTarget.value);
+    if(drag.current?.trackId===trackId)setScrub({trackId,value});
+    props.onSeek(value); // original synchronous audio seek and lyric clock path
+  };
+  const scrubbing=scrub?.trackId===trackId;
+  const displayMs=Math.min(Math.max(0,scrubbing?scrub.value:currentMs),Math.max(1,durationMs));
+  const pct=durationMs>0?Math.min(100,Math.max(0,displayMs/durationMs*100)):0;
   const speedText=`${speed}×`;
   const [volumeOpen,setVolumeOpen]=useState(false);
   const volumeControl=useRef<HTMLDivElement>(null);
@@ -25,9 +57,9 @@ export function MusicTransport(props:Props) {
   return <footer className="folio-deck" aria-label="播放控制">
     <div className="folio-deck-inner">
       <div className="folio-seek-row" aria-label="播放时间">
-        <span className="folio-clock-now">{fmtTime(currentMs)}</span>
-        <input className="folio-range" type="range" min={0} max={Math.max(1,durationMs)} step={100} value={Math.min(currentMs,Math.max(1,durationMs))}
-         style={{'--p':`${pct}%`} as CSSProperties} onChange={e=>props.onSeek(Number(e.target.value))} title="播放进度" aria-label="播放进度"/>
+        <span className="folio-clock-now">{fmtTime(displayMs)}</span>
+        <input className="folio-range" type="range" min={0} max={Math.max(1,durationMs)} step={100} value={displayMs} data-scrubbing={scrubbing||undefined}
+         style={{'--p':`${pct}%`} as CSSProperties} onPointerDown={onScrubStart} onChange={onScrubChange} title="播放进度" aria-label="播放进度"/>
         <span className="folio-clock-end">{fmtTime(durationMs)}</span>
       </div>
       <div className="folio-control-row">

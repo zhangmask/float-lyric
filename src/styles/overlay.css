@@ -70,7 +70,7 @@ html.overlay-window,html.overlay-window body,html.overlay-window #root {
   .ov-controls button {width:28px}
   .ov-grip {width:18px}
 }
-@media(prefers-reduced-motion:reduce) {.overlay-card,.ov-controls {transition:none}}
+
 .overlay-card[data-align=start] :is(.ov-orig,.ov-tr) {text-align:start;text-wrap:pretty}
 .pref-sheet:has(.overlay-preferences) {height:min(658px,calc(100dvh - 40px))}
 .overlay-preview {

@@ -292,7 +292,7 @@ export function Player(props: Props) {
       </div>
 
       </div>
-      <MusicTransport currentMs={currentMs} durationMs={durationMs} playing={playing} canSwitch={canSwitch} speed={props.speed} volume={props.volume} onVolume={props.onVolume} onSeek={props.onSeek} onSkip={props.onSkip} onPrev={props.onPrev} onNext={props.onNext} onTogglePlay={props.onTogglePlay} onCycleSpeed={props.onCycleSpeed}/>
+      <MusicTransport trackId={song.id} currentMs={currentMs} durationMs={durationMs} playing={playing} canSwitch={canSwitch} speed={props.speed} volume={props.volume} onVolume={props.onVolume} onSeek={props.onSeek} onSkip={props.onSkip} onPrev={props.onPrev} onNext={props.onNext} onTogglePlay={props.onTogglePlay} onCycleSpeed={props.onCycleSpeed}/>
 
       {editing && doc && <Editor doc={doc} onClose={() => setEditing(false)} onSave={props.onSaveDoc} />}
 

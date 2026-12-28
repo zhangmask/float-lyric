@@ -8,6 +8,11 @@ import './styles/preferences.css';
 import './styles/visual-recovery.css';
 import './styles/transport.css';
 import './styles/overlay.css';
+import './styles/interaction.css';
+import { installPressFeedback } from './lib/pressFeedback';
+
+const removePressFeedback = installPressFeedback();
+if (import.meta.hot) import.meta.hot.dispose(removePressFeedback);
 
 createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
