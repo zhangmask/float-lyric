@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { JobProgress, OverlaySettings, Settings, SongView, SubtitleDoc } from '../lib/types';
 import { songDisplayTitle, sourceShort } from '../lib/format';
 import { TARGET_LANGS } from '../lib/types';
@@ -11,6 +11,7 @@ import { Confirm } from './Confirm';
 import { FolioBrand, RecordArt } from './FolioArt';
 import { useCoverArtwork } from '../hooks/useCoverArtwork';
 import { MusicTransport } from './MusicTransport';
+import { useLyricFollow } from '../hooks/useLyricFollow';
 
 interface Props {
   song: SongView;
@@ -22,6 +23,7 @@ interface Props {
   pipelineBusy: boolean;
   playing: boolean;
   currentMs: number;
+  seekVersion: number;
   durationMs: number;
   activeIndex: number;
   focusIndex: number;
@@ -69,34 +71,8 @@ export function Player(props: Props) {
   const toggleCover=()=>compactWidth?setNarrowReveal(v=>!v):setWideHidden(v=>!v);
 
 
-  // The lyric viewport owns scrolling. Never move the page, toolbar, or transport.
-  // On first paint/song change and resize, centre instantly; follow time gently.
-  const followRef = useRef<{ id: string; index: number } | null>(null);
-  useLayoutEffect(() => {
-    const pane = listRef.current;
-    const row = pane?.querySelector<HTMLElement>(`[data-idx="${focusIndex}"]`);
-    if (!pane || !row) return;
-    const last = followRef.current;
-    const reduced = document.documentElement.dataset.motion === 'off' ||
-      (document.documentElement.dataset.motion !== 'on' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-    const center = (smooth: boolean) => {
-      const top = pane.scrollTop + row.getBoundingClientRect().top - pane.getBoundingClientRect().top;
-      // Anchor tall multiline cues at their start rather than clipping the first word.
-      const fraction=focusIndex===0&&(coverHidden||compactWidth)?.18:.5;
-      const inset=Math.max(8,(pane.clientHeight-row.offsetHeight)*fraction);
-      pane.scrollTo({ top: Math.max(0, top - inset), behavior: smooth ? 'smooth' : 'instant' });
-    };
-    center(Boolean(last && last.id === song.id && last.index + 1 === focusIndex && !reduced));
-    followRef.current = { id: song.id, index: focusIndex };
-    let width = pane.clientWidth, height = pane.clientHeight;
-    const observer = new ResizeObserver(() => {
-      if (pane.clientWidth !== width || pane.clientHeight !== height) {
-        width = pane.clientWidth; height = pane.clientHeight; center(false);
-      }
-    });
-    observer.observe(pane);
-    return () => observer.disconnect();
-  }, [activeIndex, focusIndex, doc, song.id, coverHidden, compactWidth]);
+  useLyricFollow(listRef,{song:song.id,doc,active:activeIndex,focus:focusIndex,seek:props.seekVersion,
+    playing,speed:props.speed,motion:settings.motion,compact:compactWidth,coverHidden,ready:props.readState==='ready'});
 
   useEffect(() => {
     setEditing(false); setConfirmKind(null);
@@ -251,8 +227,10 @@ export function Player(props: Props) {
                     onClick={() => props.onSeek(l.t + doc.offsetMs)}
                     title="点击跳到这一行"
                   >
-                    <span className="folio-orig" dir="auto">{l.text || '…'}</span>
-                    {l.translation && <span className="folio-tr" dir="auto">{l.translation}</span>}
+                    <span className="folio-pair">
+                      <span className="folio-orig" dir="auto">{l.text || '…'}</span>
+                      {l.translation && <span className="folio-tr" dir="auto">{l.translation}</span>}
+                    </span>
                   </button>
                 ))}
                 <div className="folio-spacer" aria-hidden="true" />

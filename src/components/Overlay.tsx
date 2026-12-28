@@ -225,7 +225,7 @@ function OverlayLyricSurface({settings:ov,line,draggable=false}:{settings:Overla
     const drag=draggable?{'data-tauri-drag-region':true}:{};
     return <div className={`overlay-card size-${ov.fontSize} bg-${bg}`} data-empty={empty} data-dense={dense} data-align={ov.alignment} data-low-opacity={ov.opacity<.7}
         style={{'--ov-alpha':Math.min(1,Math.max(.3,ov.opacity))} as CSSProperties} {...drag}>
-      <div className="ov-body" aria-label="当前歌词" {...drag}>
+      <div key={JSON.stringify([line.index,line.text,line.translation,line.hasLine])} className="ov-body" data-line={!empty} aria-label="当前歌词" {...drag}>
         {original&&<div className="ov-orig" dir="auto" {...drag}>{line.text}</div>}
         {translated&&<div className="ov-tr" dir="auto" {...drag}>{line.translation}</div>}
         {empty&&<div className="ov-empty" title={line.hasLine?'暂无译文':'暂无当前歌词'} aria-label={line.hasLine?'暂无译文':'暂无当前歌词'} {...drag}>♪</div>}

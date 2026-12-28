@@ -245,3 +245,14 @@ html[data-pointer=touch] :is(.folio,.pref-sheet) .btn.primary:hover:not([data-pr
 html[data-pointer=touch] .pref-sheet .service-link:hover:not([data-pressed=true]):not(:active):not(:focus-visible) strong {text-decoration:none}
 html[data-pointer=touch] .pref-sheet :is(.service-back,.quiet-close):hover:not([data-pressed=true]):not(:active):not(:focus-visible) {background:transparent}
 html[data-pointer=touch] .folio .tools-sheet>button:hover:not([data-pressed=true]):not(:active):not(:focus-visible) {background:transparent}
+
+/* Lyric follow: layout changes immediately, only transient painted pairs move.
+   Position is relative to the independent lyric scrollport; no browser scroll
+   anchoring competes with the deliberate follow animation. */
+.folio-scroll {position:relative;overflow-anchor:none;scroll-behavior:auto}
+.folio-pair {display:block;transform-origin:left center}
+[dir=rtl] .folio-pair {transform-origin:right center}
+/* Overlay never holds the preceding cue. Fade in new text in its actual
+   measured geometry; repeated progress events do not restart this animation. */
+@keyframes fl-overlay-cue-in {from {opacity:.72} to {opacity:1}}
+.overlay-root .ov-body[data-line=true] {animation:fl-overlay-cue-in 200ms cubic-bezier(.22,.74,.24,1)}

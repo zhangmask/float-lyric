@@ -118,6 +118,7 @@ function MainApp() {
   const [overlayOpenState, setOverlayOpenState] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [currentMs, setCurrentMs] = useState(0);
+  const [seekVersion, setSeekVersion] = useState(0);
   const [durationMs, setDurationMs] = useState(0);
   const [speed, setSpeed] = useState(1);
   const [volume,setVolume]=useState(1);
@@ -407,6 +408,7 @@ function MainApp() {
           }
         }
       }
+      setSeekVersion(v=>v+1);
       setCurrentMs(target);
     },
     [durationMs],
@@ -863,6 +865,7 @@ function MainApp() {
             pipelineBusy={!!job}
             playing={playing}
             currentMs={currentMs}
+            seekVersion={seekVersion}
             durationMs={durationMs}
             activeIndex={highlightIndex}
             focusIndex={focusIndex}
