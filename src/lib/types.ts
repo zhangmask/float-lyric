@@ -55,7 +55,21 @@ export interface OverlaySettings {
   y: number | null;
 }
 
+export type LyricFontSize = 's' | 'm' | 'l' | 'xl';
+export type LyricShow = 'bilingual' | 'original' | 'translation';
+export type LyricAlignment = 'start' | 'center';
+export type EndAction = 'next' | 'stop';
+export interface PlaybackState { trackId: string | null; positionMs: number }
+
 export interface Settings {
+  resumePlayback: boolean;
+  playbackVolume: number;
+  playbackRate: number;
+  endAction: EndAction;
+  lyricFontSize: LyricFontSize;
+  lyricShow: LyricShow;
+  lyricAlignment: LyricAlignment;
+  offlineMode: boolean;
   asrProvider: string;
   asrModel: string;
   asrBaseUrl: string;
@@ -120,6 +134,14 @@ export const DEFAULT_OVERLAY: OverlaySettings = {
 };
 
 export const DEFAULT_SETTINGS: Settings = {
+  resumePlayback: true,
+  playbackVolume: 1,
+  playbackRate: 1,
+  endAction: 'next',
+  lyricFontSize: 'm',
+  lyricShow: 'bilingual',
+  lyricAlignment: 'start',
+  offlineMode: false,
   asrProvider: 'elevenlabs',
   asrModel: 'scribe_v2',
   asrBaseUrl: '',

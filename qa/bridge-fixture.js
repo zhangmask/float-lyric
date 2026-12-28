@@ -21,6 +21,8 @@
       if (cmd==='plugin:event|emit' && args.event==='subtitle:line') window.qaOverlayLines.push(args.payload);
       if (cmd.startsWith('plugin:event|')) return eventId++;
       if (cmd === 'get_settings') return state().settings;
+      if(cmd==='get_playback_state')return state().playback??{trackId:null,positionMs:0};
+      if(cmd==='save_playback_state'){const st=state();st.playback=structuredClone(args.state);set(st);(window.qaPlaybackWrites??=[]).push(st.playback);return st.playback;}
       if (cmd === 'save_settings') {const st=state();st.settings=structuredClone(args.settings);set(st);return st.settings;}
       if (cmd === 'list_songs') {if(window.qaBootGate) await window.qaBootGate; return state().songs;}
       if (cmd === 'get_subtitle') {

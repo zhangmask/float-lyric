@@ -3,6 +3,7 @@ import type {
   KeyStatus,
   OverlaySettings,
   PipelineResult,
+  PlaybackState,
   Settings,
   SongView,
   SubtitleDoc,
@@ -10,6 +11,7 @@ import type {
 import { DEFAULT_OVERLAY, DEFAULT_SETTINGS } from './types';
 import { findAsr, findTr } from './providers';
 import { boundedCueSource } from './subtitleTiming';
+import { EMPTY_PLAYBACK,normalizeSettings,validPlayback,offlineRoute,isLocalService,OFFLINE_MESSAGE } from './playbackPreferences';
 
 const LS_KEY = 'floatlyric-mock-v2';
 function mockCredentialRef(ref: string, raw: string) {
@@ -29,6 +31,7 @@ interface MockState {
   subs: Record<string, SubtitleDoc>;
   settings: Settings;
   keys: Record<string, KeyStatus>;
+  playback?: PlaybackState;
 }
 
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
@@ -158,7 +161,7 @@ function load(): MockState {
     const raw = localStorage.getItem(LS_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as MockState;
-      if (parsed && Array.isArray(parsed.songs)) return parsed;
+      if (parsed && Array.isArray(parsed.songs)) {parsed.settings=normalizeSettings(parsed.settings);return parsed;}
     }
   } catch {
     /* ignore */
@@ -254,6 +257,9 @@ export async function runJob(
   onProgress?: (p: JobProgress) => void,
 ): Promise<PipelineResult> {
   const st = load();
+  if(!opts.forceAsr&&st.subs[id])return {subtitle:st.subs[id],warning:null};
+  const route=offlineRoute(st.settings,'asr');
+  if(route.blocked)throw OFFLINE_MESSAGE;
   const song = st.songs.find((s) => s.id === id);
   if (!song) throw '歌曲不在媒体库中';
   const step = async (stage: string, percent: number, message: string, wait: number) => {
@@ -262,21 +268,23 @@ export async function runJob(
   };
   await step('lookup', 8, '本机字幕检查完成（演示）', 150);
   let doc = st.subs[id];
-  if (!doc || opts.forceAsr) {
+  const recognized=!doc||opts.forceAsr;
+  if (recognized) {
     await step('lookup', 14, '已确认使用识别服务（演示）', 120);
     await step('asr', 32, '正在模拟识别，不发送音频…', 950);
     await step('asr', 62, '识别完成', 300);
     doc = jaDoc(id, song.title, song.artist, 'asr:elevenlabs');
   }
   await step('save', 72, '原文已缓存', 280);
-  if (st.settings.autoTranslate && !opts.skipTranslate) {
+  const live=load().settings;
+  const canTranslate=st.settings.autoTranslate&&!opts.skipTranslate&&!route.skipTranslate&&!(live.offlineMode&&!isLocalService(st.settings.translateProvider,st.settings.translateBaseUrl));
+  if (canTranslate) {
     await step('translate', 84, '正在翻译歌词…', 850);
   }
   await step('save', 100, '已缓存', 220);
-  st.subs[id] = doc;
-  refreshView(st);
-  save(st);
-  return { subtitle: doc, warning: null };
+  if(recognized&&!canTranslate)doc={...doc,targetLang:'',translator:'',lines:doc.lines.map(l=>({...l,translation:''}))};
+  const updated=load();updated.subs[id]=doc;refreshView(updated);save(updated);
+  return {subtitle:doc,warning:recognized&&st.settings.autoTranslate&&!canTranslate&&live.offlineMode?'原文已缓存，离线模式未调用外部翻译。':null};
 }
 
 export async function invoke(cmd: string, rawArgs?: Record<string, unknown>): Promise<unknown> {
@@ -285,8 +293,11 @@ export async function invoke(cmd: string, rawArgs?: Record<string, unknown>): Pr
   switch (cmd) {
     case 'get_settings':
       return st.settings;
+    case 'get_playback_state':return validPlayback(st.playback,st.songs);
+    case 'save_playback_state':
+      st.playback=validPlayback(args.state,st.songs);save(st);return st.playback;
     case 'save_settings':
-      st.settings = args.settings as Settings;
+      st.settings = normalizeSettings(args.settings as Settings);
       save(st);
       return st.settings;
     case 'get_song_artwork':
@@ -365,6 +376,7 @@ export async function invoke(cmd: string, rawArgs?: Record<string, unknown>): Pr
     }
     case 'discover_subtitle': return st.subs[args.id] ?? null;
     case 'translate_subtitle': {
+      if(offlineRoute(st.settings,'translate').blocked)throw OFFLINE_MESSAGE;
       const doc = st.subs[args.id];
       if (!doc) throw '这首歌还没有字幕，请先识别或导入字幕';
       await sleep(600);
@@ -391,6 +403,7 @@ export async function invoke(cmd: string, rawArgs?: Record<string, unknown>): Pr
       save(st);
       return { hasKey: false, masked: '' };
     case 'test_connection': {
+      if(st.settings.offlineMode&&!isLocalService(args.provider,args.baseUrl??''))throw OFFLINE_MESSAGE;
       const status = st.keys[mockCredentialRef(String(args.keyRef), String(args.baseUrl ?? ""))];
       if (!status?.hasKey && !(args.provider==='custom' && String(args.baseUrl??'').trim())) throw '还没有填写这个服务商的 API Key';
       await sleep(650);

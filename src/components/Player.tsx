@@ -13,6 +13,8 @@ import { useCoverArtwork } from '../hooks/useCoverArtwork';
 import { MusicTransport } from './MusicTransport';
 import { useLyricFollow } from '../hooks/useLyricFollow';
 import { useTrackArrival, type TrackDirection } from '../hooks/useTrackArrival';
+import { inTauri } from '../lib/api';
+import '../styles/lyric-preferences.css';
 
 interface Props {
   song: SongView;
@@ -75,7 +77,7 @@ export function Player(props: Props) {
 
 
   useLyricFollow(listRef,{song:song.id,doc,active:activeIndex,focus:focusIndex,seek:props.seekVersion,
-    playing,speed:props.speed,motion:settings.motion,compact:compactWidth,coverHidden,ready:props.readState==='ready'});
+    playing,speed:props.speed,motion:settings.motion,layoutKey:`${settings.lyricFontSize}/${settings.lyricShow}/${settings.lyricAlignment}`,compact:compactWidth,coverHidden,ready:props.readState==='ready'});
   useTrackArrival(rootRef,song.id,props.trackDirection,props.readState==='ready',settings.motion);
 
   useEffect(() => {
@@ -94,7 +96,8 @@ export function Player(props: Props) {
   const canSwitch = props.libraryCount > 1;
 
   const artwork = useCoverArtwork(song.id);
-  const subState = props.readState === 'loading' ? '读取字幕中' : props.readState === 'error' ? '读取失败' : job ? '字幕处理中' : !hasDoc ? '等待字幕' : !hasTr ? '仅原文' : missingTr ? '部分译文' : '双语字幕 · 已就绪';
+  const unlinked=inTauri()&&!song.path.trim();
+  const subState = unlinked?'未链接音频 · 重新导入':props.readState === 'loading' ? '读取字幕中' : props.readState === 'error' ? '读取失败' : job ? '字幕处理中' : !hasDoc ? '等待字幕' : !hasTr ? '仅原文' : missingTr ? '部分译文' : '双语字幕 · 已就绪';
   const metaTitle = doc
     ? `${song.artist ? song.artist + ' · ' : ''}${sourceShort(doc.source)} · ${doc.lines.length} 行${
         doc.translator ? ` · 译文 ${doc.translator}` : ''
@@ -126,7 +129,7 @@ export function Player(props: Props) {
   );
 
   return (
-    <section ref={rootRef} className="folio folio-player" data-cover={coverHidden?"hidden":"shown"} style={{ '--art-tint': artwork.accent || undefined } as CSSProperties}>
+    <section ref={rootRef} className="folio folio-player" data-lyric-size={settings.lyricFontSize} data-lyric-show={settings.lyricShow} data-lyric-align={settings.lyricAlignment} data-cover={coverHidden?"hidden":"shown"} style={{ '--art-tint': artwork.accent || undefined } as CSSProperties}>
       <header className="folio-head folio-toolbar">
         <nav className="toolbar-leading" aria-label="曲库与视图">
           <button className="folio-tool folio-library" onClick={props.onOpenLibrary}
@@ -217,8 +220,8 @@ export function Player(props: Props) {
                     title="点击跳到这一行"
                   >
                     <span className="folio-pair">
-                      <span className="folio-orig" dir="auto">{l.text || '…'}</span>
-                      {l.translation && <span className="folio-tr" dir="auto">{l.translation}</span>}
+                      {settings.lyricShow!=='translation'&&<span className="folio-orig" dir="auto">{l.text || '…'}</span>}
+                      {settings.lyricShow!=='original'&&(l.translation.trim()||settings.lyricShow==='translation')&&<span className="folio-tr" dir="auto" data-missing={!l.translation.trim()||undefined}>{l.translation.trim()?l.translation:'暂缺译文'}</span>}
                     </span>
                   </button>
                 ))}

@@ -3,6 +3,7 @@ import type {
   JobProgress,
   LinePayload,
   OverlaySettings,
+  PlaybackState,
   Settings as AppSettings,
   SongView,
   SubtitleDoc,
@@ -10,6 +11,8 @@ import type {
   ToastMessage,
 } from './lib/types';
 import { DEFAULT_OVERLAY, DEFAULT_SETTINGS } from './lib/types';
+import { EMPTY_PLAYBACK, PLAYBACK_RATES, normalizePosition, normalizeSettings, validPlayback, offlineRoute, OFFLINE_MESSAGE } from './lib/playbackPreferences';
+import { PlaybackMemory } from './lib/playbackMemory';
 import { findAsr, findTr } from './lib/providers';
 import { applyMotion } from './lib/motion';
 import { songDisplayTitle } from './lib/format';
@@ -21,6 +24,9 @@ import {
   discoverSubtitle,
   exportSubtitle,
   getSettings,
+  getPlaybackState,
+  savePlaybackState,
+  listenMainCloseRequested,
   getSubtitle,
   importSongs,
   importSubtitle,
@@ -50,7 +56,7 @@ import { Icon } from './components/Icon';
 import { FolioBrand, RecordArt } from './components/FolioArt';
 import { Confirm } from './components/Confirm';
 
-const SPEEDS = [1, 1.25, 1.5, 0.75];
+const SPEEDS: readonly number[] = PLAYBACK_RATES;
 const AUDIO_RE = /\.(mp3|flac|wav|m4a|ogg|aac|opus|wma|aiff|aif)$/i;
 
 type ReadState = 'loading' | 'ready' | 'error';
@@ -87,13 +93,17 @@ function EmptyState({
   );
 }
 
-type ServiceApproval = { id: string; generation: number; settings: AppSettings; action: 'asr' | 'translate'; replace: boolean; durationMs?: number };
+type ServiceApproval = { id: string; generation: number; settings: AppSettings; action: 'asr' | 'translate'; replace: boolean; durationMs?: number; skipTranslate?:boolean };
 function destination(raw: string, fallback: string) {
   try { return new URL(raw.trim() || fallback).host || '自定义接口'; } catch { return '未配置的接口'; }
 }
 function consentCopy(req: ServiceApproval) {
   const s = req.settings, tr = findTr(s.translateProvider), asr = findAsr(s.asrProvider);
   const textRoute = `${tr.name}（${destination(s.translateBaseUrl, tr.baseUrl)}）`;
+  if(s.offlineMode){
+    if(req.action==='translate')return `将原文、歌名与歌手交给已配置的本机翻译端点 ${textRoute}。不发送音频或调用外部服务。${req.replace?'成功后替换现有译文，时间轴不变。':''}`;
+    return `仅向已配置的本机识别端点 ${asr.name}（${destination(s.asrBaseUrl,asr.baseUrl)}）提交这首音频。${req.skipTranslate?'离线模式不调用外部翻译服务；原文识别后保存，稍后可配置本机翻译。':s.autoTranslate?`随后使用本机翻译端点 ${textRoute}。`:'不自动翻译。'}`;
+  }
   if (req.action === 'translate') return `只将歌词原文、歌名与歌手发送给 ${textRoute}，翻译为 ${s.targetLang}。不发送音频。可能按服务商标准计费。${req.replace ? '成功后替换现有译文，原文和时间轴不变。' : ''}`;
   return `${req.replace ? '将重新识别，并覆盖这首歌的现有字幕。' : '本机未找到可用的同步歌词。'}继续会将此音频发送给 ${asr.name}（${destination(s.asrBaseUrl, asr.baseUrl)}）进行识别。${s.autoTranslate ? `随后把歌词文本发送给 ${textRoute}，翻译为 ${s.targetLang}。` : '不会自动翻译。'}服务可能计费；请仅提交你获准处理的内容。${s.asrProvider==='audioshake' ? `AudioShake 每开始一分钟约 1 credit${req.durationMs ? `，本曲预计 ${Math.ceil(req.durationMs/60000)} credit` : ''}，以服务商结算和账号余额为准。` : ''}`;
 }
@@ -122,8 +132,8 @@ function MainApp() {
   const [seekVersion, setSeekVersion] = useState(0);
   const [trackArrival,setTrackArrival]=useState<{id:string;direction:-1|0|1}|null>(null);
   const [durationMs, setDurationMs] = useState(0);
-  const [speed, setSpeed] = useState(1);
-  const [volume,setVolume]=useState(1);
+  const speed=settings.playbackRate;
+  const volume=settings.playbackVolume;
   const [confirmRemove, setConfirmRemove] = useState<SongView | null>(null);
   const [approval, setApproval] = useState<ServiceApproval | null>(null);
   const [dropActive, setDropActive] = useState(false);
@@ -131,6 +141,12 @@ function MainApp() {
   const libraryRef = useRef<HTMLElement | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const autoplayRef = useRef(false);
+  const initialResume=useRef<PlaybackState|null>(null);
+  const pendingResume=useRef<(PlaybackState&{attempts:number})|null>(null);
+  const clockRef=useRef<PlaybackState>({...EMPTY_PLAYBACK});
+  const durationRef=useRef(0);
+  const mediaSource=useRef('');
+  const volumeWriteTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
   const jobIdRef = useRef<string | null>(null);
   const payloadRef = useRef<LinePayload>({
     text: '',
@@ -164,6 +180,39 @@ function MainApp() {
     [],
   );
   const dismissToast = useCallback(() => setToast(null), []);
+  const memory=useRef<PlaybackMemory|null>(null);
+  if(!memory.current)memory.current=new PlaybackMemory(savePlaybackState,()=>notify('未能保存本机播放位置；可继续播放，稍后重试。','error'));
+  const recordClock=useCallback((ms:number,id:string|null,urgency:'tick'|'seek'|'now'='tick')=>{
+    if(id!==selectedIdRef.current||clockRef.current.trackId!==id||!Number.isFinite(ms))return;
+    const positionMs=Math.max(0,durationRef.current>0?Math.min(ms,durationRef.current):ms);
+    clockRef.current={trackId:id,positionMs};setCurrentMs(positionMs);
+    memory.current?.record({trackId:id,positionMs:normalizePosition(positionMs,durationRef.current)},urgency);
+  },[]);
+  const sampleAudio=useCallback((urgency:'tick'|'seek'|'now'='tick')=>{
+    const a=audioRef.current,id=selectedIdRef.current;
+    if(!inTauri()||!a||!id||pendingResume.current?.trackId===id||a.readyState<1||a.currentSrc!==mediaSource.current)return;
+    recordClock(a.currentTime*1000,id,urgency);
+  },[recordClock]);
+  const flushPlayback=useCallback(async()=>{sampleAudio('now');await memory.current?.flush();},[sampleAudio]);
+  const applyPendingResume=useCallback(()=>{
+    const a=audioRef.current,restore=pendingResume.current;
+    if(!a||!restore||restore.trackId!==selectedIdRef.current||a.currentSrc!==mediaSource.current||a.readyState<1||restore.attempts>0||a.seeking)return;
+    const ms=normalizePosition(restore.positionMs,durationRef.current);restore.positionMs=ms;
+    const reachable=Array.from({length:a.seekable.length},(_,i)=>a.seekable.start(i)<=ms/1000+.02&&a.seekable.end(i)>=ms/1000-.02).some(Boolean);
+    if(!reachable&&a.readyState<3)return; // local metadata can precede a seekable range
+    if(Math.abs(a.currentTime*1000-ms)<1){pendingResume.current=null;recordClock(a.currentTime*1000,restore.trackId,'now');return;}
+    restore.attempts++;
+    try{a.currentTime=ms/1000;}catch{pendingResume.current=null;recordClock(a.currentTime*1000,restore.trackId,'now');notify('无法定位到上次播放位置，已保留实际可播放位置。','error');}
+  },[notify,recordClock]);
+  const completePendingResume=useCallback(()=>{
+    const a=audioRef.current,restore=pendingResume.current;
+    if(!a||!restore||restore.trackId!==selectedIdRef.current||a.currentSrc!==mediaSource.current)return;
+    if(Math.abs(a.currentTime*1000-restore.positionMs)>45&&restore.attempts===0){applyPendingResume();return;}
+    pendingResume.current=null;recordClock(a.currentTime*1000,restore.trackId,'now');
+    if(Math.abs(a.currentTime*1000-restore.positionMs)>45)notify('无法定位到上次播放位置，已保留实际可播放位置。','error');
+  },[notify,recordClock,applyPendingResume]);
+
+
 
   const song = useMemo(() => songs.find((s) => s.id === selectedId) ?? null, [songs, selectedId]);
 
@@ -178,24 +227,43 @@ function MainApp() {
     }
   }, []);
 
+  const restoringSettings=useRef<Promise<void>|null>(null);
+  const reloadRestoredSettings=useCallback(()=>{
+    if(restoringSettings.current)return restoringSettings.current;
+    const task=(async()=>{
+      if(volumeWriteTimer.current!==null){clearTimeout(volumeWriteTimer.current);volumeWriteTimer.current=null;}
+      await settingsWrite.current.catch(()=>undefined);
+      const next=normalizeSettings(await getSettings());
+      settingsRef.current=next;setSettings(next);memory.current?.configure(next.resumePlayback);setApproval(null);
+      const list=await refreshSongs(),id=selectedIdRef.current;
+      if(!id||!list.some(s=>s.id===id)){autoplayRef.current=false;setTrackArrival(null);setSelectedId(list[0]?.id??null);}
+      else {setRead(null);retryRead(n=>n+1);}
+    })();
+    restoringSettings.current=task;
+    const done=()=>{if(restoringSettings.current===task)restoringSettings.current=null;};
+    void task.then(done,done);
+    return task;
+  },[refreshSongs]);
+
   // ---- Initial load ----
   useEffect(() => {
     let alive = true;
     (async () => {
       try {
-        const [s, list] = await Promise.all([getSettings(), listSongs()]);
+        const [s, list, rawPlayback] = await Promise.all([getSettings(), listSongs(),getPlaybackState().catch(()=>null)]);
         if (!alive) return;
-        const normalized: AppSettings = {
-          ...DEFAULT_SETTINGS,
-          ...s,
-          overlay: { ...DEFAULT_OVERLAY, ...(s.overlay ?? {}) },
-        };
+        const normalized=normalizeSettings(s);
+        const saved=validPlayback(rawPlayback,list);
+        memory.current?.seed(saved,normalized.resumePlayback);
+        if(!selectedIdRef.current&&normalized.resumePlayback&&saved.trackId)initialResume.current=saved;
+        autoplayRef.current=false;
         settingsRef.current = normalized;
         songsRef.current = list;
         setSettings(normalized);
         setSongs(list);
         setBoot('ready');
-        if (list.length > 0) setSelectedId((cur) => cur ?? list[0].id);
+        if(list.length>0)setSelectedId(cur=>cur??initialResume.current?.trackId??list[0].id);
+        else memory.current?.record({...EMPTY_PLAYBACK},'now');
       } catch (e) {
         if (alive) { setBoot('error'); notify(String(e), 'error'); }
       }
@@ -233,6 +301,8 @@ function MainApp() {
         return;
       }
       unsubs.push(u2);
+      const restored=await onEvent<void>('settings:restored',()=>{void reloadRestoredSettings().catch(e=>notify(String(e),'error'));});
+      if(disposed){restored();return;}unsubs.push(restored);
 
       const u3 = await onEvent<OverlaySettings>('overlay:settings', (ov) => {
         if(overlayPending.current>0) return;
@@ -269,7 +339,7 @@ function MainApp() {
       disposed = true;
       unsubs.forEach((u) => u());
     };
-  }, [refreshSongs]);
+  }, [refreshSongs,notify,reloadRestoredSettings]);
 
   // ---- Load subtitle when selection changes ----
   useEffect(() => {
@@ -306,57 +376,44 @@ function MainApp() {
   useEffect(() => {
     const a = audioRef.current;
     setPlaying(false);
-    setCurrentMs(0);
-    const current = songsRef.current.find((s) => s.id === selectedId);
-    setDurationMs(current?.durationMs ?? 0);
-    // Auto-advance / prev / next while playing should keep playing.
-    const shouldPlay = autoplayRef.current;
-    autoplayRef.current = false;
-    if (!a) return;
-    if (inTauri() && current) {
-      a.src = convertSrc(current.path);
-      a.load();
-      if (shouldPlay) a.play().catch(() => {});
-    } else {
-      a.removeAttribute('src');
-      a.load();
-      if (shouldPlay) setPlaying(true);
+    const current = songsRef.current.find(s=>s.id===selectedId);
+    const restore=initialResume.current?.trackId===selectedId?initialResume.current:(selectedId&&clockRef.current.trackId===selectedId?clockRef.current:null);
+    initialResume.current=null;
+    const position=restore?normalizePosition(restore.positionMs,current?.durationMs):0;
+    durationRef.current=current?.durationMs??0;setDurationMs(durationRef.current);
+    clockRef.current={trackId:selectedId,positionMs:position};setCurrentMs(position);
+    pendingResume.current=restore&&position>0&&inTauri()&&selectedId&&current?.path.trim()?{trackId:selectedId,positionMs:position,attempts:0}:null;
+    if(boot==='ready')memory.current?.record({trackId:selectedId,positionMs:position},'now');
+    const shouldPlay=autoplayRef.current&&!restore;autoplayRef.current=false;
+    if(!a)return;
+    if(inTauri()&&current?.path.trim()){
+      a.src=convertSrc(current.path);mediaSource.current=a.src;a.load();
+      if(shouldPlay)a.play().catch(()=>{});
+    }else{
+      mediaSource.current='';a.removeAttribute('src');a.load();
+      if(shouldPlay)setPlaying(true);
     }
-  }, [selectedId]);
+  },[selectedId,song?.path]);
 
-  // ---- Playback rate ----
-  useEffect(() => {
-    const a = audioRef.current;
-    if (a) a.playbackRate = speed;
-  }, [speed, selectedId]);
-  useEffect(()=>{if(audioRef.current)audioRef.current.volume=volume;},[volume,selectedId]);
+  useEffect(()=>{const a=audioRef.current;if(a)a.playbackRate=speed;},[speed,selectedId]);
+  useEffect(()=>{const a=audioRef.current;if(a)a.volume=volume;},[volume,selectedId]);
 
   // ---- Mock playback timer (browser preview only) ----
-  useEffect(() => {
-    if (inTauri() || !playing) return;
-    let last = performance.now();
-    const iv = setInterval(() => {
-      const now = performance.now();
-      const dt = now - last;
-      last = now;
-      setCurrentMs((ms) => ms + dt * speed);
-    }, 200);
-    return () => clearInterval(iv);
-  }, [playing, speed]);
-
-  useEffect(() => {
-    if (!inTauri() && playing && durationMs > 0 && currentMs >= durationMs) {
-      setPlaying(false);
-      setCurrentMs(durationMs);
-    }
-  }, [currentMs, playing, durationMs]);
+  useEffect(()=>{
+    if(inTauri()||!playing)return;
+    const id=selectedId;let last=performance.now();
+    const iv=setInterval(()=>{const now=performance.now(),dt=now-last;last=now;
+      recordClock(clockRef.current.positionMs+dt*speed,id);
+    },200);
+    return()=>clearInterval(iv);
+  },[playing,speed,selectedId,recordClock]);
 
   // Keep the existing progress cadence; additionally sample at SRT cue edges.
   useEffect(() => {
     const media = audioRef.current;
     if (!inTauri() || !playing || !media || !doc || !boundedCueSource(doc.source)) return;
-    return watchSrtClock(media, doc, setCurrentMs);
-  }, [playing, doc, selectedId]);
+    return watchSrtClock(media,doc,ms=>{if(!pendingResume.current)recordClock(ms,selectedId);});
+  }, [playing, doc, selectedId,recordClock]);
 
   // ---- Active lyric line ----
   const { activeIndex, highlightIndex, focusIndex } = useMemo(
@@ -381,12 +438,13 @@ function MainApp() {
   // ---- Playback controls ----
   const togglePlay = useCallback(() => {
     if (!inTauri()) {
-      setPlaying((p) => !p);
+      if(playing){setPlaying(false);void memory.current?.flush();}
+      else{if(durationRef.current>0&&clockRef.current.positionMs>=durationRef.current)recordClock(0,selectedIdRef.current,'now');setPlaying(true);}
       return;
     }
     const a = audioRef.current;
     if (!a || !a.src) {
-      notify('还没有可播放的音频', 'error');
+      notify('该曲目没有已链接的本机音频。请重新导入原音频文件后播放。', 'error');
       return;
     }
     if (a.paused) {
@@ -394,26 +452,20 @@ function MainApp() {
     } else {
       a.pause();
     }
-  }, [notify]);
+  }, [notify,playing,recordClock]);
 
   const seek = useCallback(
     (ms: number) => {
-      let target = Math.max(0, ms);
-      if (durationMs > 0) target = Math.min(target, durationMs);
-      if (inTauri()) {
-        const a = audioRef.current;
-        if (a) {
-          try {
-            a.currentTime = target / 1000;
-          } catch {
-            /* ignore */
-          }
-        }
+      let target=Number.isFinite(ms)?Math.max(0,ms):0;
+      if(durationMs>0)target=Math.min(target,durationMs);
+      const id=selectedIdRef.current;
+      if(pendingResume.current?.trackId===id){pendingResume.current={trackId:id,positionMs:target,attempts:0};applyPendingResume();}
+      else if(inTauri()){
+        const a=audioRef.current;if(a){try{a.currentTime=target/1000;}catch{/* metadata may be pending */}}
       }
-      setSeekVersion(v=>v+1);
-      setCurrentMs(target);
+      setSeekVersion(v=>v+1);recordClock(target,id,'seek');
     },
-    [durationMs],
+    [durationMs,recordClock,applyPendingResume],
   );
 
   const skipBy = useCallback((deltaMs: number) => seek(currentMs + deltaMs), [seek, currentMs]);
@@ -425,6 +477,17 @@ function MainApp() {
     setTrackArrival({id,direction});
     setSelectedId(id);
   }, []);
+
+  const finishTrack=useCallback(()=>{
+    const id=selectedIdRef.current;
+    if(!id)return;
+    setPlaying(false);recordClock(durationRef.current||clockRef.current.positionMs,id,'now');
+    if(settingsRef.current.endAction==='next'){
+      const list=songsRef.current,idx=list.findIndex(s=>s.id===id);
+      if(idx>=0&&idx+1<list.length)selectSong(list[idx+1].id,true,1);
+    }
+  },[recordClock,selectSong]);
+  useEffect(()=>{if(!inTauri()&&playing&&durationMs>0&&currentMs>=durationMs)finishTrack();},[playing,currentMs,durationMs,finishTrack]);
 
   const stepSong = useCallback(
     (dir: 1 | -1) => {
@@ -588,6 +651,8 @@ function MainApp() {
       try {
         await offsetWrites.current.get(id);
         await settingsWrite.current;
+        const live=offlineRoute({...opts.approved,offlineMode:settingsRef.current.offlineMode},'asr');
+        if(live.blocked||(live.skipTranslate&&!opts.skipTranslate))throw OFFLINE_MESSAGE;
         const res = await runJob(id, opts, (p) => {
           if (jobIdRef.current === id) setJob(p);
         });
@@ -616,6 +681,7 @@ function MainApp() {
       await offsetWrites.current.get(id);
       await settingsWrite.current;
       await offsetWrites.current.get(id);
+      if(offlineRoute({...approved,offlineMode:settingsRef.current.offlineMode},'translate').blocked)throw OFFLINE_MESSAGE;
       const res = await translateSubtitle(id, replace, approved);
       jobIdRef.current = null;
       if (selectedIdRef.current === id) setDoc(res.subtitle);
@@ -632,10 +698,11 @@ function MainApp() {
   }, [notify, refreshSongs]);
 
   const requestService = useCallback((action: ServiceApproval['action'], replace: boolean) => {
-    const id = selectedIdRef.current;
-    if (!id || jobIdRef.current) return;
-    setApproval({ id, generation: selectionGeneration.current, settings: settingsRef.current, action, replace, durationMs: songsRef.current.find(s=>s.id===id)?.durationMs });
-  }, []);
+    const id=selectedIdRef.current;if(!id||jobIdRef.current)return;
+    const route=offlineRoute(settingsRef.current,action);
+    if(route.blocked){notify(OFFLINE_MESSAGE,'error');return;}
+    setApproval({id,generation:selectionGeneration.current,settings:settingsRef.current,action,replace,skipTranslate:route.skipTranslate,durationMs:songsRef.current.find(s=>s.id===id)?.durationMs});
+  },[notify]);
 
   const lookupAction = useCallback(async () => {
     const id = selectedIdRef.current, generation = selectionGeneration.current;
@@ -646,7 +713,7 @@ function MainApp() {
       const found = await discoverSubtitle(id);
       if (id !== selectedIdRef.current || generation !== selectionGeneration.current) return;
       if (found) { setDoc(found); notify('已载入本机字幕，没有发送音频'); void refreshSongs(); }
-      else setApproval({ id, generation, settings: settingsRef.current, action:'asr', replace:false, durationMs: songsRef.current.find(s=>s.id===id)?.durationMs });
+      else {const route=offlineRoute(settingsRef.current,'asr');if(route.blocked)notify('本机没有同步歌词。'+OFFLINE_MESSAGE,'error');else setApproval({id,generation,settings:settingsRef.current,action:'asr',replace:false,skipTranslate:route.skipTranslate,durationMs:songsRef.current.find(s=>s.id===id)?.durationMs});}
     } catch(e) { notify(String(e), 'error'); }
     finally { jobIdRef.current = null; setJob(null); }
   }, [notify, refreshSongs]);
@@ -744,21 +811,40 @@ function MainApp() {
   );
 
   // ---- Settings & overlay ----
-  const updateSettings = useCallback(
-    async (patch: Partial<AppSettings>) => {
-      const next = { ...settingsRef.current, ...patch };
-      settingsRef.current = next;
-      setSettings(next);
-      const write = settingsWrite.current.catch(() => undefined).then(() => saveSettings(next));
-      settingsWrite.current = write;
-      try {
-        await write;
-      } catch (e) {
-        notify(String(e), 'error');
-      }
-    },
-    [notify],
-  );
+  const flushSettings=useCallback(async()=>{
+    if(volumeWriteTimer.current!==null){clearTimeout(volumeWriteTimer.current);volumeWriteTimer.current=null;}
+    const snapshot=settingsRef.current;
+    const write=settingsWrite.current.catch(()=>undefined).then(()=>saveSettings(snapshot));
+    settingsWrite.current=write;
+    try{await write;}catch(e){notify(String(e),'error');}
+  },[notify]);
+  const updateSettings=useCallback(async(patch:Partial<AppSettings>)=>{
+    const prev=settingsRef.current,next=normalizeSettings({...prev,...patch});
+    if(Object.keys(patch).every(key=>prev[key as keyof AppSettings]===next[key as keyof AppSettings]))return;
+    settingsRef.current=next;setSettings(next);
+    if(prev.resumePlayback!==next.resumePlayback)memory.current?.configure(next.resumePlayback);
+    if(!prev.offlineMode&&next.offlineMode)setApproval(null);
+    if(Object.keys(patch).length===1&&'playbackVolume' in patch){
+      if(volumeWriteTimer.current!==null)clearTimeout(volumeWriteTimer.current);
+      volumeWriteTimer.current=setTimeout(()=>{volumeWriteTimer.current=null;void flushSettings();},250);return;
+    }
+    await flushSettings();
+  },[flushSettings]);
+  const beforeRestore=useCallback(async()=>{
+    await Promise.all([flushPlayback(),volumeWriteTimer.current!==null?flushSettings():settingsWrite.current]);
+    await settingsWrite.current;
+  },[flushPlayback,flushSettings]);
+  useEffect(()=>{
+    let disposed=false,unlisten:(()=>void)|null=null;
+    void listenMainCloseRequested(async()=>{
+      const a=audioRef.current;if(a&&!a.paused)a.pause();
+      await Promise.all([flushPlayback(),volumeWriteTimer.current!==null?flushSettings():settingsWrite.current.catch(()=>undefined)]);
+    }).then(fn=>{if(disposed)fn();else unlisten=fn;});
+    const checkpoint=()=>{void flushPlayback();if(volumeWriteTimer.current!==null)void flushSettings();};
+    const hidden=()=>{if(document.hidden)checkpoint();};
+    window.addEventListener('pagehide',checkpoint);document.addEventListener('visibilitychange',hidden);
+    return()=>{disposed=true;unlisten?.();window.removeEventListener('pagehide',checkpoint);document.removeEventListener('visibilitychange',hidden);memory.current?.stop();};
+  },[flushPlayback,flushSettings]);
 
   const updateOverlay = useCallback(
     async (patch: Partial<OverlaySettings>) => {
@@ -826,30 +912,20 @@ function MainApp() {
       <audio
         ref={audioRef}
         preload="metadata"
-        onTimeUpdate={() => {
-          const a = audioRef.current;
-          if (a) setCurrentMs(a.currentTime * 1000);
+        onTimeUpdate={()=>sampleAudio()}
+        onLoadedMetadata={()=>{
+          const a=audioRef.current,id=selectedIdRef.current;if(!a||!id||a.currentSrc!==mediaSource.current)return;
+          if(Number.isFinite(a.duration)&&a.duration>0){durationRef.current=a.duration*1000;setDurationMs(durationRef.current);}
+          a.playbackRate=settingsRef.current.playbackRate;a.volume=settingsRef.current.playbackVolume;
+          applyPendingResume();
         }}
-        onLoadedMetadata={() => {
-          const a = audioRef.current;
-          if (a && isFinite(a.duration) && a.duration > 0) setDurationMs(a.duration * 1000);
-          if (a) a.playbackRate = speed;
-        }}
-        onDurationChange={() => {
-          const a = audioRef.current;
-          if (a && isFinite(a.duration) && a.duration > 0) setDurationMs(a.duration * 1000);
-        }}
-        onPlay={() => setPlaying(true)}
-        onPause={() => setPlaying(false)}
-        onEnded={() => {
-          setPlaying(false);
-          // Finished a track: roll on to the next one if there is one.
-          const list = songsRef.current;
-          const idx = list.findIndex((s) => s.id === selectedIdRef.current);
-          if (idx >= 0 && idx + 1 < list.length) {
-            selectSong(list[idx+1].id,true,1);
-          }
-        }}
+        onCanPlay={applyPendingResume}
+        onProgress={applyPendingResume}
+        onSeeked={completePendingResume}
+        onDurationChange={()=>{const a=audioRef.current;if(a&&a.currentSrc===mediaSource.current&&Number.isFinite(a.duration)&&a.duration>0){durationRef.current=a.duration*1000;setDurationMs(durationRef.current);}}}
+        onPlay={()=>setPlaying(true)}
+        onPause={()=>{setPlaying(false);sampleAudio('now');}}
+        onEnded={()=>{const a=audioRef.current;if(a?.ended&&a.currentSrc===mediaSource.current)finishTrack();}}
         onError={() => {
           if (inTauri() && selectedIdRef.current) {
             notify('音频加载失败：请确认原文件还在原位置，或重新导入', 'error');
@@ -877,7 +953,7 @@ function MainApp() {
             overlayOpen={overlayOpenState}
             speed={speed}
             volume={volume}
-            onVolume={setVolume}
+            onVolume={v=>{void updateSettings({playbackVolume:v});}}
             libraryCount={songs.length}
             onTogglePlay={togglePlay}
             onPrev={() => stepSong(-1)}
@@ -886,7 +962,7 @@ function MainApp() {
             onSeek={seek}
             onSkip={skipBy}
             onCycleSpeed={() =>
-              setSpeed((s) => SPEEDS[(SPEEDS.indexOf(s) + 1) % SPEEDS.length])
+              void updateSettings({playbackRate:SPEEDS[(SPEEDS.indexOf(settingsRef.current.playbackRate)+1)%SPEEDS.length]})
             }
             onRunJob={(opts) => opts?.forceAsr ? requestService('asr', true) : void lookupAction()}
             onTranslate={(replace) => requestService('translate', !!replace)}
@@ -994,7 +1070,7 @@ function MainApp() {
         onConfirm={() => {
           const req = approval; setApproval(null);
           if (req.id !== selectedIdRef.current || req.generation !== selectionGeneration.current || jobIdRef.current) return;
-          if (req.action === 'asr') void runJobAction({forceAsr:req.replace, approved:req.settings});
+          if (req.action === 'asr') void runJobAction({forceAsr:req.replace,skipTranslate:req.skipTranslate,approved:req.settings});
           else void translateAction(req.replace, req.settings);
         }}
       />}

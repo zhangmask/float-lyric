@@ -1,0 +1,21 @@
+/* Main lyric reading options are independent of the detached window. Defaults
+   keep the approved typography; responsive sizes and dense-line rules remain. */
+.folio-player[data-lyric-size] {--lyric-scale:1}
+.folio-player[data-lyric-size=s] {--lyric-scale:.85}
+.folio-player[data-lyric-size=l] {--lyric-scale:1.18}
+.folio-player[data-lyric-size=xl] {--lyric-scale:1.36}
+.folio-player[data-lyric-align=start] :is(.folio-orig,.folio-tr) {text-align:left}
+[dir=rtl] .folio-player[data-lyric-align=start] :is(.folio-orig,.folio-tr) {text-align:right}
+.folio-player[data-lyric-align=center] :is(.folio-orig,.folio-tr) {text-align:center}
+.folio-player[data-lyric-align=center] .folio-pair {transform-origin:center center}
+[dir=rtl] .folio-player[data-lyric-align=start] .folio-pair {transform-origin:right center}
+.folio-player[data-lyric-size] .folio-orig {font-size:calc(clamp(18px,2.05vw,35px)*var(--lyric-scale))}
+.folio-player[data-lyric-size] .folio-tr {font-size:calc(clamp(14px,1.38vw,21px)*var(--lyric-scale))}
+.folio-player[data-lyric-size] .is-current .folio-orig {font-size:calc(clamp(27px,3.75vw,65px)*var(--lyric-scale))}
+.folio-player[data-lyric-size] .is-current .folio-tr {font-size:calc(clamp(18px,2.05vw,33px)*var(--lyric-scale))}
+.folio-player[data-lyric-size] .folio-line.is-current[data-dense] .folio-orig {font-size:calc(clamp(21px,2.45vw,41px)*var(--lyric-scale))}
+.folio-player[data-lyric-size] .folio-line.is-current[data-dense] .folio-tr {font-size:calc(clamp(16px,1.55vw,26px)*var(--lyric-scale))}
+.folio-player[data-lyric-show=translation] .folio-tr {margin-top:0;font-size:calc(clamp(18px,2.05vw,35px)*var(--lyric-scale));line-height:1.3}
+.folio-player[data-lyric-show=translation] .is-current .folio-tr {font-size:calc(clamp(25px,3.35vw,58px)*var(--lyric-scale));font-weight:600;color:var(--type)}
+.folio-player[data-lyric-show=translation] .folio-line.is-current[data-dense] .folio-tr {font-size:calc(clamp(20px,2.35vw,39px)*var(--lyric-scale))}
+.folio-player[data-lyric-show=translation] .folio-tr[data-missing] {font-size:calc(clamp(14px,1.45vw,20px)*var(--lyric-scale));font-weight:400;color:var(--quiet)}

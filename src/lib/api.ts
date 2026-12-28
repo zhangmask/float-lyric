@@ -8,6 +8,7 @@ import type {
   KeyStatus,
   OverlaySettings,
   PipelineResult,
+  PlaybackState,
   Settings,
   SongView,
   SubtitleDoc,
@@ -28,6 +29,8 @@ async function call<T>(cmd: string, args?: Record<string, unknown>): Promise<T> 
 
 export const getSettings = () => call<Settings>('get_settings');
 export const saveSettings = (settings: Settings) => call<Settings>('save_settings', { settings });
+export const getPlaybackState = () => call<PlaybackState>('get_playback_state');
+export const savePlaybackState = (state: PlaybackState) => call<PlaybackState>('save_playback_state', { state });
 export const listSongs = () => call<SongView[]>('list_songs');
 export const importSongs = (paths: string[]) => call<SongView[]>('import_songs', { paths });
 export const removeSong = (id: string) => call<SongView[]>('remove_song', { id });
@@ -114,6 +117,20 @@ export function windowLabel(): string {
     if (q.get('overlay') === '1') return 'overlay';
   }
   return 'main';
+}
+
+/** Tauri's onCloseRequested awaits this callback before its main-window
+ * destroy. Bound the caller's flush; never trap a user in a closing window. */
+export async function listenMainCloseRequested(flush:()=>Promise<void>):Promise<UnlistenFn> {
+  if(!inTauri()||windowLabel()!=='main')return ()=>{};
+  try{
+    let closing=false;
+    return await getCurrentWindow().onCloseRequested(async event=>{
+      if(closing){event.preventDefault();return;}
+      closing=true;
+      await Promise.race([flush().catch(()=>undefined),new Promise<void>(resolve=>setTimeout(resolve,1700))]);
+    });
+  }catch{return ()=>{};}
 }
 
 export function convertSrc(path: string): string {

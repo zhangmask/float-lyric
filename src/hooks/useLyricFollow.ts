@@ -27,8 +27,8 @@ function reduced(pref: MotionPref | string | undefined) {
 /** Layout is committed immediately, as is aria-current. Only nearby painted
  * pairs move. No queued transitions: seek, a very short cue or resize cancels
  * the current effect and uses the exact new time selection. */
-export function useLyricFollow(ref:RefObject<HTMLDivElement|null>, opts:{song:string;doc:SubtitleDoc|null;active:number;focus:number;seek:number;playing:boolean;speed:number;motion:string;compact:boolean;coverHidden:boolean;ready:boolean}) {
-  const {song,doc,active,focus,seek,playing,speed,motion,compact,coverHidden,ready}=opts;
+export function useLyricFollow(ref:RefObject<HTMLDivElement|null>, opts:{song:string;doc:SubtitleDoc|null;active:number;focus:number;seek:number;playing:boolean;speed:number;motion:string;layoutKey?:string;compact:boolean;coverHidden:boolean;ready:boolean}) {
+  const {song,doc,active,focus,seek,playing,speed,motion,layoutKey,compact,coverHidden,ready}=opts;
   const previous=useRef<Frame|null>(null);
   const frame=useRef<number|null>(null);
   const animations=useRef<Animation[]>([]);
@@ -147,5 +147,5 @@ export function useLyricFollow(ref:RefObject<HTMLDivElement|null>, opts:{song:st
       if(t<1)frame.current=requestAnimationFrame(run);else{pane.scrollTop=end;frame.current=null;}
     };
     if(Math.abs(end-start)>1)frame.current=requestAnimationFrame(run);
-  },[song,doc,active,focus,seek,ready,compact,coverHidden,motion]);
+  },[song,doc,active,focus,seek,ready,compact,coverHidden,motion,layoutKey]);
 }

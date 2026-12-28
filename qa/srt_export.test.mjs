@@ -14,10 +14,12 @@ const types = uri(read('types.ts'));
 const providers = uri(read('providers.ts'));
 const format = uri(read('format.ts'));
 const timing = uri(read('subtitleTiming.ts').replace(/(['"])\.\/format\1/g,JSON.stringify(format)));
+const playback = uri(read('playbackPreferences.ts').replace(/(['"])\.\/types\1/g,JSON.stringify(types)));
 const { invoke } = await import(uri(read('mock.ts')
   .replace(/(['"])\.\/types\1/g, JSON.stringify(types))
   .replace(/(['"])\.\/providers\1/g, JSON.stringify(providers))
-  .replace(/(['"])\.\/subtitleTiming\1/g, JSON.stringify(timing))));
+  .replace(/(['"])\.\/subtitleTiming\1/g, JSON.stringify(timing))
+  .replace(/(['"])\.\/playbackPreferences\1/g, JSON.stringify(playback))));
 const cue = (t, end, text, translation = '') => ({ t, end, text, translation });
 const base = [cue(100,150,'Diagnostic A'), cue(180,450,'Diagnostic B','乙'), cue(800,900,'Diagnostic C')];
 const doc = (offsetMs, source='import:srt', lines=base) => ({
