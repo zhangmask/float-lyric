@@ -11,6 +11,7 @@ pub struct TargetLanguage {
     pub label:String,
     pub english_name:String,
     pub direction:String,
+    pub region:Option<String>,
     pub aliases:Vec<String>,
     pub prompt:String,
 }
@@ -73,11 +74,18 @@ mod tests {
                 assert_eq!(canonical_target_language(alias).as_deref(),Some(t.id.as_str()));
             }
         }
-        assert!(catalog().len()>=26);
+        assert_eq!(catalog().len(),33);
     }
     #[test] fn legacy_migration_does_not_guess_regional_variant(){
         for (old,new) in [("简体中文","zh-Hans"),("繁體中文","zh-Hant"),("English","en"),("العربية","ar"),("Español","es"),("Português","pt"),("Deutsch","de"),("Русский","ru"),("zh-TW","zh-Hant"),("ar_eg","ar-EG"),("PT-br","pt-BR")]{assert_eq!(normalize_target_language(old),new);}
         assert!(same_target_language("العربية","ar"));assert!(!same_target_language("ar-EG","ar"));assert!(!same_target_language("Español","es-419"));assert!(!same_target_language("","zh-Hans"));
+    }
+    #[test] fn southeast_asian_prompts_are_distinct_localized_targets_and_region_metadata_is_honest(){
+        let sea=[("id","bahasa Indonesia"),("vi","tiếng Việt"),("th","ภาษาไทย"),("ms","bahasa Melayu"),("fil","Filipino"),("my","မြန်မာဘာသာ"),("km","ភាសាខ្មែរ"),("lo","ພາສາລາວ")];
+        for (id,native) in sea{let target=lookup(id).unwrap();assert!(target.prompt.contains(native),"{id}");assert!(target.region.is_none());assert!(translation_target(id).unwrap().system.starts_with(&target.prompt));}
+        assert!(!same_target_language("Bahasa Indonesia","Bahasa Melayu"));assert!(!same_target_language("Tagalog","fil"));assert_eq!(canonical_target_language("Tagalog").as_deref(),Some("Tagalog"));
+        for (id,region) in [("ar-EG","EG"),("ar-LB","LB"),("ar-SA","SA"),("ar-MA","MA"),("es-ES","ES"),("es-419","419"),("pt-BR","BR"),("pt-PT","PT")]{assert_eq!(lookup(id).unwrap().region.as_deref(),Some(region));}
+        for id in ["ar","en","zh-Hans","zh-Hant","es","pt","de","pl"]{assert!(lookup(id).unwrap().region.is_none());}
     }
     #[test] fn persisted_legacy_settings_migrate_without_rewriting_cached_lyrics(){
         use crate::{models::{Settings,SubtitleDoc,Line},storage};

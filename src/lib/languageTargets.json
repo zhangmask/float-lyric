@@ -81,7 +81,8 @@
       "ar_EG",
       "العربية المصرية"
     ],
-    "prompt": "ترجم كلمات الأغنية إلى العربية المصرية المحكية بطريقة طبيعية ومفهومة في مصر. حافظ على المعنى والصور الشعرية والإحساس وصوت المتكلم واللازمة المتكررة. استخدم التعبيرات المصرية الشائعة من غير مبالغة في العامية أو القافية، ولا تخلط لهجات أخرى. اكتب الترجمة وحدها لكل رقم، بلا النص الأصلي أو الشرح."
+    "prompt": "ترجم كلمات الأغنية إلى العربية المصرية المحكية بطريقة طبيعية ومفهومة في مصر. حافظ على المعنى والصور الشعرية والإحساس وصوت المتكلم واللازمة المتكررة. استخدم التعبيرات المصرية الشائعة من غير مبالغة في العامية أو القافية، ولا تخلط لهجات أخرى. اكتب الترجمة وحدها لكل رقم، بلا النص الأصلي أو الشرح.",
+    "region": "EG"
   },
   {
     "id": "ar-LB",
@@ -97,7 +98,8 @@
       "ar_LB",
       "العربية الشامية (لبنان)"
     ],
-    "prompt": "ترجم كلمات الأغنية إلى عربية شامية محكية طبيعية بأسلوب لبناني. حافظ على المعنى والصور والعاطفة وصوت المتكلم واللازمات المتكررة، واستعمل تعابير لبنانية مألوفة من دون تصنّع القافية. لا تدّعِ تمثيل كل اللهجات الشامية ولا تخلط لهجات أخرى. اكتب الترجمة وحدها لكل رقم، بلا النص الأصلي أو الشرح."
+    "prompt": "ترجم كلمات الأغنية إلى عربية شامية محكية طبيعية بأسلوب لبناني. حافظ على المعنى والصور والعاطفة وصوت المتكلم واللازمات المتكررة، واستعمل تعابير لبنانية مألوفة من دون تصنّع القافية. لا تدّعِ تمثيل كل اللهجات الشامية ولا تخلط لهجات أخرى. اكتب الترجمة وحدها لكل رقم، بلا النص الأصلي أو الشرح.",
+    "region": "LB"
   },
   {
     "id": "ar-SA",
@@ -112,7 +114,8 @@
       "العربية السعودية",
       "ar_SA"
     ],
-    "prompt": "ترجم كلمات الأغنية إلى عربية محكية طبيعية ملائمة لمتحدث سعودي، مع تفضيل التعابير الخليجية الشائعة عندما تناسب السياق. لا تفترض أن مناطق السعودية أو الخليج تتحدث لهجة واحدة. حافظ على المعنى والصور والعاطفة وصوت المتكلم والتكرار، ولا تفرض القافية. اكتب الترجمة وحدها لكل رقم بلا النص الأصلي أو الشرح."
+    "prompt": "ترجم كلمات الأغنية إلى عربية محكية طبيعية ملائمة لمتحدث سعودي، مع تفضيل التعابير الخليجية الشائعة عندما تناسب السياق. لا تفترض أن مناطق السعودية أو الخليج تتحدث لهجة واحدة. حافظ على المعنى والصور والعاطفة وصوت المتكلم والتكرار، ولا تفرض القافية. اكتب الترجمة وحدها لكل رقم بلا النص الأصلي أو الشرح.",
+    "region": "SA"
   },
   {
     "id": "ar-MA",
@@ -127,7 +130,8 @@
       "الدارجة المغربية",
       "ar_MA"
     ],
-    "prompt": "ترجم كلمات الأغنية للدارجة المغربية بأسلوب طبيعي ومفهوم فالمغرب. حافظ على المعنى والتصاور الشعرية والإحساس وصوت المتكلم واللازمة اللي كتعاود. ما تبدلش المعنى باش تفرض القافية، وما تخلطش لهجات أخرى. كتب غير الترجمة لكل رقم، بلا النص الأصلي وبلا شرح."
+    "prompt": "ترجم كلمات الأغنية للدارجة المغربية بأسلوب طبيعي ومفهوم فالمغرب. حافظ على المعنى والتصاور الشعرية والإحساس وصوت المتكلم واللازمة اللي كتعاود. ما تبدلش المعنى باش تفرض القافية، وما تخلطش لهجات أخرى. كتب غير الترجمة لكل رقم، بلا النص الأصلي وبلا شرح.",
+    "region": "MA"
   },
   {
     "id": "es",
@@ -155,7 +159,8 @@
       "Castilian Spanish",
       "es_ES"
     ],
-    "prompt": "Traduce la letra al español de España de forma natural e idiomática. Conserva el sentido, las imágenes, la emoción, la voz y los estribillos repetidos; usa el registro habitual de España cuando encaje. No fuerces rimas ni estereotipos regionales. Devuelve solo la traducción por número, sin el original ni explicaciones."
+    "prompt": "Traduce la letra al español de España de forma natural e idiomática. Conserva el sentido, las imágenes, la emoción, la voz y los estribillos repetidos; usa el registro habitual de España cuando encaje. No fuerces rimas ni estereotipos regionales. Devuelve solo la traducción por número, sin el original ni explicaciones.",
+    "region": "ES"
   },
   {
     "id": "es-419",
@@ -168,7 +173,8 @@
       "Español latinoamericano",
       "es_419"
     ],
-    "prompt": "Traduce la letra a un español latinoamericano natural y ampliamente comprensible. Evita regionalismos de un país concreto salvo que el contexto los justifique. Conserva el sentido, las imágenes, la emoción, la voz y los estribillos repetidos. No fuerces la rima. Devuelve solo la traducción por número, sin el original ni explicaciones."
+    "prompt": "Traduce la letra a un español latinoamericano natural y ampliamente comprensible. Evita regionalismos de un país concreto salvo que el contexto los justifique. Conserva el sentido, las imágenes, la emoción, la voz y los estribillos repetidos. No fuerces la rima. Devuelve solo la traducción por número, sin el original ni explicaciones.",
+    "region": "419"
   },
   {
     "id": "pt",
@@ -195,7 +201,8 @@
       "Português brasileiro",
       "pt_BR"
     ],
-    "prompt": "Traduza a letra para português brasileiro natural e idiomático. Preserve o sentido, as imagens poéticas, a emoção, a voz e os refrões repetidos; use construções e vocabulário comuns no Brasil. Não force rimas nem acrescente conteúdo. Devolva apenas a tradução de cada linha numerada, sem o original ou explicações."
+    "prompt": "Traduza a letra para português brasileiro natural e idiomático. Preserve o sentido, as imagens poéticas, a emoção, a voz e os refrões repetidos; use construções e vocabulário comuns no Brasil. Não force rimas nem acrescente conteúdo. Devolva apenas a tradução de cada linha numerada, sem o original ou explicações.",
+    "region": "BR"
   },
   {
     "id": "pt-PT",
@@ -209,7 +216,8 @@
       "Português europeu",
       "pt_PT"
     ],
-    "prompt": "Traduz a letra para português europeu natural e idiomático. Mantém o sentido, as imagens poéticas, a emoção, a voz e os refrões repetidos; usa construções e vocabulário correntes em Portugal. Não forces rimas nem acrescentes conteúdo. Devolve apenas a tradução de cada linha numerada, sem o original nem explicações."
+    "prompt": "Traduz a letra para português europeu natural e idiomático. Mantém o sentido, as imagens poéticas, a emoção, a voz e os refrões repetidos; usa construções e vocabulário correntes em Portugal. Não forces rimas nem acrescentes conteúdo. Devolve apenas a tradução de cada linha numerada, sem o original nem explicações.",
+    "region": "PT"
   },
   {
     "id": "de",
@@ -329,7 +337,112 @@
       "印尼语",
       "in"
     ],
-    "prompt": "Terjemahkan lirik lagu ke dalam bahasa Indonesia yang alami dan idiomatis. Pertahankan makna, citraan puitis, emosi, sudut pandang penutur, dan refrein yang berulang. Jangan memaksakan rima atau menambah isi. Berikan hanya terjemahan setiap baris bernomor, tanpa teks asli atau penjelasan."
+    "prompt": "Terjemahkan lirik lagu ke dalam bahasa Indonesia yang alami dan idiomatis, bukan bahasa Melayu. Pertahankan makna, citraan puitis, emosi, sudut pandang penutur, dan refrein yang berulang. Jangan memaksakan rima atau menambah isi. Berikan hanya terjemahan setiap baris bernomor, tanpa teks asli atau penjelasan."
+  },
+  {
+    "id": "vi",
+    "nativeName": "Tiếng Việt",
+    "label": "Tiếng Việt",
+    "englishName": "Vietnamese",
+    "direction": "ltr",
+    "aliases": [
+      "Vietnamese language",
+      "越南语",
+      "越南語",
+      "Tiếng Việt Nam"
+    ],
+    "prompt": "Hãy dịch lời bài hát sang tiếng Việt tự nhiên, dễ hiểu. Giữ nguyên ý nghĩa, hình ảnh thơ, cảm xúc, ngôi xưng và điệp khúc lặp lại. Không cố gieo vần làm sai nghĩa hoặc tự thêm lời. Chỉ trả về bản dịch của từng dòng có mã số, không kèm nguyên văn, phiên âm hay giải thích."
+  },
+  {
+    "id": "th",
+    "nativeName": "ภาษาไทย",
+    "label": "ภาษาไทย",
+    "englishName": "Thai",
+    "direction": "ltr",
+    "aliases": [
+      "ไทย",
+      "Thai language",
+      "泰语",
+      "泰語",
+      "泰文"
+    ],
+    "prompt": "แปลเนื้อเพลงเป็นภาษาไทยที่เป็นธรรมชาติและสละสลวย รักษาความหมาย ภาพพจน์ อารมณ์ มุมมองของผู้พูด และท่อนสร้อยที่ซ้ำกัน อย่าฝืนสัมผัสจนความหมายเปลี่ยนหรือแต่งเนื้อหาเพิ่ม ให้ส่งเฉพาะคำแปลของแต่ละบรรทัดตามหมายเลข โดยไม่ใส่ต้นฉบับ คำถอดเสียง หรือคำอธิบาย"
+  },
+  {
+    "id": "ms",
+    "nativeName": "Bahasa Melayu",
+    "label": "Bahasa Melayu",
+    "englishName": "Malay",
+    "direction": "ltr",
+    "aliases": [
+      "Malay language",
+      "马来语",
+      "馬來語"
+    ],
+    "prompt": "Terjemahkan lirik lagu ke dalam bahasa Melayu yang semula jadi dan mudah difahami. Kekalkan makna, imejan puitis, emosi, sudut pandang penutur serta korus yang berulang. Gunakan bahasa Melayu, bukan bahasa Indonesia. Jangan paksa rima sehingga makna berubah atau tambah isi baharu. Berikan terjemahan sahaja bagi setiap baris bernombor, tanpa teks asal, transliterasi atau penjelasan."
+  },
+  {
+    "id": "fil",
+    "nativeName": "Filipino",
+    "label": "Filipino (batay sa Tagalog)",
+    "englishName": "Filipino (Tagalog-based national language)",
+    "direction": "ltr",
+    "aliases": [
+      "Filipino",
+      "Filipino language",
+      "Pilipino",
+      "菲律宾语",
+      "菲律賓語"
+    ],
+    "prompt": "Isalin ang mga taludtod ng awit sa natural at malinaw na Filipino (batay sa Tagalog). Panatilihin ang diwa, matalinghagang mga larawan, damdamin, pananaw ng nagsasalita at paulit-ulit na koro. Huwag pilitin ang tugma kung mababago ang kahulugan, o magdagdag ng bagong liriko. Ibigay lamang ang salin ng bawat linyang may numero, walang kasamang orihinal, transliterasyon o paliwanag."
+  },
+  {
+    "id": "my",
+    "nativeName": "မြန်မာဘာသာ",
+    "label": "မြန်မာဘာသာ",
+    "englishName": "Burmese",
+    "direction": "ltr",
+    "aliases": [
+      "မြန်မာစာ",
+      "Burmese language",
+      "Myanmar language",
+      "缅甸语",
+      "緬甸語"
+    ],
+    "prompt": "သီချင်းစာသားကို သဘာဝကျပြီး နားလည်လွယ်သော မြန်မာဘာသာဖြင့် ဘာသာပြန်ပါ။ မူရင်းအဓိပ္ပာယ်၊ ကဗျာဆန်သော ပုံရိပ်များ၊ ခံစားချက်၊ ပြောသူ၏ ရှုထောင့်နှင့် ထပ်ကျော့သီဆိုသော အပိုဒ်များကို ထိန်းသိမ်းပါ။ ကာရန်ကို အတင်းညီစေရန် အဓိပ္ပာယ်မပြောင်းပါနှင့်၊ စာသားအသစ် မထည့်ပါနှင့်။ နံပါတ်ပါ စာကြောင်းတစ်ကြောင်းစီအတွက် ဘာသာပြန်ချက်သာ ပြန်ပေးပါ။ မူရင်းစာသား၊ အသံထွက်ဖော်ပြချက် သို့မဟုတ် ရှင်းလင်းချက် မထည့်ပါနှင့်။"
+  },
+  {
+    "id": "km",
+    "nativeName": "ភាសាខ្មែរ",
+    "label": "ភាសាខ្មែរ",
+    "englishName": "Khmer",
+    "direction": "ltr",
+    "aliases": [
+      "ខ្មែរ",
+      "Khmer language",
+      "Cambodian language",
+      "高棉语",
+      "高棉語",
+      "柬埔寨语",
+      "柬埔寨語"
+    ],
+    "prompt": "បកប្រែទំនុកច្រៀងទៅជាភាសាខ្មែរដែលមានលក្ខណៈធម្មជាតិ និងងាយយល់។ រក្សាអត្ថន័យ រូបភាពបែបកំណាព្យ អារម្មណ៍ ទស្សនៈរបស់អ្នកនិយាយ និងវគ្គបន្ទរដែលច្រៀងឡើងវិញ។ កុំបង្ខំឱ្យមានចួនរហូតដល់បាត់បង់អត្ថន័យ ឬបន្ថែមទំនុកច្រៀងថ្មី។ ផ្ដល់តែអត្ថបទបកប្រែនៃបន្ទាត់ដែលមានលេខនីមួយៗ ដោយមិនភ្ជាប់អត្ថបទដើម ការសរសេរតាមសំឡេង ឬការពន្យល់។"
+  },
+  {
+    "id": "lo",
+    "nativeName": "ພາສາລາວ",
+    "label": "ພາສາລາວ",
+    "englishName": "Lao",
+    "direction": "ltr",
+    "aliases": [
+      "ລາວ",
+      "Lao language",
+      "Laotian",
+      "老挝语",
+      "老撾語",
+      "寮語"
+    ],
+    "prompt": "ແປເນື້ອເພງເປັນພາສາລາວທີ່ເປັນທຳມະຊາດ ແລະເຂົ້າໃຈງ່າຍ. ຮັກສາຄວາມໝາຍ, ພາບພົດແບບກະວີ, ອາລົມ, ມຸມມອງຂອງຜູ້ເວົ້າ ແລະທ່ອນຮ້ອງຊ້ຳ. ຢ່າຝືນຄຳຄ້ອງຈອງຈົນຄວາມໝາຍປ່ຽນ ຫຼືເພີ່ມເນື້ອເພງໃໝ່. ສົ່ງສະເພາະຄຳແປຂອງແຕ່ລະແຖວທີ່ມີເລກກຳກັບ ໂດຍບໍ່ໃສ່ຕົ້ນສະບັບ, ຄຳຖອດສຽງ ຫຼືຄຳອະທິບາຍ."
   },
   {
     "id": "tr",

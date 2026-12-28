@@ -6,6 +6,8 @@ import manifest from './languageTargets.json';
 export interface TargetLanguage {
   id:string; nativeName:string; label:string; englishName:string;
   direction:'ltr'|'rtl'; aliases:readonly string[]; prompt:string;
+  /** BCP47 region subtag only for explicitly regional target choices. */
+  region?:string;
 }
 export const TARGET_LANGUAGES:readonly TargetLanguage[]=manifest as TargetLanguage[];
 export const DEFAULT_TARGET_LANGUAGE='zh-Hans';
@@ -29,4 +31,11 @@ export function targetLanguageName(raw:unknown):string {return targetLanguage(ra
 export function sameTargetLanguage(a:unknown,b:unknown):boolean {
   const left=canonicalTargetLanguage(a),right=canonicalTargetLanguage(b);
   return !!left&&!!right&&(left===right||(!isKnownTargetLanguage(left)&&!isKnownTargetLanguage(right)&&left.toLowerCase()===right.toLowerCase()));
+}
+
+/** A language is not a country. Only explicit two-letter country regions
+ * have a flag; generic languages, script variants and macroregions do not. */
+export function targetLanguageFlag(raw:unknown):string|undefined {
+  const region=targetLanguage(raw)?.region;
+  return region&&/^[A-Z]{2}$/.test(region)?String.fromCodePoint(...[...region].map(c=>0x1f1e6+c.charCodeAt(0)-65)):undefined;
 }
