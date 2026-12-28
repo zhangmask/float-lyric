@@ -502,5 +502,7 @@
   "服务拒绝请求，请检查地址、模型及密钥。": "The service rejected the request. Check the endpoint, model and key.",
   "API 密钥": "API Key",
   "空格": "Space",
-  "请输入有效的语言名称（最多 64 个字符）": "Enter a valid language name (up to 64 characters)"
+  "请输入有效的语言名称（最多 64 个字符）": "Enter a valid language name (up to 64 characters)",
+  "返回显示与动效": "Back to display & motion",
+  "返回歌词": "Back to lyrics"
 }

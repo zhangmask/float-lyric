@@ -1,0 +1,48 @@
+/* Native-style second-level language pages. One reading edge, exact row rails,
+   quiet region marks, and a single selected checkmark. */
+.settings-hub .language-entry {
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  width:100%;min-height:44px;padding:8px 0;margin:0;background:transparent;
+  border:0;color:var(--ink);text-align:start;font:500 14px/1.45 var(--room-ui);
+  border-radius:5px;cursor:pointer;
+}
+.settings-hub .language-entry-label {min-width:0;overflow-wrap:anywhere}
+.settings-hub .language-entry-value {
+  min-width:0;max-width:62%;display:flex;align-items:center;gap:9px;
+  color:var(--room-quiet);justify-content:flex-end;text-align:end;
+}
+.settings-hub .language-entry-value bdi {overflow-wrap:anywhere;min-width:0}
+.settings-hub .language-entry-value svg {flex:none}
+.settings-hub .language-entry:hover .language-entry-value {color:var(--room-accent)}
+.settings-hub .language-entry + .row,.settings-hub .language-entry + .field {border-top:1px solid #e6e2d8}
+.settings-hub .language-list {margin:0;min-width:0}
+.settings-hub .language-option {
+  display:grid;grid-template-columns:32px minmax(0,1fr) 22px;gap:12px;align-items:center;
+  width:100%;min-height:46px;padding:7px 5px;
+  border:0;border-bottom:1px solid #e8e4dc;background:transparent;color:var(--ink);
+  text-align:start;font:500 14px/1.45 var(--room-ui);cursor:pointer;
+}
+.settings-hub .language-option:first-child {border-top:0}
+.settings-hub .language-option:last-child {border-bottom:0}
+.settings-hub .language-option:hover {background:#f0ece4;border-radius:6px}
+.settings-hub .language-option[aria-selected=true] {color:var(--ink);font-weight:600}
+.settings-hub .language-native {min-width:0;overflow-wrap:anywhere}
+.settings-hub .language-mark {
+  display:grid;place-items:center;width:28px;height:21px;flex:none;overflow:hidden;border-radius:3px;
+  box-shadow:0 0 0 1px #29251c1b;
+}
+.settings-hub .language-mark img {display:block;width:100%;height:100%;object-fit:cover}
+.settings-hub .language-mark.neutral {
+  color:#77776c;background:#eeebe5;box-shadow:none;
+}
+.settings-hub .language-selection {display:grid;place-items:center;color:var(--room-accent);width:22px;height:22px}
+.settings-hub:dir(rtl) .language-entry-value svg {transform:scaleX(-1)}
+.settings-hub .language-option:focus-visible {outline:2px solid var(--room-accent);outline-offset:-2px;border-radius:6px;z-index:1}
+@media(max-width:440px) {
+ .settings-hub .language-option {gap:10px;min-height:46px;padding-inline:3px}
+ .settings-hub .language-entry {gap:8px}
+ .settings-hub .language-entry-value {max-width:58%}
+}
+@media(any-pointer:coarse) {
+ .settings-hub .language-option,.settings-hub .language-entry {min-height:48px}
+}

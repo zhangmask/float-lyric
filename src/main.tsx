@@ -12,6 +12,7 @@ import './styles/interaction.css';
 import './styles/header.css';
 import './styles/settings-hub.css';
 import './styles/i18n.css';
+import './styles/language-picker.css';
 import { installPressFeedback } from './lib/pressFeedback';
 
 const removePressFeedback = installPressFeedback();

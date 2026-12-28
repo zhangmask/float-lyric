@@ -502,5 +502,7 @@
   "服务拒绝请求，请检查地址、模型及密钥。": "Dienst hat die Anfrage abgelehnt. Schnittstellenadresse, Modell und Schlüssel prüfen.",
   "API 密钥": "API-Schlüssel",
   "空格": "Leertaste",
-  "请输入有效的语言名称（最多 64 个字符）": "Gültigen Sprachnamen eingeben (bis zu 64 Zeichen)"
+  "请输入有效的语言名称（最多 64 个字符）": "Gültigen Sprachnamen eingeben (bis zu 64 Zeichen)",
+  "返回显示与动效": "Zurück zu Anzeige & Effekte",
+  "返回歌词": "Zurück zu Songtexten"
 }
