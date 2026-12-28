@@ -122,7 +122,7 @@ function MainApp() {
   const doc = readState === 'ready' && selectedId && storedDoc?.hash === selectedId ? storedDoc : null;
   const [settingsPage, setSettingsPage] = useState<SettingsPage | null>(null);
   const settingsOpen = settingsPage !== null;
-  const setSettingsOpen = (open: boolean) => setSettingsPage(open ? 'listening' : null);
+  const setSettingsOpen = (open: boolean) => setSettingsPage(open ? 'playback' : null);
   const [libraryOpen, setLibraryOpen] = useState(false);
   const [job, setJob] = useState<JobProgress | null>(null);
   const [toast, setToast] = useState<ToastMessage | null>(null);
@@ -973,7 +973,7 @@ function MainApp() {
             onOpenOverlay={openOverlay}
             onHideOverlay={hideOverlay}
             onUpdateOverlay={updateOverlay}
-            onOpenSettings={(page) => setSettingsPage(page ?? 'listening')}
+            onOpenSettings={(page) => setSettingsPage(page ?? 'playback')}
             onTargetLanguage={targetLang => { void updateSettings({targetLang}); }}
             onDeleteSubtitle={deleteSubtitleAction}
           />
@@ -1050,13 +1050,15 @@ function MainApp() {
 
       {settingsOpen && (
         <Settings
-          initialPage={settingsPage ?? 'listening'}
+          initialPage={settingsPage ?? 'playback'}
           settings={settings}
           onChange={updateSettings}
           onUpdateOverlay={updateOverlay}
           onResetOverlayPosition={resetOverlayPosition}
           overlayOpen={overlayOpenState}
           onToggleOverlay={overlayOpenState?hideOverlay:openOverlay}
+          onBeforeRestore={beforeRestore}
+          onAfterRestore={reloadRestoredSettings}
           onClose={() => setSettingsOpen(false)}
           notify={notify}
         />

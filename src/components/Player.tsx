@@ -161,7 +161,7 @@ export function Player(props: Props) {
                 <Icon name={settings.overlay.locked?'lock':'unlock'} size={18}/>
               </button>}
             </div>
-            <button className="folio-tool toolbar-settings" onClick={()=>props.onOpenSettings('listening')}
+            <button className="folio-tool toolbar-settings" onClick={()=>props.onOpenSettings('playback')}
               title="设置（识别、翻译、悬浮字幕）" aria-label="设置">
               <Icon name="gear" size={18}/>
             </button>
