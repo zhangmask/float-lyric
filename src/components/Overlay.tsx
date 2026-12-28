@@ -225,7 +225,7 @@ function OverlayLyricSurface({settings:ov,line,draggable=false}:{settings:Overla
     const dense=Math.max(line.text.length,line.translation.length)>150;
     const empty=!original&&!translated;
     const drag=draggable?{'data-tauri-drag-region':true}:{};
-    return <div className={`overlay-card size-${ov.fontSize} bg-${bg}`} data-empty={empty} data-dense={dense} data-align={ov.alignment}
+    return <div className={`overlay-card size-${ov.fontSize} bg-${bg}`} data-empty={empty} data-dense={dense} data-align={ov.alignment} data-low-opacity={ov.opacity<.7}
         style={{'--ov-alpha':Math.min(1,Math.max(.3,ov.opacity))} as CSSProperties} {...drag}>
       <div className="ov-body" aria-label="当前歌词" {...drag}>
         {original&&<div className="ov-orig" dir="auto" {...drag}>{line.text}</div>}

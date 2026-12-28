@@ -94,3 +94,5 @@ html.overlay-window,html.overlay-window body,html.overlay-window #root {
   .pref-sheet .pref-nav button svg {display:none}
 }
 @media(hover:none) {.overlay-root .ov-controls {opacity:1;pointer-events:auto;transform:none}}
+
+.overlay-card.bg-card[data-low-opacity=true] :is(.ov-orig,.ov-tr,.ov-empty) {text-shadow:0 1px 3px #000,0 0 1px #000,0 0 6px #000b}

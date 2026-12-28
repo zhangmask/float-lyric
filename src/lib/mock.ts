@@ -407,7 +407,7 @@ export async function invoke(cmd: string, rawArgs?: Record<string, unknown>): Pr
     case 'overlay_update': {
       const next = args.overlay as Partial<OverlaySettings>;
       st.settings.overlay = {...DEFAULT_OVERLAY, ...st.settings.overlay, ...next,
-        x: st.settings.overlay.x, y: st.settings.overlay.y};
+        x: st.settings.overlay?.x??null, y: st.settings.overlay?.y??null};
       save(st);
       return st.settings.overlay;
     }
