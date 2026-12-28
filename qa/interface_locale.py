@@ -43,9 +43,9 @@ def main():
       # Native target language names are intentionally in their own script.
       leak=[x for x in leak if x not in ['简体中文','繁體中文','日本語']]
       if leak:metric['unlocalized']=leak
-     if lang=='ja' and w==1080 and label in [str(i) for i in range(7)]:
+     if lang in ['ja','th'] and w==1080 and label in [str(i) for i in range(7)]:
       nav=pg.locator('.pref-nav button span').filter(has_text=t('数据与隐私'))
-      assert nav.evaluate("e=>{const s=getComputedStyle(e);return e.getBoundingClientRect().height<=parseFloat(s.lineHeight)+1}"),'Japanese privacy label orphan'
+      assert nav.evaluate("e=>{const s=getComputedStyle(e);return e.getBoundingClientRect().height<=parseFloat(s.lineHeight)+1}"),'Localized privacy label orphan'
      if metric['documentOverflow']>0 or metric['contentOverflow']>1 or metric['over'] or metric.get('unlocalized'):issues.append({'locale':lang,'width':w,'page':label,**metric})
      if shot:
       pg.mouse.move(0,0);pg.screenshot(path=str(a.out/f'{lang}-{w}-{label}.png'))
