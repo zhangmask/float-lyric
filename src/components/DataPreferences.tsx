@@ -65,8 +65,8 @@ function DataPrompt({title,message,children,confirmLabel,busy,error,onCancel,onC
   </div>;
 }
 
-export function PrivacyPreferences({settings,onChange,notify,onBeforeRestore}:{
-  settings:Settings;onChange:(patch:Partial<Settings>)=>void;notify:Notify;onBeforeRestore?:()=>Promise<void>
+export function PrivacyPreferences({settings,onChange,notify,onBeforeRestore,onAfterRestore}:{
+  settings:Settings;onChange:(patch:Partial<Settings>)=>void;notify:Notify;onBeforeRestore?:()=>Promise<void>;onAfterRestore?:()=>Promise<void>
 }) {
   const [usage,setUsage]=useState<Usage|null>(null);
   const [usageError,setUsageError]=useState('');
@@ -115,6 +115,7 @@ export function PrivacyPreferences({settings,onChange,notify,onBeforeRestore}:{
       }else if(prompt.kind==='restore'){
         await onBeforeRestore?.();
         const result=await restoreDataBackup(prompt.path,prompt.preview.confirmationToken,restoreSettings);
+        await onAfterRestore?.();
         notify(`已恢复备份 · 跳过 ${result.skipped} 个已有或不适用的条目`);
       }else if(prompt.kind==='folder'){
         await importSongs(prompt.paths);

@@ -29,6 +29,7 @@ interface Props {
   overlayOpen: boolean;
   onToggleOverlay: () => void;
   onBeforeRestore?: () => Promise<void>;
+  onAfterRestore?: () => Promise<void>;
   onClose: () => void;
   notify: Notify;
 }
@@ -397,7 +398,7 @@ function ProviderSection({
   );
 }
 
-export function Settings({ initialPage, settings, onChange, onUpdateOverlay, onResetOverlayPosition, overlayOpen, onToggleOverlay, onBeforeRestore, onClose, notify }: Props) {
+export function Settings({ initialPage, settings, onChange, onUpdateOverlay, onResetOverlayPosition, overlayOpen, onToggleOverlay, onBeforeRestore, onAfterRestore, onClose, notify }: Props) {
   const [page, setPage] = useState<Page>(initialPage === 'asr' || initialPage === 'translate' ? 'api' : initialPage === 'custom-language' ? 'listening' : initialPage);
   const [compact,setCompact] = useState(()=>window.matchMedia('(max-width:620px)').matches);
   const [indexOpen,setIndexOpen] = useState(initialPage==='playback'||initialPage==='listening');
@@ -578,7 +579,7 @@ export function Settings({ initialPage, settings, onChange, onUpdateOverlay, onR
               {service&&page==='api'&&<p>{service==='asr'?'上传音频前逐首确认。':'仅发送歌词文本，保留时间轴。'}</p>}
             </div>
             {page==='playback'&&<PlaybackPreferences settings={settings} onChange={onChange}/>}
-            {page==='privacy'&&<PrivacyPreferences settings={settings} onChange={onChange} notify={notify} onBeforeRestore={onBeforeRestore}/>}
+            {page==='privacy'&&<PrivacyPreferences settings={settings} onChange={onChange} notify={notify} onBeforeRestore={onBeforeRestore} onAfterRestore={onAfterRestore}/>}
             {page==='about'&&<AboutPreferences notify={notify}/>}
           {page === 'api' && <>
           {!service && <div className="service-list">{([
