@@ -5,7 +5,7 @@ The public installer remains v0.1.3. This candidate combines the revised local p
 ## Verified on the candidate
 
 - TypeScript/Vite production build with the existing locked dependency set.
-- 32 Node tests for timeline preservation, playback and export; 7 isolated Rust tests using the real local discovery, storage and subtitle parser implementation.
+- 49 Node tests for timeline preservation, playback, export and target identifiers; 47 isolated native Rust tests (13 discovery/storage/language and 34 provider/data/contract), including all 33 targets against loopback fixture responses. 506 source UI messages have exact coverage and matching interpolation placeholders across 17 translated dictionaries.
 - Production front-end browser fixture: focus layout 1080×720 / 720×500 / 390×700, folio regression, language changes, local-first consent, subtitle timing, short-cue playback, keyboard interactions, service settings and no external browser requests. The Tauri bridge in these tests is synthetic, not a native Windows backend or proof of cloud-service accuracy.
 - Standalone public-site tests: all 36 multilingual static routes, metadata and sitemap, images, no horizontal overflow and language switches at 390 px / 1080 px with JS disabled.
 
