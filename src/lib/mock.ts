@@ -1,3 +1,4 @@
+import { sameTargetLanguage,targetLanguageName } from './languages';
 import type {
   JobProgress,
   KeyStatus,
@@ -283,6 +284,7 @@ export async function runJob(
   }
   await step('save', 100, '已缓存', 220);
   if(recognized&&!canTranslate)doc={...doc,targetLang:'',translator:'',lines:doc.lines.map(l=>({...l,translation:''}))};
+  else if(recognized&&canTranslate)doc={...doc,targetLang:st.settings.targetLang,translator:'本地演示',lines:doc.lines.map((l,i)=>({...l,translation:sameTargetLanguage(st.settings.targetLang,'zh-Hans')?l.translation:`[演示 · ${targetLanguageName(st.settings.targetLang)} · ${i+1}]`}))};
   const updated=load();updated.subs[id]=doc;refreshView(updated);save(updated);
   return {subtitle:doc,warning:recognized&&st.settings.autoTranslate&&!canTranslate&&live.offlineMode?'原文已缓存，离线模式未调用外部翻译。':null};
 }
@@ -379,13 +381,13 @@ export async function invoke(cmd: string, rawArgs?: Record<string, unknown>): Pr
       if(offlineRoute(st.settings,'translate').blocked)throw OFFLINE_MESSAGE;
       const doc = st.subs[args.id];
       if (!doc) throw '这首歌还没有字幕，请先识别或导入字幕';
+      if(!args.replace&&doc.lines.some(l=>l.translation.trim())&&!sameTargetLanguage(doc.targetLang,st.settings.targetLang))throw '已有译文语言与目标语言不同，请确认重新翻译原文';
       await sleep(600);
       // Browser preview only; never present these placeholders as real translations.
       const preview = { ...doc, targetLang: st.settings.targetLang, translator: '本地演示',
         lines: doc.lines.map((line, i) => line.text.trim() && (args.replace || !line.translation.trim())
-          ? { ...line, translation: `[演示 · ${st.settings.targetLang} · ${i + 1}]` } : line) };
-      st.subs[args.id] = preview;
-      refreshView(st); save(st);
+          ? { ...line, translation: `[演示 · ${targetLanguageName(st.settings.targetLang)} · ${i + 1}]` } : line) };
+      const updated=load();updated.subs[args.id]=preview;refreshView(updated);save(updated);
       return { subtitle: preview, warning: null } satisfies PipelineResult;
     }
     case 'api_key_status':

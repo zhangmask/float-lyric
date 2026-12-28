@@ -13,7 +13,7 @@ after(() => rmSync(temp, { recursive: true, force: true }));
 execFileSync(process.execPath, [
   join(root, 'node_modules/typescript/bin/tsc'),
   'src/lib/subtitleTiming.ts', '--target', 'es2022', '--module', 'commonjs',
-  '--skipLibCheck', '--ignoreConfig', '--outDir', temp,
+  '--skipLibCheck', '--resolveJsonModule', '--esModuleInterop', '--ignoreConfig', '--outDir', temp,
 ], { cwd: root, stdio: 'inherit' });
 const { editorRows, editedCueLines, appendEditorRow, cueSelection } = require(join(temp, 'subtitleTiming.js'));
 const source = (type = 'import:srt', offsetMs = 0) => ({

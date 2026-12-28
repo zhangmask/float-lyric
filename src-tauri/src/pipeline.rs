@@ -33,7 +33,7 @@ fn check_current(dir:&std::path::Path,provider:&str,base:&str)->Result<(),String
 
 fn same_translation(a: &Settings, b: &Settings) -> bool {
     a.translate_provider == b.translate_provider && a.translate_model == b.translate_model
-        && a.translate_base_url == b.translate_base_url && a.target_lang == b.target_lang
+        && a.translate_base_url == b.translate_base_url && crate::languages::same_target_language(&a.target_lang,&b.target_lang)
 }
 
 pub async fn run_pipeline(
@@ -183,7 +183,7 @@ pub async fn translate_existing(
     }
     let mut doc = storage::load_subtitle(&dir, &id)
         .ok_or_else(|| "这首歌还没有字幕，请先识别或导入字幕".to_string())?;
-    if !replace && doc.target_lang != settings.target_lang
+    if !replace && !crate::languages::same_target_language(&doc.target_lang,&settings.target_lang)
         && doc.lines.iter().any(|l| !l.translation.trim().is_empty())
     {
         return Err("已有译文语言与目标语言不同，请确认重新翻译原文".into());

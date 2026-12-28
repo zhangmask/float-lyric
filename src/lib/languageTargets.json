@@ -1,0 +1,371 @@
+[
+  {
+    "id": "en",
+    "nativeName": "English",
+    "label": "English",
+    "englishName": "English",
+    "direction": "ltr",
+    "aliases": [
+      "English language",
+      "英语",
+      "英文",
+      "英語"
+    ],
+    "prompt": "Translate the lyrics into natural, idiomatic English. Preserve the meaning, imagery, emotion, voice, and repeated refrains. Use concise lyrics that read naturally rather than forcing rhyme. Return translated text only, not the source, explanations, or glosses. Preserve each numbered line."
+  },
+  {
+    "id": "zh-Hans",
+    "nativeName": "简体中文",
+    "label": "简体中文",
+    "englishName": "Simplified Chinese",
+    "direction": "ltr",
+    "aliases": [
+      "中文",
+      "简体",
+      "简体汉语",
+      "Simplified Chinese",
+      "Chinese (Simplified)",
+      "Chinese",
+      "zh",
+      "zh-CN",
+      "zh-SG",
+      "zh_Hans"
+    ],
+    "prompt": "请将歌词译成自然、准确的简体中文。保留原意、意象、情绪、叙述人称与重复副歌；避免为押韵而改写或增加内容。每个编号保留一条译文，只写译文，不附原文、拼音或解释。"
+  },
+  {
+    "id": "zh-Hant",
+    "nativeName": "繁體中文",
+    "label": "繁體中文",
+    "englishName": "Traditional Chinese",
+    "direction": "ltr",
+    "aliases": [
+      "繁体中文",
+      "繁體",
+      "Traditional Chinese",
+      "Chinese (Traditional)",
+      "zh-TW",
+      "zh-HK",
+      "zh-MO",
+      "zh_Hant"
+    ],
+    "prompt": "請將歌詞譯成自然、準確的繁體中文。保留原意、意象、情緒、敘述人稱與重複副歌；避免為了押韻而改寫或增添內容。每個編號保留一條譯文，只寫譯文，不附原文、拼音或解釋。"
+  },
+  {
+    "id": "ar",
+    "nativeName": "العربية الفصحى",
+    "label": "العربية الفصحى",
+    "englishName": "Modern Standard Arabic",
+    "direction": "rtl",
+    "aliases": [
+      "العربية",
+      "Arabic",
+      "Modern Standard Arabic",
+      "العربية الفصحى المعاصرة",
+      "阿拉伯语",
+      "阿拉伯文"
+    ],
+    "prompt": "ترجم كلمات الأغنية إلى العربية الفصحى المعاصرة بأسلوب طبيعي وواضح. حافظ على المعنى والصور الشعرية والعاطفة وصوت المتكلم واللازمات المتكررة؛ لا تفرض القافية على حساب المعنى. اكتب الترجمة العربية وحدها لكل رقم، بلا النص الأصلي أو كتابة صوتية أو شرح."
+  },
+  {
+    "id": "ar-EG",
+    "nativeName": "العربية المصرية",
+    "label": "العربية المصرية (مصر)",
+    "englishName": "Egyptian Arabic (Egypt)",
+    "direction": "rtl",
+    "aliases": [
+      "Egyptian Arabic",
+      "Masri",
+      "لهجة مصرية",
+      "مصري",
+      "ar_EG",
+      "العربية المصرية"
+    ],
+    "prompt": "ترجم كلمات الأغنية إلى العربية المصرية المحكية بطريقة طبيعية ومفهومة في مصر. حافظ على المعنى والصور الشعرية والإحساس وصوت المتكلم واللازمة المتكررة. استخدم التعبيرات المصرية الشائعة من غير مبالغة في العامية أو القافية، ولا تخلط لهجات أخرى. اكتب الترجمة وحدها لكل رقم، بلا النص الأصلي أو الشرح."
+  },
+  {
+    "id": "ar-LB",
+    "nativeName": "العربية اللبنانية",
+    "label": "العربية الشامية (لبنان)",
+    "englishName": "Lebanese / Levantine Arabic (Lebanon)",
+    "direction": "rtl",
+    "aliases": [
+      "Lebanese Arabic",
+      "Levantine Arabic (Lebanon)",
+      "لبنانية",
+      "العربية اللبنانية",
+      "ar_LB",
+      "العربية الشامية (لبنان)"
+    ],
+    "prompt": "ترجم كلمات الأغنية إلى عربية شامية محكية طبيعية بأسلوب لبناني. حافظ على المعنى والصور والعاطفة وصوت المتكلم واللازمات المتكررة، واستعمل تعابير لبنانية مألوفة من دون تصنّع القافية. لا تدّعِ تمثيل كل اللهجات الشامية ولا تخلط لهجات أخرى. اكتب الترجمة وحدها لكل رقم، بلا النص الأصلي أو الشرح."
+  },
+  {
+    "id": "ar-SA",
+    "nativeName": "العربية السعودية",
+    "label": "العربية (السعودية، محكية)",
+    "englishName": "Saudi regional colloquial Arabic (broad Gulf style)",
+    "direction": "rtl",
+    "aliases": [
+      "Saudi Arabic",
+      "Saudi colloquial Arabic",
+      "Gulf Arabic (Saudi Arabia)",
+      "العربية السعودية",
+      "ar_SA"
+    ],
+    "prompt": "ترجم كلمات الأغنية إلى عربية محكية طبيعية ملائمة لمتحدث سعودي، مع تفضيل التعابير الخليجية الشائعة عندما تناسب السياق. لا تفترض أن مناطق السعودية أو الخليج تتحدث لهجة واحدة. حافظ على المعنى والصور والعاطفة وصوت المتكلم والتكرار، ولا تفرض القافية. اكتب الترجمة وحدها لكل رقم بلا النص الأصلي أو الشرح."
+  },
+  {
+    "id": "ar-MA",
+    "nativeName": "الدارجة المغربية",
+    "label": "الدارجة المغربية (المغرب)",
+    "englishName": "Moroccan Darija (Morocco)",
+    "direction": "rtl",
+    "aliases": [
+      "Moroccan Arabic",
+      "Moroccan Darija",
+      "Darija",
+      "الدارجة المغربية",
+      "ar_MA"
+    ],
+    "prompt": "ترجم كلمات الأغنية للدارجة المغربية بأسلوب طبيعي ومفهوم فالمغرب. حافظ على المعنى والتصاور الشعرية والإحساس وصوت المتكلم واللازمة اللي كتعاود. ما تبدلش المعنى باش تفرض القافية، وما تخلطش لهجات أخرى. كتب غير الترجمة لكل رقم، بلا النص الأصلي وبلا شرح."
+  },
+  {
+    "id": "es",
+    "nativeName": "Español",
+    "label": "Español (general)",
+    "englishName": "Spanish (general)",
+    "direction": "ltr",
+    "aliases": [
+      "Spanish",
+      "西班牙语",
+      "西班牙文",
+      "西语",
+      "Español"
+    ],
+    "prompt": "Traduce la letra a un español natural y de uso general, sin regionalismos innecesarios. Conserva el sentido, las imágenes, la emoción, la voz y los estribillos repetidos. No fuerces la rima ni inventes contenido. Devuelve solo la traducción de cada línea numerada, sin el original ni explicaciones."
+  },
+  {
+    "id": "es-ES",
+    "nativeName": "Español",
+    "label": "Español (España)",
+    "englishName": "Spanish (Spain)",
+    "direction": "ltr",
+    "aliases": [
+      "Spanish (Spain)",
+      "Castilian Spanish",
+      "es_ES"
+    ],
+    "prompt": "Traduce la letra al español de España de forma natural e idiomática. Conserva el sentido, las imágenes, la emoción, la voz y los estribillos repetidos; usa el registro habitual de España cuando encaje. No fuerces rimas ni estereotipos regionales. Devuelve solo la traducción por número, sin el original ni explicaciones."
+  },
+  {
+    "id": "es-419",
+    "nativeName": "Español",
+    "label": "Español (Latinoamérica)",
+    "englishName": "Latin American Spanish (general)",
+    "direction": "ltr",
+    "aliases": [
+      "Latin American Spanish",
+      "Español latinoamericano",
+      "es_419"
+    ],
+    "prompt": "Traduce la letra a un español latinoamericano natural y ampliamente comprensible. Evita regionalismos de un país concreto salvo que el contexto los justifique. Conserva el sentido, las imágenes, la emoción, la voz y los estribillos repetidos. No fuerces la rima. Devuelve solo la traducción por número, sin el original ni explicaciones."
+  },
+  {
+    "id": "pt",
+    "nativeName": "Português",
+    "label": "Português (geral)",
+    "englishName": "Portuguese (general)",
+    "direction": "ltr",
+    "aliases": [
+      "Portuguese",
+      "葡萄牙语",
+      "葡语",
+      "Português"
+    ],
+    "prompt": "Traduza a letra para um português natural e de compreensão geral, sem impor uma variedade regional. Preserve o sentido, as imagens, a emoção, a voz e os refrões repetidos. Não force rimas nem acrescente conteúdo. Devolva apenas a tradução de cada linha numerada, sem o original ou explicações."
+  },
+  {
+    "id": "pt-BR",
+    "nativeName": "Português",
+    "label": "Português (Brasil)",
+    "englishName": "Brazilian Portuguese",
+    "direction": "ltr",
+    "aliases": [
+      "Brazilian Portuguese",
+      "Português brasileiro",
+      "pt_BR"
+    ],
+    "prompt": "Traduza a letra para português brasileiro natural e idiomático. Preserve o sentido, as imagens poéticas, a emoção, a voz e os refrões repetidos; use construções e vocabulário comuns no Brasil. Não force rimas nem acrescente conteúdo. Devolva apenas a tradução de cada linha numerada, sem o original ou explicações."
+  },
+  {
+    "id": "pt-PT",
+    "nativeName": "Português",
+    "label": "Português (Portugal)",
+    "englishName": "European Portuguese (Portugal)",
+    "direction": "ltr",
+    "aliases": [
+      "European Portuguese",
+      "Portuguese (Portugal)",
+      "Português europeu",
+      "pt_PT"
+    ],
+    "prompt": "Traduz a letra para português europeu natural e idiomático. Mantém o sentido, as imagens poéticas, a emoção, a voz e os refrões repetidos; usa construções e vocabulário correntes em Portugal. Não forces rimas nem acrescentes conteúdo. Devolve apenas a tradução de cada linha numerada, sem o original nem explicações."
+  },
+  {
+    "id": "de",
+    "nativeName": "Deutsch",
+    "label": "Deutsch",
+    "englishName": "German",
+    "direction": "ltr",
+    "aliases": [
+      "German",
+      "德语",
+      "德文"
+    ],
+    "prompt": "Übersetze den Liedtext in natürliches, idiomatisches Deutsch. Bewahre Sinn, poetische Bilder, Gefühle, Erzählstimme und wiederkehrende Refrains. Erzwinge keine Reime und erfinde nichts hinzu. Gib zu jeder nummerierten Zeile nur die Übersetzung aus, ohne Originaltext oder Erläuterungen."
+  },
+  {
+    "id": "fr",
+    "nativeName": "Français",
+    "label": "Français",
+    "englishName": "French",
+    "direction": "ltr",
+    "aliases": [
+      "French",
+      "法语",
+      "法文"
+    ],
+    "prompt": "Traduis les paroles dans un français naturel et idiomatique. Préserve le sens, les images poétiques, l’émotion, la voix et les refrains répétés. Ne force pas les rimes et n’ajoute rien. Donne uniquement la traduction de chaque ligne numérotée, sans le texte original ni d’explications."
+  },
+  {
+    "id": "pl",
+    "nativeName": "Polski",
+    "label": "Polski",
+    "englishName": "Polish",
+    "direction": "ltr",
+    "aliases": [
+      "Polish",
+      "波兰语",
+      "波蘭語"
+    ],
+    "prompt": "Przetłumacz tekst piosenki na naturalny, idiomatyczny język polski. Zachowaj sens, obrazy poetyckie, emocje, głos mówiącego i powtarzające się refreny. Nie wymuszaj rymów ani nie dopisuj treści. Podaj tylko tłumaczenie każdego numerowanego wersu, bez oryginału i objaśnień."
+  },
+  {
+    "id": "ru",
+    "nativeName": "Русский",
+    "label": "Русский",
+    "englishName": "Russian",
+    "direction": "ltr",
+    "aliases": [
+      "Russian",
+      "俄语",
+      "俄文"
+    ],
+    "prompt": "Переведи текст песни на естественный современный русский язык. Сохрани смысл, поэтические образы, эмоции, голос рассказчика и повторяющиеся припевы. Не жертвуй смыслом ради рифмы и не добавляй новый текст. Для каждой строки с номером выдай только перевод без оригинала и пояснений."
+  },
+  {
+    "id": "it",
+    "nativeName": "Italiano",
+    "label": "Italiano",
+    "englishName": "Italian",
+    "direction": "ltr",
+    "aliases": [
+      "Italian",
+      "意大利语",
+      "義大利語"
+    ],
+    "prompt": "Traduci il testo della canzone in un italiano naturale e idiomatico. Conserva il significato, le immagini poetiche, l’emozione, la voce e i ritornelli ripetuti. Non forzare le rime né aggiungere contenuti. Restituisci solo la traduzione di ogni verso numerato, senza originale o spiegazioni."
+  },
+  {
+    "id": "ja",
+    "nativeName": "日本語",
+    "label": "日本語",
+    "englishName": "Japanese",
+    "direction": "ltr",
+    "aliases": [
+      "Japanese",
+      "日语",
+      "日文"
+    ],
+    "prompt": "歌詞を自然で読みやすい日本語に訳してください。原意、詩的なイメージ、感情、語り手の視点、繰り返されるサビを保ち、韻のために意味を変えたり内容を加えたりしないでください。番号ごとに訳文だけを返し、原文・読み仮名・解説は付けないでください。"
+  },
+  {
+    "id": "ko",
+    "nativeName": "한국어",
+    "label": "한국어",
+    "englishName": "Korean",
+    "direction": "ltr",
+    "aliases": [
+      "Korean",
+      "韩语",
+      "韓語"
+    ],
+    "prompt": "노랫말을 자연스럽고 정확한 한국어로 번역하세요. 원래 의미, 시적 이미지, 감정, 화자의 관점과 반복되는 후렴을 보존하세요. 억지로 운율을 맞추거나 내용을 추가하지 마세요. 각 번호에 번역문만 쓰고 원문, 발음 표기, 설명은 넣지 마세요."
+  },
+  {
+    "id": "hi",
+    "nativeName": "हिन्दी",
+    "label": "हिन्दी",
+    "englishName": "Hindi",
+    "direction": "ltr",
+    "aliases": [
+      "Hindi",
+      "हिंदी",
+      "印地语",
+      "印地語"
+    ],
+    "prompt": "गीत के बोलों का स्वाभाविक और सही हिन्दी में अनुवाद करें। अर्थ, काव्यात्मक बिंब, भावना, वक्ता का स्वर और दोहराए गए मुखड़े बनाए रखें। तुक के लिए अर्थ न बदलें और नया विवरण न जोड़ें। प्रत्येक क्रमांक के लिए केवल अनुवाद दें, मूल पाठ, लिप्यंतरण या स्पष्टीकरण नहीं।"
+  },
+  {
+    "id": "id",
+    "nativeName": "Bahasa Indonesia",
+    "label": "Bahasa Indonesia",
+    "englishName": "Indonesian",
+    "direction": "ltr",
+    "aliases": [
+      "Indonesian",
+      "Bahasa",
+      "印度尼西亚语",
+      "印尼语",
+      "in"
+    ],
+    "prompt": "Terjemahkan lirik lagu ke dalam bahasa Indonesia yang alami dan idiomatis. Pertahankan makna, citraan puitis, emosi, sudut pandang penutur, dan refrein yang berulang. Jangan memaksakan rima atau menambah isi. Berikan hanya terjemahan setiap baris bernomor, tanpa teks asli atau penjelasan."
+  },
+  {
+    "id": "tr",
+    "nativeName": "Türkçe",
+    "label": "Türkçe",
+    "englishName": "Turkish",
+    "direction": "ltr",
+    "aliases": [
+      "Turkish",
+      "土耳其语"
+    ],
+    "prompt": "Şarkı sözlerini doğal ve akıcı Türkçeye çevir. Anlamı, şiirsel imgeleri, duyguyu, anlatıcının sesini ve tekrarlanan nakaratları koru. Uyak uğruna anlamı değiştirme veya yeni içerik ekleme. Her numaralı satır için yalnızca çeviriyi ver; özgün metin veya açıklama ekleme."
+  },
+  {
+    "id": "fa",
+    "nativeName": "فارسی",
+    "label": "فارسی",
+    "englishName": "Persian",
+    "direction": "rtl",
+    "aliases": [
+      "Persian",
+      "Farsi",
+      "波斯语"
+    ],
+    "prompt": "ترانه را به فارسی روان و طبیعی ترجمه کن. معنا، تصویرهای شاعرانه، احساس، صدای گوینده و بندهای تکرارشونده را حفظ کن. برای قافیه معنا را عوض نکن و مطلب تازه‌ای نیفزا. برای هر شماره فقط ترجمه را بنویس؛ متن اصلی، آوانویسی یا توضیح نده."
+  },
+  {
+    "id": "sw",
+    "nativeName": "Kiswahili",
+    "label": "Kiswahili",
+    "englishName": "Swahili",
+    "direction": "ltr",
+    "aliases": [
+      "Swahili",
+      "斯瓦希里语"
+    ],
+    "prompt": "Tafsiri maneno ya wimbo kwa Kiswahili cha kawaida na cha asili. Hifadhi maana, taswira za kishairi, hisia, sauti ya msemaji na vibwagizo vinavyorudiwa. Usilazimishe vina wala kuongeza maudhui. Toa tafsiri pekee kwa kila mstari wenye nambari, bila maandishi ya awali au maelezo."
+  }
+]

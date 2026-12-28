@@ -37,7 +37,7 @@ impl PortablePreferences {
     }
     fn validate(&self)->Result<(),String>{
         let o=&self.overlay;
-        if self.target_lang.trim().is_empty()||self.target_lang.chars().count()>64
+        if crate::languages::canonical_target_language(&self.target_lang).is_none()
             || !self.playback_volume.is_finite()|| !(0.0..=1.0).contains(&self.playback_volume)
             || !self.playback_rate.is_finite()|| !(0.5..=2.0).contains(&self.playback_rate)
             || !["next","stop"].contains(&self.end_action.as_str())

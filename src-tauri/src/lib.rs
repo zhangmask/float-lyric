@@ -4,6 +4,7 @@ mod keys;
 mod lrc;
 mod meta;
 mod models;
+mod languages;
 mod pipeline;
 mod providers;
 mod storage;

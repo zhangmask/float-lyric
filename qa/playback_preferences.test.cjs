@@ -2,7 +2,7 @@
 const {test,after}=require('node:test'),assert=require('node:assert/strict');
 const {mkdtempSync,rmSync}=require('node:fs'),{tmpdir}=require('node:os'),{join,resolve}=require('node:path'),{execFileSync}=require('node:child_process');
 const root=resolve(__dirname,'..'),tmp=mkdtempSync(join(tmpdir(),'fl-playback-'));after(()=>rmSync(tmp,{recursive:true,force:true}));
-execFileSync(process.execPath,[join(root,'node_modules/typescript/bin/tsc'),'src/lib/playbackMemory.ts','--target','es2022','--module','commonjs','--skipLibCheck','--ignoreConfig','--outDir',tmp],{cwd:root,stdio:'inherit'});
+execFileSync(process.execPath,[join(root,'node_modules/typescript/bin/tsc'),'src/lib/playbackMemory.ts','--target','es2022','--module','commonjs','--skipLibCheck','--resolveJsonModule','--esModuleInterop','--ignoreConfig','--outDir',tmp],{cwd:root,stdio:'inherit'});
 const {PlaybackMemory}=require(join(tmp,'playbackMemory.js')),{validPlayback,normalizeSettings,offlineRoute,isLocalService}=require(join(tmp,'playbackPreferences.js')),
   sleep=ms=>new Promise(r=>setTimeout(r,ms)),a={trackId:'a',positionMs:1237},b={trackId:'b',positionMs:9876};
 test('legacy and corrupted preferences safely normalize',()=>{const s=normalizeSettings({playbackVolume:-1,playbackRate:400,lyricFontSize:'bad',lyricAlignment:'bad',resumePlayback:'false',endAction:'repeat',offlineMode:'yes'});assert.equal(s.playbackVolume,0);assert.equal(s.playbackRate,1);assert.equal(s.lyricFontSize,'m');assert.equal(s.lyricAlignment,'start');assert.equal(s.resumePlayback,true);assert.equal(s.endAction,'next');assert.equal(s.offlineMode,false);});

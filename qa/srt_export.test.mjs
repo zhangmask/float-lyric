@@ -10,16 +10,19 @@ const uri = source => 'data:text/javascript;base64,' + Buffer.from(source).toStr
 const read = name => stripTypeScriptTypes(
   readFileSync(new URL('../src/lib/' + name, import.meta.url), 'utf8'), { mode: 'transform' },
 );
-const types = uri(read('types.ts'));
+const catalog=uri('export default '+readFileSync(new URL('../src/lib/languageTargets.json',import.meta.url),'utf8'));
+const languages=uri(read('languages.ts').replace(/(['"])\.\/languageTargets\.json\1/g,JSON.stringify(catalog)));
+const types = uri(read('types.ts').replace(/(['"])\.\/languages\1/g,JSON.stringify(languages)));
 const providers = uri(read('providers.ts'));
 const format = uri(read('format.ts'));
 const timing = uri(read('subtitleTiming.ts').replace(/(['"])\.\/format\1/g,JSON.stringify(format)));
-const playback = uri(read('playbackPreferences.ts').replace(/(['"])\.\/types\1/g,JSON.stringify(types)));
+const playback = uri(read('playbackPreferences.ts').replace(/(['"])\.\/types\1/g,JSON.stringify(types)).replace(/(['"])\.\/languages\1/g,JSON.stringify(languages)));
 const { invoke } = await import(uri(read('mock.ts')
   .replace(/(['"])\.\/types\1/g, JSON.stringify(types))
   .replace(/(['"])\.\/providers\1/g, JSON.stringify(providers))
   .replace(/(['"])\.\/subtitleTiming\1/g, JSON.stringify(timing))
-  .replace(/(['"])\.\/playbackPreferences\1/g, JSON.stringify(playback))));
+  .replace(/(['"])\.\/playbackPreferences\1/g, JSON.stringify(playback))
+  .replace(/(['"])\.\/languages\1/g, JSON.stringify(languages))));
 const cue = (t, end, text, translation = '') => ({ t, end, text, translation });
 const base = [cue(100,150,'Diagnostic A'), cue(180,450,'Diagnostic B','乙'), cue(800,900,'Diagnostic C')];
 const doc = (offsetMs, source='import:srt', lines=base) => ({

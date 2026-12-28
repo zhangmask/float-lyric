@@ -161,7 +161,7 @@ impl Default for Settings {
             translate_provider: "glm".into(),
             translate_model: "glm-5.3-flash".into(),
             translate_base_url: String::new(),
-            target_lang: "简体中文".into(),
+            target_lang: crate::languages::DEFAULT_TARGET_LANGUAGE.into(),
             use_lrclib: true,
             auto_translate: true,
             motion: "system".into(),
@@ -214,6 +214,7 @@ pub struct JobProgress {
 impl Settings {
     /// Sanitize old or hand-edited persisted preferences without changing service routes.
     pub fn normalize_preferences(&mut self) {
+        self.target_lang=crate::languages::normalize_target_language(&self.target_lang);
         if !self.playback_volume.is_finite() { self.playback_volume=1.0; }
         if !self.playback_rate.is_finite() { self.playback_rate=1.0; }
         self.playback_volume=self.playback_volume.clamp(0.0,1.0);

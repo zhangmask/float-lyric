@@ -1,3 +1,4 @@
+import { normalizeTargetLanguage } from './languages';
 import { DEFAULT_SETTINGS, DEFAULT_OVERLAY, type Settings, type PlaybackState, type Song } from './types';
 
 export const PLAYBACK_RATES = [1, 1.25, 1.5, .75] as const;
@@ -7,6 +8,7 @@ export const normalizeVolume=(v:unknown)=>typeof v==='number'&&Number.isFinite(v
 export const normalizeRate=(v:unknown)=>PLAYBACK_RATES.includes(v as typeof PLAYBACK_RATES[number])?v as number:1;
 export function normalizeSettings(s:Partial<Settings>|null|undefined):Settings {
   return {...DEFAULT_SETTINGS,...s,
+    targetLang:normalizeTargetLanguage(s?.targetLang),
     resumePlayback:typeof s?.resumePlayback==='boolean'?s.resumePlayback:true,
     playbackVolume:normalizeVolume(s?.playbackVolume),playbackRate:normalizeRate(s?.playbackRate),
     endAction:oneOf(s?.endAction,['next','stop'],'next'), lyricFontSize:oneOf(s?.lyricFontSize,['s','m','l','xl'],'m'),

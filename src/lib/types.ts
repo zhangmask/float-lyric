@@ -1,3 +1,5 @@
+import { DEFAULT_TARGET_LANGUAGE, TARGET_LANGUAGES } from './languages';
+
 export interface Song {
   id: string;
   path: string;
@@ -149,28 +151,12 @@ export const DEFAULT_SETTINGS: Settings = {
   translateProvider: 'glm',
   translateModel: 'glm-5.3-flash',
   translateBaseUrl: '',
-  targetLang: '简体中文',
+  targetLang: DEFAULT_TARGET_LANGUAGE,
   useLrclib: true,
   autoTranslate: true,
   motion: 'system',
   overlay: { ...DEFAULT_OVERLAY },
 };
 
-export const TARGET_LANGS = [
-  '简体中文',
-  '繁體中文',
-  'English',
-  '日本語',
-  '한국어',
-  'Español',
-  'Français',
-  'Deutsch',
-  'العربية',
-  'Português',
-  'हिन्दी',
-  'Bahasa Indonesia',
-  'Türkçe',
-  'فارسی',
-  'Kiswahili',
-  'Русский',
-];
+/** Canonical target IDs; use TARGET_LANGUAGES labels for visual pickers. */
+export const TARGET_LANGS = TARGET_LANGUAGES.map(language=>language.id);
