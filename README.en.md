@@ -12,7 +12,7 @@
 
 - **Released:** [v0.1.3 for Windows 10/11 x64](https://github.com/zhangmask/float-lyric/releases/tag/v0.1.3). The asset is `FloatLyric_0.1.3_x64-setup.exe`. It is unsigned; verify the project owner and version. WebView2 Runtime is required. There are no official macOS, Linux or mobile installers.
 - **In v0.1.3:** play local audio, import LRC/SRT, edit text and cue times, view a desktop overlay and export LRC/SRT/TXT. The recognition workflow can look up track metadata on LRCLIB and fall back to your configured recognizer. Check settings before running a cloud job.
-- **In the current source, not the published installer:** the new listening interface, local cache and adjacent same-name LRC/SRT discovery, per-track confirmation before sending audio or text, and Arabic or a custom translation target. [Routing notes](docs/Local-First-Routing.md)
+- **In the current source, not the published installer:** the refined listening toolbar, lyrics-only layout, floating-window settings, local cache and adjacent same-name LRC/SRT discovery, per-track confirmation before sending audio or text, and Arabic or a custom translation target. [Routing notes](docs/Local-First-Routing.md)
 
 **Development service update:** AudioShake song lyric alignment is available with your own account key and provider credits (no bundled trial); the app retains source line timings. Endpoint-bound credential storage requires re-saving keys once after upgrading; a changed endpoint never reuses the old key. Recognition must return timestamps. The legacy OpenAI `whisper-1` supports the current format but is scheduled to retire on February 26, 2027. Local compatible endpoints require a separately installed service and model.
 

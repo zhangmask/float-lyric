@@ -1,6 +1,6 @@
 # Release candidate · 发布前验收
 
-The public installer remains v0.1.3. This candidate combines the revised local player, per-track service consent, focused settings, and a separate Chinese/English discoverability site. It is not a signed installer, a deployment or a tested native Windows release. Mobile installers, bundled translation models, automatic music downloads and sponsored credit services are not included.
+The public installer remains v0.1.3. This candidate combines the revised local player, per-track service consent, focused settings, dedicated floating-window preferences, synchronized lyric motion, refined toolbar, and a separate Chinese/English discoverability site. It is not a signed installer, a deployment or a tested native Windows release. Mobile installers, bundled translation models, automatic music downloads and sponsored credit services are not included.
 
 ## Verified on the candidate
 
@@ -19,4 +19,4 @@ The public installer remains v0.1.3. This candidate combines the revised local p
 4. Build the separate website with the final HTTPS address (`python website/build.py --base-url <verified-url>`). Preview locally and accept the design, then publish just its generated static directory to a configured Pages target, not the working tree. Verify all paths, canonical links, sitemap and origin crawling settings before linking the homepage to the repository and requesting indexing. See [website build notes](../website/README.md).
 5. Broader locale pages and future platform/service work stay outside this candidate until the design and product behavior are approved.
 
-No changes to GitHub, Pages, app-store accounts, service accounts, payments or partner terms were made while preparing this candidate.
+Publishing this source does not publish a new installer or deploy the website. No Pages, app-store, payment or partner settings are changed by the source updates.

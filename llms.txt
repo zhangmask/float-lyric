@@ -10,7 +10,7 @@
 
 ## Development and scope
 
-- The current source, not the v0.1.3 installer, has a redesigned player, local-only cache/sidecar lookup, per-track consent for remote processing, and Arabic/custom target-language choices. No active partner credits or automatic downloads.
+- The current source, not the v0.1.3 installer, has a redesigned player, navigation toolbar and floating-window settings; local-only cache/sidecar lookup, per-track consent for remote processing, and Arabic/custom target-language choices. No active partner credits or automatic downloads.
 - Plain playback or manual local subtitles require no cloud recognition. Cloud recognition can send audio to the selected service; cloud translation can send text. Cloud usage may be billed separately.
 - [API verification](https://github.com/zhangmask/float-lyric/blob/main/docs/API-Verification.md): native AudioShake adapter passed a synthetic fixture; an independently installed local English-to-Chinese model passed. Official DeepSeek Flash German-to-Arabic hosted text translation passed a small original synthetic fixture; other hosted text routes did not pass. No free-tier guarantee. No keys, hosted credits or model weights are bundled. Existing users must save credentials again once when upgrading because keys are scoped to canonical endpoints.
 - [Local transcription server](https://github.com/zhangmask/float-lyric/tree/main/tools/local-asr-server): separately installed, compatible local models and endpoints are needed for offline speech recognition.
