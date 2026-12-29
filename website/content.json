@@ -38,7 +38,7 @@
     "facts": [
       [
         "Which version is available?",
-        "The public installer is v0.1.3 for Windows 10/11 x64. The newer player shown above and the per-track cloud confirmation flow are development changes, not part of that installer. The development source has 18 interface languages and 33 lyric target choices, separate from this website’s 18 locales. These do not guarantee model accuracy or dialect fluency."
+        "The public installer is v0.1.3 for Windows 10/11 x64. The newer player shown above and the per-track cloud confirmation flow are development changes, not part of that installer. The development source has 18 interface languages and 33 lyric target choices, separate from this website’s locales. These do not guarantee model accuracy or dialect fluency."
       ],
       [
         "Does the app come with music or credits?",
@@ -134,7 +134,7 @@
     "facts": [
       [
         "现在能下载哪个版本？",
-        "公开安装包是 Windows 10/11 x64 的 v0.1.3。上图新版播放器以及逐曲确认云处理的流程仍是开发版变更，不在该安装包中。 开发版源码新增 18 种界面语言和 33 个歌词译文目标选项；本站的 18 种页面语言与这两类设置独立。具体译文质量及方言表现取决于所选模型。"
+        "公开安装包是 Windows 10/11 x64 的 v0.1.3。上图新版播放器以及逐曲确认云处理的流程仍是开发版变更，不在该安装包中。 开发版源码新增 18 种界面语言和 33 个歌词译文目标选项；本站的页面语言与这两类设置独立。具体译文质量及方言表现取决于所选模型。"
       ],
       [
         "软件自带音乐、曲库或免费云额度吗？",
@@ -242,7 +242,7 @@
     "facts": [
       [
         "目前可下載什麼？",
-        "正式安裝程式為 Windows 10/11 x64 的 v0.1.3。上圖新版介面與逐首確認上傳的流程屬於開發版，尚未包含於此安裝程式。開發版原始碼提供 18 種介面語言及 33 個歌詞譯文目標選項，與本站的 18 種頁面語言互相獨立。譯文品質及方言表現取決於所選模型。"
+        "正式安裝程式為 Windows 10/11 x64 的 v0.1.3。上圖新版介面與逐首確認上傳的流程屬於開發版，尚未包含於此安裝程式。開發版原始碼提供 18 種介面語言及 33 個歌詞譯文目標選項，與本站的頁面語言互相獨立。譯文品質及方言表現取決於所選模型。"
       ],
       [
         "需要付費或註冊嗎？",
@@ -335,7 +335,7 @@
     "facts": [
       [
         "Welche Version ist verfügbar?",
-        "Das veröffentlichte Installationsprogramm v0.1.3 unterstützt Windows 10/11 x64. Die gezeigte neuere Oberfläche sowie die Bestätigung pro Track vor Cloud-Verarbeitung gehören zum Entwicklungsstand, nicht zu diesem Installer. Der Entwicklungsstand bietet 18 Oberflächensprachen und 33 Zieloptionen für Liedübersetzungen, unabhängig von den 18 Sprachversionen dieser Website. Das garantiert weder Übersetzungsqualität noch Dialektkenntnis des Modells."
+        "Das veröffentlichte Installationsprogramm v0.1.3 unterstützt Windows 10/11 x64. Die gezeigte neuere Oberfläche sowie die Bestätigung pro Track vor Cloud-Verarbeitung gehören zum Entwicklungsstand, nicht zu diesem Installer. Der Entwicklungsstand bietet 18 Oberflächensprachen und 33 Zieloptionen für Liedübersetzungen, unabhängig von den Sprachversionen dieser Website. Das garantiert weder Übersetzungsqualität noch Dialektkenntnis des Modells."
       ],
       [
         "Ist die Software kostenlos?",
@@ -428,7 +428,7 @@
     "facts": [
       [
         "Quelle version télécharger ?",
-        "v0.1.3 est le programme d’installation public pour Windows 10/11 x64. L’interface présentée et la confirmation morceau par morceau avant traitement à distance sont des évolutions du développement. Le code en développement propose 18 langues d’interface et 33 choix de langues cibles pour les paroles, indépendamment des 18 versions linguistiques de ce site. La qualité et la maîtrise des variantes régionales dépendent du modèle."
+        "v0.1.3 est le programme d’installation public pour Windows 10/11 x64. L’interface présentée et la confirmation morceau par morceau avant traitement à distance sont des évolutions du développement. Le code en développement propose 18 langues d’interface et 33 choix de langues cibles pour les paroles, indépendamment des versions linguistiques de ce site. La qualité et la maîtrise des variantes régionales dépendent du modèle."
       ],
       [
         "L’application inclut-elle un catalogue musical ?",
@@ -521,7 +521,7 @@
     "facts": [
       [
         "¿Qué versión puedo instalar?",
-        "La descarga pública es v0.1.3 para Windows 10/11 x64. La nueva pantalla de la imagen y la confirmación por canción antes del tratamiento en la nube pertenecen a la versión en desarrollo. El código en desarrollo ofrece 18 idiomas de interfaz y 33 opciones de destino para las letras, independientes de los 18 idiomas de este sitio. No garantiza la calidad ni el dominio de dialectos por parte del modelo."
+        "La descarga pública es v0.1.3 para Windows 10/11 x64. La nueva pantalla de la imagen y la confirmación por canción antes del tratamiento en la nube pertenecen a la versión en desarrollo. El código en desarrollo ofrece 18 idiomas de interfaz y 33 opciones de destino para las letras, independientes de los idiomas de este sitio. No garantiza la calidad ni el dominio de dialectos por parte del modelo."
       ],
       [
         "¿Incluye música o créditos gratuitos?",
@@ -614,7 +614,7 @@
     "facts": [
       [
         "Qual versão está disponível?",
-        "O instalador público v0.1.3 é para Windows 10/11 x64. A interface acima e a confirmação faixa a faixa antes do processamento remoto são mudanças da versão em desenvolvimento. O código em desenvolvimento oferece 18 idiomas de interface e 33 opções de idioma de destino para as letras, independentes dos 18 idiomas deste site. A qualidade e o domínio de variantes regionais dependem do modelo."
+        "O instalador público v0.1.3 é para Windows 10/11 x64. A interface acima e a confirmação faixa a faixa antes do processamento remoto são mudanças da versão em desenvolvimento. O código em desenvolvimento oferece 18 idiomas de interface e 33 opções de idioma de destino para as letras, independentes dos idiomas deste site. A qualidade e o domínio de variantes regionais dependem do modelo."
       ],
       [
         "O aplicativo é grátis?",
@@ -707,7 +707,7 @@
     "facts": [
       [
         "Którą wersję można pobrać?",
-        "Publiczny instalator v0.1.3 jest przeznaczony dla Windows 10/11 x64. Widoczny nowszy interfejs oraz potwierdzanie wysyłki każdej piosenki są częścią rozwoju, nie tego wydania. Kod w fazie rozwoju oferuje 18 języków interfejsu i 33 opcji języka docelowego tłumaczeń piosenek, niezależnie od 18 wersji językowych tej witryny. Nie gwarantuje to jakości tłumaczeń ani znajomości dialektów przez model."
+        "Publiczny instalator v0.1.3 jest przeznaczony dla Windows 10/11 x64. Widoczny nowszy interfejs oraz potwierdzanie wysyłki każdej piosenki są częścią rozwoju, nie tego wydania. Kod w fazie rozwoju oferuje 18 języków interfejsu i 33 opcji języka docelowego tłumaczeń piosenek, niezależnie od wersji językowych tej witryny. Nie gwarantuje to jakości tłumaczeń ani znajomości dialektów przez model."
       ],
       [
         "Czy aplikacja jest płatna?",
@@ -800,7 +800,7 @@
     "facts": [
       [
         "Какую версию можно скачать?",
-        "Общедоступный установщик v0.1.3 предназначен для Windows 10/11 x64. Интерфейс на изображении и подтверждение отправки каждой песни — изменения разработки, отсутствующие в данном установщике. В разрабатываемом исходном коде доступны 18 языков интерфейса и 33 вариантов языка перевода песен, отдельно от 18 языковых версий сайта. Качество и владение диалектами зависят от модели."
+        "Общедоступный установщик v0.1.3 предназначен для Windows 10/11 x64. Интерфейс на изображении и подтверждение отправки каждой песни — изменения разработки, отсутствующие в данном установщике. В разрабатываемом исходном коде доступны 18 языков интерфейса и 33 вариантов языка перевода песен, отдельно от языковых версий сайта. Качество и владение диалектами зависят от модели."
       ],
       [
         "Программа бесплатная?",
@@ -893,7 +893,7 @@
     "facts": [
       [
         "Quale versione posso installare?",
-        "Il programma di installazione pubblico v0.1.3 funziona su Windows 10/11 x64. L’interfaccia mostrata e la conferma per ogni traccia prima dell’elaborazione remota fanno parte dello sviluppo. Il codice in sviluppo offre 18 lingue dell’interfaccia e 33 opzioni di lingua di destinazione per i testi, indipendenti dalle 18 versioni linguistiche del sito. Qualità e padronanza delle varianti regionali dipendono dal modello."
+        "Il programma di installazione pubblico v0.1.3 funziona su Windows 10/11 x64. L’interfaccia mostrata e la conferma per ogni traccia prima dell’elaborazione remota fanno parte dello sviluppo. Il codice in sviluppo offre 18 lingue dell’interfaccia e 33 opzioni di lingua di destinazione per i testi, indipendenti dalle versioni linguistiche del sito. Qualità e padronanza delle varianti regionali dipendono dal modello."
       ],
       [
         "Il programma è gratuito?",
@@ -986,7 +986,7 @@
     "facts": [
       [
         "ما الإصدار المتاح للتنزيل؟",
-        "برنامج التثبيت المنشور هو v0.1.3 لأجهزة Windows 10/11 x64. الواجهة الأحدث المعروضة وخطوة تأكيد إرسال كل أغنية من خصائص نسخة التطوير وليستا ضمن هذا المثبّت. يوفر الكود قيد التطوير 18 لغة للواجهة و33 خيارًا للغة المستهدفة لترجمة الكلمات، وهي خيارات مستقلة عن لغات الموقع الـ18. لا يضمن ذلك دقة النموذج أو إتقانه للهجات."
+        "برنامج التثبيت المنشور هو v0.1.3 لأجهزة Windows 10/11 x64. الواجهة الأحدث المعروضة وخطوة تأكيد إرسال كل أغنية من خصائص نسخة التطوير وليستا ضمن هذا المثبّت. يوفر الكود قيد التطوير 18 لغة للواجهة و33 خيارًا للغة المستهدفة لترجمة الكلمات، وهي خيارات مستقلة عن لغات الموقع. لا يضمن ذلك دقة النموذج أو إتقانه للهجات."
       ],
       [
         "هل يتضمن التطبيق أغاني أو رصيداً مجانياً؟",
@@ -1079,7 +1079,7 @@
     "facts": [
       [
         "どのバージョンを入手できますか？",
-        "公開インストーラーはWindows 10/11 x64用のv0.1.3です。画像の新しい画面と曲ごとのクラウド送信確認は開発版の変更です。開発版のソースコードには、ウェブサイトの18言語とは別に、18の画面表示言語と33の歌詞翻訳先の選択肢があります。翻訳の品質や方言の再現性はモデルによって異なります。"
+        "公開インストーラーはWindows 10/11 x64用のv0.1.3です。画像の新しい画面と曲ごとのクラウド送信確認は開発版の変更です。開発版のソースコードには、ウェブサイトの言語とは別に、18の画面表示言語と33の歌詞翻訳先の選択肢があります。翻訳の品質や方言の再現性はモデルによって異なります。"
       ],
       [
         "音楽や無料枠は付いていますか？",
@@ -1172,7 +1172,7 @@
     "facts": [
       [
         "현재 어떤 버전을 설치할 수 있나요?",
-        "공개 설치 파일은 Windows 10/11 x64용 v0.1.3입니다. 이미지의 새 인터페이스와 곡별 클라우드 전송 확인 절차는 개발 버전의 변경 사항이며 공개 설치 파일에 포함되지 않았습니다. 개발 소스는 이 웹사이트의 18개 언어와 별도로 18개 인터페이스 언어와 33개 가사 번역 대상 옵션을 제공합니다. 번역 품질과 지역 방언의 자연스러움은 모델에 따라 다릅니다."
+        "공개 설치 파일은 Windows 10/11 x64용 v0.1.3입니다. 이미지의 새 인터페이스와 곡별 클라우드 전송 확인 절차는 개발 버전의 변경 사항이며 공개 설치 파일에 포함되지 않았습니다. 개발 소스는 이 웹사이트의 언어와 별도로 18개 인터페이스 언어와 33개 가사 번역 대상 옵션을 제공합니다. 번역 품질과 지역 방언의 자연스러움은 모델에 따라 다릅니다."
       ],
       [
         "음악이나 무료 이용량이 포함되나요?",
@@ -1263,7 +1263,7 @@
     "facts": [
       [
         "Versi mana yang tersedia?",
-        "Pemasang publik adalah v0.1.3 untuk Windows 10/11 x64. Tampilan pemutar terbaru dan permintaan izin per lagu sebelum mengirim data ke layanan cloud merupakan perubahan pada versi pengembangan, bukan pada pemasang tersebut. Kode sumber pengembangan mendukung 18 bahasa antarmuka dan 33 pilihan bahasa sasaran untuk terjemahan lirik, terpisah dari 18 bahasa situs ini. Kualitas terjemahan dan dialek bergantung pada model yang digunakan."
+        "Pemasang publik adalah v0.1.3 untuk Windows 10/11 x64. Tampilan pemutar terbaru dan permintaan izin per lagu sebelum mengirim data ke layanan cloud merupakan perubahan pada versi pengembangan, bukan pada pemasang tersebut. Kode sumber pengembangan mendukung 18 bahasa antarmuka dan 33 pilihan bahasa sasaran untuk terjemahan lirik, terpisah dari bahasa situs ini. Kualitas terjemahan dan dialek bergantung pada model yang digunakan."
       ],
       [
         "Apakah musik dan kuota API sudah termasuk?",
@@ -1359,7 +1359,7 @@
     "facts": [
       [
         "Có thể tải phiên bản nào?",
-        "Bộ cài công khai là v0.1.3 cho Windows 10/11 x64. Giao diện trình phát mới trong hình và bước xác nhận riêng trước khi gửi từng bài lên dịch vụ đám mây thuộc bản đang phát triển, chưa có trong bộ cài đó. Mã nguồn đang phát triển hỗ trợ 18 ngôn ngữ giao diện và 33 lựa chọn ngôn ngữ đích để dịch lời bài hát, độc lập với 18 ngôn ngữ của trang web. Chất lượng bản dịch và khả năng xử lý phương ngữ phụ thuộc vào mô hình."
+        "Bộ cài công khai là v0.1.3 cho Windows 10/11 x64. Giao diện trình phát mới trong hình và bước xác nhận riêng trước khi gửi từng bài lên dịch vụ đám mây thuộc bản đang phát triển, chưa có trong bộ cài đó. Mã nguồn đang phát triển hỗ trợ 18 ngôn ngữ giao diện và 33 lựa chọn ngôn ngữ đích để dịch lời bài hát, độc lập với ngôn ngữ của trang web. Chất lượng bản dịch và khả năng xử lý phương ngữ phụ thuộc vào mô hình."
       ],
       [
         "Có sẵn nhạc hoặc lượt dùng API miễn phí không?",
@@ -1455,7 +1455,7 @@
     "facts": [
       [
         "ตอนนี้ดาวน์โหลดรุ่นไหนได้บ้าง",
-        "ตัวติดตั้งสาธารณะคือ v0.1.3 สำหรับ Windows 10/11 x64 ภาพตัวเล่นเพลงแบบใหม่และขั้นตอนขออนุญาตก่อนส่งเพลงแต่ละเพลงไปยังบริการคลาวด์เป็นส่วนของรุ่นพัฒนา ยังไม่รวมในตัวติดตั้งดังกล่าว ซอร์สโค้ดรุ่นพัฒนารองรับภาษาของส่วนติดต่อผู้ใช้ 18 ภาษา และมีตัวเลือกภาษาเป้าหมายสำหรับการแปลเนื้อเพลง 33 ตัวเลือก แยกจากภาษาของเว็บไซต์ 18 ภาษา คุณภาพการแปลและความเป็นธรรมชาติของภาษาถิ่นขึ้นอยู่กับโมเดลที่ใช้"
+        "ตัวติดตั้งสาธารณะคือ v0.1.3 สำหรับ Windows 10/11 x64 ภาพตัวเล่นเพลงแบบใหม่และขั้นตอนขออนุญาตก่อนส่งเพลงแต่ละเพลงไปยังบริการคลาวด์เป็นส่วนของรุ่นพัฒนา ยังไม่รวมในตัวติดตั้งดังกล่าว ซอร์สโค้ดรุ่นพัฒนารองรับภาษาของส่วนติดต่อผู้ใช้ 18 ภาษา และมีตัวเลือกภาษาเป้าหมายสำหรับการแปลเนื้อเพลง 33 ตัวเลือก แยกจากภาษาของเว็บไซต์ คุณภาพการแปลและความเป็นธรรมชาติของภาษาถิ่นขึ้นอยู่กับโมเดลที่ใช้"
       ],
       [
         "มีเพลงหรือโควตา API แถมมาไหม",
@@ -1551,7 +1551,7 @@
     "facts": [
       [
         "Apakah versi yang boleh dimuat turun?",
-        "Pemasang awam ialah v0.1.3 untuk Windows 10/11 x64. Rupa pemain baharu dalam gambar dan pengesahan bagi setiap lagu sebelum dihantar ke awan ialah perubahan dalam versi pembangunan, bukan pemasang tersebut. Kod sumber pembangunan menyokong 18 bahasa antara muka dan 33 pilihan bahasa sasaran terjemahan lirik, berasingan daripada 18 bahasa laman ini. Mutu terjemahan dan penguasaan dialek bergantung pada model yang digunakan."
+        "Pemasang awam ialah v0.1.3 untuk Windows 10/11 x64. Rupa pemain baharu dalam gambar dan pengesahan bagi setiap lagu sebelum dihantar ke awan ialah perubahan dalam versi pembangunan, bukan pemasang tersebut. Kod sumber pembangunan menyokong 18 bahasa antara muka dan 33 pilihan bahasa sasaran terjemahan lirik, berasingan daripada bahasa laman ini. Mutu terjemahan dan penguasaan dialek bergantung pada model yang digunakan."
       ],
       [
         "Adakah muzik atau kredit API disertakan?",
@@ -1647,7 +1647,7 @@
     "facts": [
       [
         "Anong version ang puwedeng i-download?",
-        "Ang pampublikong installer ay v0.1.3 para sa Windows 10/11 x64. Ang bagong player na nasa larawan at pagkumpirma bago ipadala ang bawat kanta sa cloud ay pagbabago sa development version, hindi sa installer na iyon. May 18 interface language at 33 pagpipiliang target na wika ng salin ng lyrics sa development source, hiwalay sa 18 wika ng website. Depende sa napiling model ang kalidad ng salin at pagiging natural ng diyalekto."
+        "Ang pampublikong installer ay v0.1.3 para sa Windows 10/11 x64. Ang bagong player na nasa larawan at pagkumpirma bago ipadala ang bawat kanta sa cloud ay pagbabago sa development version, hindi sa installer na iyon. May 18 interface language at 33 pagpipiliang target na wika ng salin ng lyrics sa development source, hiwalay sa mga wika ng website. Depende sa napiling model ang kalidad ng salin at pagiging natural ng diyalekto."
       ],
       [
         "May kasama bang musika o libreng API credits?",

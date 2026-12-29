@@ -1,6 +1,6 @@
 # FloatLyric public listening guides
 
-This directory builds a small public-facing project site; it is **not** the Tauri frontend. There are 36 independent, static HTML pages: an overview and a listening guide in each of 18 website locales. The locale is the language of the public website, not a claim about the language of the shipped app or the provider's model coverage. They work without JavaScript or fonts, trackers, advertisements, third-party requests, or an API key. The only script element contains descriptive JSON-LD, not executable code.
+This directory builds a small public-facing project site; it is **not** the Tauri frontend. There are 42 independent, static HTML pages: an overview and a listening guide in each of 21 website locales. The locale is the language of the public website, not a claim about the language of the shipped app or the provider's model coverage. They work without JavaScript or fonts, trackers, advertisements, third-party requests, or an API key. The only script element contains descriptive JSON-LD, not executable code.
 
 ## Build and preview (does not publish)
 
@@ -14,12 +14,12 @@ python -m http.server 4200 --bind 127.0.0.1 --directory website/dist
 
 Open `http://127.0.0.1:4200/` locally. The URL supplied to the build command is the *proposed* GitHub project Pages address, not a claim that the site is live. Relative navigation and resources also work on a subpath. The base URL only determines production canonical, alternate-language, social-image and sitemap URLs. Use the actual final HTTPS URL if a custom domain or different repository owner is chosen.
 
-Edit the real content in `content.json`, not in generated HTML. Review the Chinese and English README, the short root `llms.txt`, release links, screenshot caption, visible install version and version in JSON-LD whenever a build ships. Keep unreleased behavior clearly labeled. Do not promote API partnerships, free quotas, accuracy rates or platform installers without verified evidence.
+Edit the real content in `content.json` and `locales/*.json`, plus reader-specific scenarios in `listening-examples.json`, not in generated HTML. Review the Chinese and English README, the short root `llms.txt`, release links, screenshot caption, visible install version and version in JSON-LD whenever a build ships. Keep unreleased behavior clearly labeled. Do not promote API partnerships, free quotas, accuracy rates or platform installers without verified evidence.
 
 ## What to deploy, when the maintainer is ready
 
 1. Review all generated public text and images, then build with the confirmed production base URL. Publish **only the contents of `website/dist/`** as a static artifact, never the whole working tree, private notes, or an installer. GitHub Pages can [deploy a custom static artifact](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages). No deployment workflow or publication is enabled by these changes.
-2. Once live, check all 36 pages, the release button, `/float-lyric/sitemap.xml` under the chosen base and reciprocal language switches. Check the final URLs return 200 and HTML can be read without JavaScript. Only then set the repository's About → Website to the verified homepage and link to the live pages from the READMEs. The repository already has relevant topics; no extra keyword list is needed.
+2. Once live, check all 42 pages, the release button, `/float-lyric/sitemap.xml` under the chosen base and reciprocal language switches. Check the final URLs return 200 and HTML can be read without JavaScript. Only then set the repository's About → Website to the verified homepage and link to the live pages from the READMEs. The repository already has relevant topics; no extra keyword list is needed.
 3. A project-site `robots.txt` at `/float-lyric/robots.txt` **does not control the origin**. Check the actual hostname's `/robots.txt` and hosting/CDN policy for desired access; coordinate with the hostname owner before making an origin-wide change. Search access and model-training preferences are separate. Nothing in this repository changes them.
 4. Verify ownership before submitting the sitemap to Google Search Console and/or Bing Webmaster Tools. Inspect one page from each language after publication. Evaluate index coverage, branded and use-case queries, click-through and subsequent release asset downloads over a meaningful period. Downloads do not equal unique users, installs or MAU. Do not add cross-site user tracking to attribute conversions.
 5. Do not promise search rankings, rich results or inclusion in generated answers. Query-locale variants, a concrete timestamp guide and versioned public evidence are the work; `llms.txt` is an optional summary, not a ranking signal or search protocol.
@@ -48,6 +48,11 @@ All pages provide real localized answers, a workflow and practical FAQs rather t
 | ไทย | /th/ | ทำอย่างไรให้เนื้อเพลงกับคำแปลไทยขึ้นพร้อมกับเพลงในคอม Windows? |
 | Bahasa Melayu | /ms/ | Macam mana nak baca maksud lirik lagu dalam Bahasa Melayu sambil dengar muzik di komputer? |
 | Filipino | /fil/ | Paano makita ang lyrics ng K-pop at salin sa Filipino na sabay sa kanta sa Windows? |
+| ភាសាខ្មែរ | /km/ | បើមានសេចក្ដីប្រែជាអង់គ្លេសរួចហើយ តើអាចរក្សាពេលដើមពេលបកប្រែជាខ្មែរបានទេ? |
+| ພາສາລາວ | /lo/ | ມີຄຳແປໄທແລ້ວ ຈະເຮັດສະບັບລາວໂດຍບໍ່ຈັບເວລາໃໝ່ໄດ້ບໍ? |
+| မြန်မာဘာသာ | /my/ | အသံထွက်စာသားပဲ ရှိရင် မြန်မာပြန်ကို ဘယ်လိုချိန်မလဲ။ |
+
+The Khmer, Lao and Burmese pages are reading languages here and supported target choices in the **development** source. None is an application-interface locale. Never infer Windows v0.1.3 menu translations or model fluency from these pages. All three include locally written timing, script and translation examples. Ten guides link from their localized homepage directly to a practical, answerable question at `#listening-example`: these three plus Thai, Vietnamese, Indonesian, Malay, Filipino, Polish and Arabic. The Arabic page compares text styles in one useful article rather than multiplying near-duplicate dialect pages. The local-language copy has structural and script/render checks, not a native-speaker or model accuracy certification.
 
 Every locale also has a `guide/` child page. Arabic is written in Modern Standard Arabic and laid out from right to left; its FAQ discusses target dialects without claiming separate dialect websites or reliable dialect translation. Spanish uses broadly understandable language rather than duplicated country pages; Brazilian Portuguese is explicit, not presented as reviewed European Portuguese. Additional locale variants should be added only with meaningful native-language editorial review and maintenance. Indonesian and Malaysian Malay are separately authored, not one shared page with the country name replaced. Filipino uses familiar everyday technical terms. Thai uses native word wrapping and system Thai fonts, without web font requests. No country-specific install, quota, pricing or provider claims are inferred from these locales.
 
@@ -63,4 +68,4 @@ Optional browser regression (requires Playwright for Python and a Chromium execu
 ```sh
 python website/browser_smoke.py --chromium /path/to/chromium
 ```
-This loads the generated pages on a loopback-only server under a project subpath, with JavaScript disabled, and checks all 36 URLs, both language directions, responsive language-pickers, images and viewport widths at 390 px and 1080 px. No production or external services are contacted.
+This loads the generated pages on a loopback-only server under a project subpath, with JavaScript disabled, and checks all 42 URLs, both language directions, responsive language-pickers, images and viewport widths at 390 px and 1080 px. No production or external services are contacted.

@@ -1,6 +1,8 @@
 # 浮词 FloatLyric · Windows 本地音乐播放器与双语悬浮歌词
 
-[English](README.en.md) · [下载 Windows 正式版](https://github.com/zhangmask/float-lyric/releases/tag/v0.1.3) · [版本记录](CHANGELOG.md) · [MIT](LICENSE)
+**简体中文** · [繁體中文](docs/readme/README.zh-Hant.md) · [English](README.en.md) · [日本語](docs/readme/README.ja.md) · [한국어](docs/readme/README.ko.md) · [Tiếng Việt](docs/readme/README.vi.md) · [ไทย](docs/readme/README.th.md) · [Bahasa Indonesia](docs/readme/README.id.md) · [Bahasa Melayu](docs/readme/README.ms.md) · [Filipino](docs/readme/README.fil.md) · [မြန်မာ](docs/readme/README.my.md) · [ខ្មែរ](docs/readme/README.km.md) · [ລາວ](docs/readme/README.lo.md) · [Deutsch](docs/readme/README.de.md) · [Español](docs/readme/README.es.md) · [Français](docs/readme/README.fr.md) · [Italiano](docs/readme/README.it.md) · [Polski](docs/readme/README.pl.md) · [Português](docs/readme/README.pt.md) · [Русский](docs/readme/README.ru.md) · [العربية](docs/readme/README.ar.md)
+
+[下载 Windows 正式版](https://github.com/zhangmask/float-lyric/releases/tag/v0.1.3) · [版本记录](CHANGELOG.md) · [MIT](LICENSE)
 
 听外语歌曲时，不一定需要一套新的音乐服务。**浮词播放你已有的本地录音，把原文和译文按时间显示在播放器或桌面悬浮窗里。** 有 LRC 或 SRT 就导入；需要文字翻译或音频识别时，再选择自己的服务。
 
@@ -25,7 +27,7 @@
 
 **开发版设置：** 播放位置恢复（保持暂停）、歌词显示、悬浮窗、动效及服务连接分区；离线模式可阻止外部识别与翻译请求。数据与隐私支持本机曲库文件夹导入、字幕导出、脱敏诊断和备份。备份仅含曲库索引、歌词和可移植设置，不含音频或 API Key；恢复保留现有数据，不自动打开备份中的路径。
 
-**开发版多语言：** 界面、歌词译文和网站语言独立设置。开发版界面支持 18 种语言（简/繁中、英、阿拉伯语 RTL、西、葡、德、波、俄、意、法、日、韩、印尼语、越南语、泰语、马来语、菲律宾语）；歌词译文有 33 个标准目标选项及自定义语言，包括阿拉伯语、西班牙语和葡萄牙语的地区变体。官网源站提供 18 种页面语言（36 个静态页面），尚未部署。设置内两处独立语言列表按规范英语名称 A–Z 排序，阿拉伯语地区变体集中在末尾；以原语名称、地区或代表性旗帜、选中状态呈现，并支持本机语言名称和代码搜索。搜索内容不发送给任何服务。切换界面或译文目标不自动改写歌词、上传或收费；译文及方言质量取决于模型。[界面语言](docs/Interface-Languages.md) · [歌词译文目标](docs/Translation-Languages.md)
+**开发版多语言：** 界面、歌词译文和网站语言独立设置。开发版界面支持 18 种语言（简/繁中、英、阿拉伯语 RTL、西、葡、德、波、俄、意、法、日、韩、印尼语、越南语、泰语、马来语、菲律宾语）；歌词译文有 33 个标准目标选项及自定义语言，包括阿拉伯语、西班牙语和葡萄牙语的地区变体。网站有独立的 21 种语言、42 个静态页面的源文件；请勿将源码和已上线的网站混为一谈。设置内两处独立语言列表按规范英语名称 A–Z 排序，阿拉伯语地区变体集中在末尾；以原语名称、地区或代表性旗帜、选中状态呈现，并支持本机语言名称和代码搜索。搜索内容不发送给任何服务。切换界面或译文目标不自动改写歌词、上传或收费；译文及方言质量取决于模型。[界面语言](docs/Interface-Languages.md) · [歌词译文目标](docs/Translation-Languages.md)
 
 ## 我的第一首歌
 

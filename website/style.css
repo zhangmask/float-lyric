@@ -25,3 +25,16 @@ h1,h2,h3,p,li,dd,dt{overflow-wrap:anywhere}
 :lang(th) .kicker{letter-spacing:normal}
 :lang(th) h1{font-size:clamp(2.2rem,6.6vw,5rem)}
 .language-grid{max-height:min(65vh,25rem);overflow:auto;overscroll-behavior:contain}
+
+/* Keep above/below marks and stacked consonants intact using locally installed fonts. */
+html:lang(km){--script-font:"Noto Sans Khmer","Khmer UI","Leelawadee UI",sans-serif}
+html:lang(lo){--script-font:"Noto Sans Lao","Lao UI","Leelawadee UI",sans-serif}
+html:lang(my){--script-font:"Noto Sans Myanmar","Myanmar Text","Padauk",sans-serif}
+:is(html:lang(km),html:lang(my),html:lang(lo)) body{font-family:var(--script-font);line-height:1.9}
+:is(html:lang(km),html:lang(my),html:lang(lo)) :is(h1,h2,h3,.kicker){
+ font-family:var(--script-font);line-height:1.55;letter-spacing:normal;text-wrap:wrap;overflow-wrap:break-word
+}
+:is(html:lang(km),html:lang(my),html:lang(lo)) h1{font-size:clamp(2.15rem,5.8vw,4.4rem)}
+:is(html:lang(km),html:lang(my),html:lang(lo)) h2{font-size:clamp(1.4rem,3.2vw,2rem)}
+.example-link{max-width:73ch;margin-block:0 2rem}
+.listening-example{scroll-margin-block-start:1.5rem}

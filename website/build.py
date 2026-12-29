@@ -11,6 +11,16 @@ ROOT = HERE.parent
 REPO = "https://github.com/zhangmask/float-lyric"
 RELEASE = REPO + "/releases/tag/v0.1.3"
 DATA = json.loads((HERE / "content.json").read_text(encoding="utf-8"))
+# Site languages describe the actual text here, not available app menus or model coverage.
+for locale_file in sorted((HERE / "locales").glob("*.json")):
+    locale = json.loads(locale_file.read_text(encoding="utf-8"))
+    code = locale["lang"]
+    if code in DATA or locale_file.stem != code:
+        raise ValueError(f"Duplicate or mismatched locale: {locale_file}")
+    DATA[code] = locale
+EXAMPLES = json.loads((HERE / "listening-examples.json").read_text(encoding="utf-8"))
+if not set(EXAMPLES) <= set(DATA):
+    raise ValueError("Every listening example needs a localized page")
 ROUTES = {lang: (d["route"], d["route"] + "guide/") for lang, d in DATA.items()}
 
 
@@ -53,11 +63,17 @@ def build(out, base):
             hero = f'''<div class="hero"><p class="kicker">{h(d['guideKicker' if typ else 'eyebrow'])}</p><h1>{heading}</h1><p class="lead">{h(d['guideLead' if typ else 'lead'])}</p>'''
             if typ:
                 body = hero + "</div>" + "".join(f'<section class="chapter"><span aria-hidden="true">{h(n)}</span><div><h2>{h(t)}</h2><p>{h(p)}</p></div></section>' for n,t,p in d["sections"])
+                if lang in EXAMPLES:
+                    question, answer = EXAMPLES[lang]
+                    body += f'<section class="chapter listening-example" id="listening-example"><span aria-hidden="true">05</span><div><h2>{h(question)}</h2><p>{h(answer)}</p></div></section>'
                 body += f'<p class="refs"><a href="{home}">{h(d["back"])}</a><a href="{REPO}/issues">{h(d["help"])}</a></p>'
             else:
                 body = hero + f'''<div class="actions"><a class="primary" href="{RELEASE}">{h(d['primary'])}</a><a href="{guide}">{h(d['secondary'])}</a></div><p class="note">{h(d['installnote'])}</p></div>
 <figure><img src="{rel('assets/player.png')}" alt="{h(d['alt'])}" width="1080" height="720"><figcaption>{h(d['cap'])}</figcaption></figure>
 <section><h2>{h(d['stepsTitle'])}</h2><ol class="steps">''' + "".join(f"<li><h3>{h(t)}</h3><p>{h(p)}</p></li>" for t,p in d["steps"]) + f'</ol><a href="{guide}">{h(d["readGuide"])}</a></section>'
+                if lang in EXAMPLES:
+                    question, _ = EXAMPLES[lang]
+                    body += f'<p class="example-link"><a href="{guide}#listening-example">{h(question)}</a></p>'
                 body += f'<section><h2>{h(d["factsTitle"])}</h2><dl>' + "".join(f'<dt>{h(q)}</dt><dd>{h(ans)}</dd>' for q,ans in d["facts"]) + '</dl></section>'
             footer = f'''</main><footer><span>FloatLyric · <a href="{REPO}/blob/main/LICENSE">{h(d['license'])}</a></span><a href="{REPO}">{h(d['source'])}</a><a href="{RELEASE}">{h(d['proof'])}</a></footer></body></html>'''
             dest = out/route/"index.html"

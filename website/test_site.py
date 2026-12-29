@@ -5,7 +5,7 @@ from urllib.parse import urljoin, urlsplit
 from xml.etree import ElementTree
 
 sys.dont_write_bytecode = True
-from build import build, ROUTES, RELEASE, DATA
+from build import build, ROUTES, RELEASE, DATA, EXAMPLES
 
 
 class Page(HTMLParser):
@@ -87,7 +87,7 @@ class SiteTest(unittest.TestCase):
             self.assertTrue((root/"llms.txt").is_file())
 
     def test_localized_content_is_full_and_unique(self):
-        self.assertEqual(len(ROUTES),18)
+        self.assertEqual(len(ROUTES),21)
         self.assertEqual(len({r for pair in ROUTES.values() for r in pair}),2*len(DATA))
         for k in ["title","description","lead","guideTitle","guideDesc","guideLead"]:
             self.assertEqual(len({d[k] for d in DATA.values()}),len(DATA),k)
@@ -96,6 +96,34 @@ class SiteTest(unittest.TestCase):
             self.assertGreaterEqual(sum(len(q)+len(a) for q,a in d["facts"]),300,lang)
             for field in ["lead","guideLead","cap","alt","languageLabel","nativeName"]:
                 self.assertTrue(d[field].strip(),(lang,field))
+
+    def test_niche_questions_reachable_and_genuine_locales(self):
+        expected = {"km", "my", "lo", "ar", "fil", "id", "ms", "pl", "th", "vi"}
+        self.assertEqual(set(EXAMPLES), expected)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            build(root, "https://example.test/p/")
+            for lang in expected:
+                home, guide = ROUTES[lang]
+                question, answer = EXAMPLES[lang]
+                intro = (root/home/"index.html").read_text()
+                article = (root/guide/"index.html").read_text()
+                self.assertIn('href="guide/#listening-example"', intro)
+                self.assertEqual(article.count('id="listening-example"'), 1)
+                for text in [question, answer]:
+                    self.assertIn(text, article)
+                self.assertIn(question, intro)
+                self.assertNotIn('<script src=', article)
+        for lang, lo, hi in [("km",0x1780,0x17ff),("lo",0xe80,0xeff),("my",0x1000,0x109f)]:
+            d = DATA[lang]
+            for k in ["title","description","headline","guideH1","guideLead","primary","guide","guideDesc"]:
+                self.assertTrue(any(lo <= ord(ch) <= hi for ch in d[k]), (lang,k))
+            for record in d["facts"]+d["steps"]+d["sections"]:
+                self.assertGreater(sum(lo <= ord(ch) <= hi for ch in record[-1]), 10)
+            self.assertIn("v0.1.3", d["facts"][0][1])
+        # A dialect choice is not a separate UI or guaranteed model fluency.
+        for token in ["الفصحى","للمصرية","لبنانية","السعودية","المغربية"]:
+            self.assertIn(token, EXAMPLES["ar"][1])
 
     def test_reject_bad_production_urls(self):
         for u in ["file:///tmp/", "http://example.org/", "https://user@host.example/", "https://x.test/?a=1"]:
