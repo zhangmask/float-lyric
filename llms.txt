@@ -1,0 +1,44 @@
+# FloatLyric (浮词)
+
+> An MIT-licensed Windows desktop player for local recordings with timed bilingual lyrics, a floating subtitle overlay and optional bring-your-own-provider transcription or text translation. FloatLyric does not supply music or bundled cloud credits.
+
+## Released software
+
+- [Windows v0.1.3 installer and release notes](https://github.com/zhangmask/float-lyric/releases/tag/v0.1.3): Windows 10/11 x64. Playback, LRC/SRT import, editing, floating lyrics, LRC/SRT/TXT export. The released lookup path can use LRCLIB track metadata and then the configured recognizer.
+- [All releases](https://github.com/zhangmask/float-lyric/releases): use actual release notes and assets as the source of truth for downloads, not a development screenshot.
+- [Repository and current branch documentation](https://github.com/zhangmask/float-lyric): check the branch and release label before attributing a capability to an installer.
+
+## Development and scope
+
+- The current source, not the v0.1.3 installer, has a redesigned player, navigation toolbar and floating-window settings; local-only cache/sidecar lookup, per-track consent for remote processing, and 33 lyric target choices (including regional Arabic, Spanish, Portuguese) and custom language names. No active partner credits or automatic downloads.
+- The development source includes 18 independent UI locales (including Arabic RTL and five Southeast Asian localizations) and a separate 21-locale website source (42 static pages, including Khmer, Lao and Burmese guides; these three are lyric targets, not interface languages). These are not localized v0.1.3 installers, provider coverage claims, or deployed Pages content. See [interface languages](https://github.com/zhangmask/float-lyric/blob/main/docs/Interface-Languages.md) and [translation targets](https://github.com/zhangmask/float-lyric/blob/main/docs/Translation-Languages.md). Model quality and dialect fluency vary.
+- Plain playback or manual local subtitles require no cloud recognition. Cloud recognition can send audio to the selected service; cloud translation can send text. Cloud usage may be billed separately.
+- [API verification](https://github.com/zhangmask/float-lyric/blob/main/docs/API-Verification.md): native AudioShake adapter passed a synthetic fixture; an independently installed local English-to-Chinese model passed. Official DeepSeek Flash German-to-Arabic hosted text translation passed a small original synthetic fixture; other hosted text routes did not pass. No free-tier guarantee. No keys, hosted credits or model weights are bundled. Existing users must save credentials again once when upgrading because keys are scoped to canonical endpoints.
+- [Local transcription server](https://github.com/zhangmask/float-lyric/tree/main/tools/local-asr-server): separately installed, compatible local models and endpoints are needed for offline speech recognition.
+- [Software license](https://github.com/zhangmask/float-lyric/blob/main/LICENSE): MIT; no third-party recording or lyric rights are conferred.
+
+This optional reading aid is not an indexing protocol. Consult visible, versioned release notes for the shipped product.
+
+## Localized listening guides
+
+- [English: Overview](https://zhangmask.github.io/float-lyric/) · [Listening guide](https://zhangmask.github.io/float-lyric/guide/)
+- [简体中文: 播放器](https://zhangmask.github.io/float-lyric/zh/) · [听歌指南](https://zhangmask.github.io/float-lyric/zh/guide/)
+- [繁體中文: 浮詞 FloatLyric](https://zhangmask.github.io/float-lyric/zh-hant/) · [聽歌指南](https://zhangmask.github.io/float-lyric/zh-hant/guide/)
+- [Deutsch: FloatLyric](https://zhangmask.github.io/float-lyric/de/) · [Anleitung](https://zhangmask.github.io/float-lyric/de/guide/)
+- [Français: FloatLyric](https://zhangmask.github.io/float-lyric/fr/) · [Guide d’écoute](https://zhangmask.github.io/float-lyric/fr/guide/)
+- [Español: FloatLyric](https://zhangmask.github.io/float-lyric/es/) · [Guía de escucha](https://zhangmask.github.io/float-lyric/es/guide/)
+- [Português (Brasil): FloatLyric](https://zhangmask.github.io/float-lyric/pt-br/) · [Guia de escuta](https://zhangmask.github.io/float-lyric/pt-br/guide/)
+- [Polski: FloatLyric](https://zhangmask.github.io/float-lyric/pl/) · [Poradnik](https://zhangmask.github.io/float-lyric/pl/guide/)
+- [Русский: FloatLyric](https://zhangmask.github.io/float-lyric/ru/) · [Руководство](https://zhangmask.github.io/float-lyric/ru/guide/)
+- [Italiano: FloatLyric](https://zhangmask.github.io/float-lyric/it/) · [Guida all’ascolto](https://zhangmask.github.io/float-lyric/it/guide/)
+- [العربية: FloatLyric](https://zhangmask.github.io/float-lyric/ar/) · [دليل الاستماع](https://zhangmask.github.io/float-lyric/ar/guide/)
+- [日本語: FloatLyric](https://zhangmask.github.io/float-lyric/ja/) · [聴き方ガイド](https://zhangmask.github.io/float-lyric/ja/guide/)
+- [한국어: FloatLyric](https://zhangmask.github.io/float-lyric/ko/) · [감상 가이드](https://zhangmask.github.io/float-lyric/ko/guide/)
+- [Bahasa Indonesia: Gambaran umum](https://zhangmask.github.io/float-lyric/id/) · [Panduan](https://zhangmask.github.io/float-lyric/id/guide/)
+- [Tiếng Việt: Tổng quan](https://zhangmask.github.io/float-lyric/vi/) · [Hướng dẫn](https://zhangmask.github.io/float-lyric/vi/guide/)
+- [ไทย: ภาพรวม](https://zhangmask.github.io/float-lyric/th/) · [วิธีใช้](https://zhangmask.github.io/float-lyric/th/guide/)
+- [Bahasa Melayu: Gambaran keseluruhan](https://zhangmask.github.io/float-lyric/ms/) · [Panduan](https://zhangmask.github.io/float-lyric/ms/guide/)
+- [Filipino: Pangkalahatang-ideya](https://zhangmask.github.io/float-lyric/fil/) · [Gabay](https://zhangmask.github.io/float-lyric/fil/guide/)
+- [ភាសាខ្មែរ: ទំព័រដើម](https://zhangmask.github.io/float-lyric/km/) · [របៀបប្រើ](https://zhangmask.github.io/float-lyric/km/guide/)
+- [ພາສາລາວ: ໜ້າຫຼັກ](https://zhangmask.github.io/float-lyric/lo/) · [ຄູ່ມື](https://zhangmask.github.io/float-lyric/lo/guide/)
+- [မြန်မာဘာသာ: ပင်မစာမျက်နှာ](https://zhangmask.github.io/float-lyric/my/) · [အသုံးပြုနည်း](https://zhangmask.github.io/float-lyric/my/guide/)
