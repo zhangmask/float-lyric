@@ -5,7 +5,7 @@ from urllib.parse import urljoin, urlsplit
 from xml.etree import ElementTree
 
 sys.dont_write_bytecode = True
-from build import build, ROUTES, RELEASE, DATA, EXAMPLES
+from build import build, ROUTES, RELEASE, DATA, EXAMPLES, PRODUCTION_BASE, ANALYTICS_BEACON, ANALYTICS_NOTICE
 
 
 class Page(HTMLParser):
@@ -125,6 +125,25 @@ class SiteTest(unittest.TestCase):
         for token in ["الفصحى","للمصرية","لبنانية","السعودية","المغربية"]:
             self.assertIn(token, EXAMPLES["ar"][1])
 
+    def test_production_analytics_scope(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            prod, other = Path(tmp)/"prod", Path(tmp)/"other"
+            build(prod, PRODUCTION_BASE)
+            build(other, "https://zhangmask.github.io/other-project/")
+            for pair in ROUTES.values():
+                for route in pair:
+                    path = route + "index.html"
+                    html = (prod/path).read_text(encoding="utf-8")
+                    self.assertEqual(html.count(ANALYTICS_BEACON), 1)
+                    self.assertEqual(html.count(ANALYTICS_NOTICE), 1)
+                    self.assertIn(ANALYTICS_BEACON + "</body>", html)
+                    page = Page(); page.feed(html)
+                    self.assertEqual(len(page.tagged("script")), 2)
+                    script = page.tagged("script")[1]
+                    self.assertEqual(script["src"], "https://static.cloudflareinsights.com/beacon.min.js")
+                    self.assertEqual(script["type"], "module")
+                    self.assertRegex(json.loads(script["data-cf-beacon"])["token"], r"^[0-9a-f]{32}$")
+                    self.assertNotIn("cloudflareinsights.com", (other/path).read_text(encoding="utf-8"))
     def test_reject_bad_production_urls(self):
         for u in ["file:///tmp/", "http://example.org/", "https://user@host.example/", "https://x.test/?a=1"]:
             with self.assertRaises(ValueError):

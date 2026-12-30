@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a standalone, no-JS public site. No publishing or network calls."""
+"""Build a static public site with optional production analytics. No publishing or network calls."""
 import argparse, json, posixpath, shutil
 from html import escape as h
 from pathlib import Path
@@ -10,6 +10,10 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 REPO = "https://github.com/zhangmask/float-lyric"
 RELEASE = REPO + "/releases/tag/v0.1.3"
+PRODUCTION_BASE = "https://zhangmask.github.io/float-lyric/"
+# Public site token, not a credential. Never use it for unrelated projects.
+ANALYTICS_BEACON = """<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f6c4373894eb407f8785e400472a11e8"}'></script><!-- End Cloudflare Web Analytics -->"""
+ANALYTICS_NOTICE = '<a href="https://developers.cloudflare.com/web-analytics/about/" lang="en" dir="ltr">Cloudflare Web Analytics</a>'
 DATA = json.loads((HERE / "content.json").read_text(encoding="utf-8"))
 # Site languages describe the actual text here, not available app menus or model coverage.
 for locale_file in sorted((HERE / "locales").glob("*.json")):
@@ -29,6 +33,8 @@ def build(out, base):
     if u.scheme != "https" or not u.hostname or u.username or u.password or u.query or u.fragment:
         raise ValueError("Use the final HTTPS site URL, without credentials, query or fragment.")
     base = base.rstrip("/") + "/"
+    # Manual snippet is attached only to this project's production routes.
+    analytics = base == PRODUCTION_BASE
     out.mkdir(parents=True, exist_ok=True)
     assets = out / "assets"
     assets.mkdir(exist_ok=True)
@@ -76,6 +82,8 @@ def build(out, base):
                     body += f'<p class="example-link"><a href="{guide}#listening-example">{h(question)}</a></p>'
                 body += f'<section><h2>{h(d["factsTitle"])}</h2><dl>' + "".join(f'<dt>{h(q)}</dt><dd>{h(ans)}</dd>' for q,ans in d["facts"]) + '</dl></section>'
             footer = f'''</main><footer><span>FloatLyric · <a href="{REPO}/blob/main/LICENSE">{h(d['license'])}</a></span><a href="{REPO}">{h(d['source'])}</a><a href="{RELEASE}">{h(d['proof'])}</a></footer></body></html>'''
+            if analytics:
+                footer = footer.replace("</footer></body>", ANALYTICS_NOTICE + "</footer>" + ANALYTICS_BEACON + "</body>")
             dest = out/route/"index.html"
             dest.parent.mkdir(parents=True,exist_ok=True)
             dest.write_text(head+header+body+footer+"\n",encoding="utf-8")

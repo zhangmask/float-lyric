@@ -1,18 +1,20 @@
 # FloatLyric public listening guides
 
-This directory builds a small public-facing project site; it is **not** the Tauri frontend. There are 42 independent, static HTML pages: an overview and a listening guide in each of 21 website locales. The locale is the language of the public website, not a claim about the language of the shipped app or the provider's model coverage. They work without JavaScript or fonts, trackers, advertisements, third-party requests, or an API key. The only script element contains descriptive JSON-LD, not executable code.
+This directory builds a small public-facing project site; it is **not** the Tauri frontend. There are 42 independent, static HTML pages: an overview and a listening guide in each of 21 website locales. The locale is the language of the public website, not a claim about the language of the shipped app or the provider's model coverage. All navigation and content work without JavaScript, external fonts, advertisements, or an API key. JSON-LD describes the page. Only the canonical FloatLyric production build additionally includes the official Cloudflare Web Analytics beacon and a footer disclosure/link; other base URLs have no analytics.
+
+**Website analytics:** Cloudflare Web Analytics measures page visits and browser performance for the 42 public project pages. Cloudflare documents that its service does not use cookies or persistent browser storage and does not track individual users across sites. Read its [data collection information](https://developers.cloudflare.com/web-analytics/data-metrics/data-origin-and-collection/) and [privacy-first overview](https://developers.cloudflare.com/web-analytics/about/). The public measurement token is not an API credential; do not reuse it elsewhere. No application, uploaded audio, lyrics, API credentials, or other project is instrumented. For local browser previews with JavaScript enabled, build using a separate non-production base; do not generate artificial traffic. The website runs normally if the analytics script is blocked.
 
 ## Build and preview (does not publish)
 
 From the repository root, with Python 3.9+:
 
 ```sh
-python website/build.py --base-url https://zhangmask.github.io/float-lyric/
+python website/build.py --base-url https://example.test/float-lyric/
 python website/test_site.py
 python -m http.server 4200 --bind 127.0.0.1 --directory website/dist
 ```
 
-Open `http://127.0.0.1:4200/` locally. The URL supplied to the build command is the live GitHub project Pages address. Relative navigation and resources also work on a subpath. The base URL only determines production canonical, alternate-language, social-image and sitemap URLs. Use the actual final HTTPS URL if a custom domain or different repository owner is chosen.
+Open `http://127.0.0.1:4200/` locally. The example base above keeps local previews free of analytics. For production publication use the confirmed GitHub project Pages address `https://zhangmask.github.io/float-lyric/`. Relative navigation and resources also work on a subpath. The base URL only determines production canonical, alternate-language, social-image and sitemap URLs. Use the actual final HTTPS URL if a custom domain or different repository owner is chosen.
 
 Edit the real content in `content.json` and `locales/*.json`, plus reader-specific scenarios in `listening-examples.json`, not in generated HTML. Review the Chinese and English README, the short root `llms.txt`, release links, screenshot caption, visible install version and version in JSON-LD whenever a build ships. Keep unreleased behavior clearly labeled. Do not promote API partnerships, free quotas, accuracy rates or platform installers without verified evidence.
 
