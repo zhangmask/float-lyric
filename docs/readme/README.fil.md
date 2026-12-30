@@ -4,6 +4,8 @@
 
 May kopya ka na ng kantang gusto mo, pero walang makitang salin sa Filipino? Patugtugin ang file sa FloatLyric at sundan ang bawat linya kasama ang salin nito. Puwedeng iwan ang mga liriko sa isang maliit na lumulutang na window habang may ginagawa kang iba.
 
+[Opisyal na website](https://zhangmask.github.io/float-lyric/fil/) · [Gabay](https://zhangmask.github.io/float-lyric/fil/guide/)
+
 [I-download para sa Windows](https://github.com/zhangmask/float-lyric/releases/tag/v0.1.3) · v0.1.3 · Windows 10/11 x64 · installer na walang digital signature
 
 Ang puwedeng i-download na Windows installer ay v0.1.3. Nasa kasalukuyang source code ang paghahanap sa 18 wika ng interface at ang 33 pagpipilian para sa wika ng salin; hindi ito paglalarawan ng lumang installer.

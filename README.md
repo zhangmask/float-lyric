@@ -2,7 +2,7 @@
 
 **简体中文** · [繁體中文](docs/readme/README.zh-Hant.md) · [English](README.en.md) · [日本語](docs/readme/README.ja.md) · [한국어](docs/readme/README.ko.md) · [Tiếng Việt](docs/readme/README.vi.md) · [ไทย](docs/readme/README.th.md) · [Bahasa Indonesia](docs/readme/README.id.md) · [Bahasa Melayu](docs/readme/README.ms.md) · [Filipino](docs/readme/README.fil.md) · [မြန်မာ](docs/readme/README.my.md) · [ខ្មែរ](docs/readme/README.km.md) · [ລາວ](docs/readme/README.lo.md) · [Deutsch](docs/readme/README.de.md) · [Español](docs/readme/README.es.md) · [Français](docs/readme/README.fr.md) · [Italiano](docs/readme/README.it.md) · [Polski](docs/readme/README.pl.md) · [Português](docs/readme/README.pt.md) · [Русский](docs/readme/README.ru.md) · [العربية](docs/readme/README.ar.md)
 
-[官方网站](https://zhangmask.github.io/float-lyric/zh/) · [下载 Windows 正式版](https://github.com/zhangmask/float-lyric/releases/tag/v0.1.3) · [版本记录](CHANGELOG.md) · [MIT](LICENSE)
+[官方网站](https://zhangmask.github.io/float-lyric/zh/) · [听歌指南](https://zhangmask.github.io/float-lyric/zh/guide/) · [下载 Windows 正式版](https://github.com/zhangmask/float-lyric/releases/tag/v0.1.3) · [版本记录](CHANGELOG.md) · [MIT](LICENSE)
 
 听外语歌曲时，不一定需要一套新的音乐服务。**浮词播放你已有的本地录音，把原文和译文按时间显示在播放器或桌面悬浮窗里。** 有 LRC 或 SRT 就导入；需要文字翻译或音频识别时，再选择自己的服务。
 

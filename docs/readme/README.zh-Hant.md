@@ -4,6 +4,8 @@
 
 有喜歡的外語歌，卻找不到繁體中文歌詞？把自己的音檔與對應字幕放進浮詞。播放器保留原文，譯文跟著同一句出現；不必把原本的曲庫換成另一個串流服務。
 
+[官方網站](https://zhangmask.github.io/float-lyric/zh-hant/) · [聽歌指南](https://zhangmask.github.io/float-lyric/zh-hant/guide/)
+
 [下載 Windows 版](https://github.com/zhangmask/float-lyric/releases/tag/v0.1.3) · v0.1.3 · Windows 10/11 x64 · 未簽署的安裝程式
 
 下載頁提供的是 Windows v0.1.3；18 種介面語言、33 個歌詞翻譯目標和搜尋語言功能屬於目前的原始碼，不代表舊安裝檔也有。

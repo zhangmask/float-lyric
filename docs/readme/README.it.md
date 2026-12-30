@@ -4,6 +4,8 @@
 
 Hai la registrazione e magari anche il testo, ma manca la traduzione nella tua lingua? FloatLyric riproduce i tuoi file e affianca la traduzione al verso giusto. Una finestra mobile permette di continuare a leggere mentre usi un’altra app.
 
+[Sito ufficiale](https://zhangmask.github.io/float-lyric/it/) · [Guida all’ascolto](https://zhangmask.github.io/float-lyric/it/guide/)
+
 [Scarica per Windows](https://github.com/zhangmask/float-lyric/releases/tag/v0.1.3) · v0.1.3 · Windows 10/11 x64 · programma di installazione non firmato
 
 La versione scaricabile per Windows è la v0.1.3. Le 18 lingue dell’interfaccia, la ricerca della lingua e le 33 destinazioni per la traduzione fanno parte del codice attuale, non di quel programma di installazione.

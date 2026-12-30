@@ -4,6 +4,8 @@
 
 歌詞は見つかったけれど、日本語訳がない。そんなときに、手元の音源を再生しながら原詞と訳を一行ずつ読める Windows プレーヤーです。別の作業をするときは、歌詞だけを小さなフローティングウィンドウに残せます。
 
+[公式サイト](https://zhangmask.github.io/float-lyric/ja/) · [聴き方ガイド](https://zhangmask.github.io/float-lyric/ja/guide/)
+
 [Windows版をダウンロード](https://github.com/zhangmask/float-lyric/releases/tag/v0.1.3) · v0.1.3 · Windows 10/11 x64 · 署名なしインストーラー
 
 配布中の Windows 版は v0.1.3 です。表示言語18種・翻訳先33種の選択や言語検索は、現在のソースコード側の機能です。公開済みインストーラーの仕様とは異なります。

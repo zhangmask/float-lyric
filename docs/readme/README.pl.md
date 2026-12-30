@@ -4,6 +4,8 @@
 
 Masz nagranie na dysku, a tłumaczenie znajdujesz tylko po angielsku? FloatLyric odtwarza lokalny plik i pokazuje kolejne wersy wraz z przekładem. Możesz zostawić same napisy w pływającym oknie nad pulpitem.
 
+[Strona projektu](https://zhangmask.github.io/float-lyric/pl/) · [Poradnik](https://zhangmask.github.io/float-lyric/pl/guide/)
+
 [Pobierz na Windows](https://github.com/zhangmask/float-lyric/releases/tag/v0.1.3) · v0.1.3 · Windows 10/11 x64 · instalator bez podpisu
 
 Do pobrania jest instalator Windows v0.1.3. Obecny kod źródłowy zawiera wyszukiwanie wśród 18 języków interfejsu oraz 33 warianty języka tłumaczenia; nie są to funkcje tego instalatora.

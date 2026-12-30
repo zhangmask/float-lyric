@@ -2,7 +2,7 @@
 
 [简体中文](README.md) · [繁體中文](docs/readme/README.zh-Hant.md) · **English** · [日本語](docs/readme/README.ja.md) · [한국어](docs/readme/README.ko.md) · [Tiếng Việt](docs/readme/README.vi.md) · [ไทย](docs/readme/README.th.md) · [Bahasa Indonesia](docs/readme/README.id.md) · [Bahasa Melayu](docs/readme/README.ms.md) · [Filipino](docs/readme/README.fil.md) · [မြန်မာ](docs/readme/README.my.md) · [ខ្មែរ](docs/readme/README.km.md) · [ລາວ](docs/readme/README.lo.md) · [Deutsch](docs/readme/README.de.md) · [Español](docs/readme/README.es.md) · [Français](docs/readme/README.fr.md) · [Italiano](docs/readme/README.it.md) · [Polski](docs/readme/README.pl.md) · [Português](docs/readme/README.pt.md) · [Русский](docs/readme/README.ru.md) · [العربية](docs/readme/README.ar.md)
 
-[Website](https://zhangmask.github.io/float-lyric/) · [Windows release](https://github.com/zhangmask/float-lyric/releases/tag/v0.1.3) · [Changelog](CHANGELOG.md) · [MIT](LICENSE)
+[Website](https://zhangmask.github.io/float-lyric/) · [Listening guide](https://zhangmask.github.io/float-lyric/guide/) · [Windows release](https://github.com/zhangmask/float-lyric/releases/tag/v0.1.3) · [Changelog](CHANGELOG.md) · [MIT](LICENSE)
 
 **FloatLyric plays the recordings you already have and shows the original words alongside a translation.** Import an existing LRC or SRT, read the lines in time with the music, and open a floating subtitle window when you want to use another app. Listening does not need an API key.
 

@@ -4,6 +4,8 @@
 
 Une chanson est déjà dans votre bibliothèque, mais sa traduction française est introuvable ? FloatLyric lit le fichier sur votre PC et fait défiler le texte original et sa traduction, y compris dans une petite fenêtre au-dessus des autres applications.
 
+[Site officiel](https://zhangmask.github.io/float-lyric/fr/) · [Guide d’écoute](https://zhangmask.github.io/float-lyric/fr/guide/)
+
 [Télécharger pour Windows](https://github.com/zhangmask/float-lyric/releases/tag/v0.1.3) · v0.1.3 · Windows 10/11 x64 · programme d’installation non signé
 
 Le téléchargement correspond à la version Windows v0.1.3. Les 18 langues de l’interface, la recherche de langue et les 33 choix de langue de traduction décrivent le code actuel, pas cet ancien installateur.

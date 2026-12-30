@@ -4,6 +4,8 @@
 
 Nem sempre a tradução que você encontra acompanha a gravação que está ouvindo. O FloatLyric reproduz o arquivo no computador e exibe o verso original junto da tradução, no player ou numa janela flutuante.
 
+[Site oficial](https://zhangmask.github.io/float-lyric/pt-br/) · [Guia de escuta](https://zhangmask.github.io/float-lyric/pt-br/guide/)
+
 [Baixar para Windows](https://github.com/zhangmask/float-lyric/releases/tag/v0.1.3) · v0.1.3 · Windows 10/11 x64 · instalador sem assinatura
 
 O instalador disponível para Windows é o v0.1.3. As 18 línguas da interface, a busca por idioma e os 33 destinos para tradução pertencem ao código mais recente, não a esse instalador.

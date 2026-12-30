@@ -4,6 +4,8 @@
 
 Punya rekaman lagu yang disukai, tetapi hanya menemukan terjemahan bahasa Inggris? FloatLyric memutar koleksi di komputer dan menampilkan terjemahan bersama baris aslinya. Saat beralih aplikasi, Anda bisa membiarkan jendela lirik kecil tetap terlihat.
 
+[Situs resmi](https://zhangmask.github.io/float-lyric/id/) · [Panduan](https://zhangmask.github.io/float-lyric/id/guide/)
+
 [Unduh untuk Windows](https://github.com/zhangmask/float-lyric/releases/tag/v0.1.3) · v0.1.3 · Windows 10/11 x64 · pemasang tanpa tanda tangan digital
 
 Yang tersedia untuk diunduh adalah pemasang Windows v0.1.3. Pencarian di antara 18 bahasa antarmuka dan 33 pilihan tujuan terjemahan ada di kode sumber terbaru, bukan di pemasang tersebut.

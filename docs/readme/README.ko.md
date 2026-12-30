@@ -4,6 +4,8 @@
 
 좋아하는 노래의 원문 가사는 있는데 한국어 번역을 찾기 어려울 때 쓰는 Windows 플레이어입니다. 내 컴퓨터에 있는 음원을 재생하면서 원문과 번역을 나란히 읽거나, 다른 작업을 하는 동안 가사만 작은 창에 띄울 수 있습니다.
 
+[공식 웹사이트](https://zhangmask.github.io/float-lyric/ko/) · [감상 가이드](https://zhangmask.github.io/float-lyric/ko/guide/)
+
 [Windows용 다운로드](https://github.com/zhangmask/float-lyric/releases/tag/v0.1.3) · v0.1.3 · Windows 10/11 x64 · 서명되지 않은 설치 파일
 
 내려받을 수 있는 Windows 설치 파일은 v0.1.3입니다. 18개 화면 언어와 33개 가사 번역 대상, 언어 검색은 현재 소스 코드의 기능으로 이 설치 파일과는 다릅니다.

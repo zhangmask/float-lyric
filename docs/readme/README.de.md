@@ -4,6 +4,8 @@
 
 Du hast die Aufnahme und einen Liedtext, aber keine Übersetzung in deine Sprache? FloatLyric zeigt Original und Übersetzung zur passenden Stelle im Stück an. Das schwebende Fenster bleibt auch beim Wechsel in eine andere Anwendung sichtbar.
 
+[Website](https://zhangmask.github.io/float-lyric/de/) · [Anleitung](https://zhangmask.github.io/float-lyric/de/guide/)
+
 [Für Windows herunterladen](https://github.com/zhangmask/float-lyric/releases/tag/v0.1.3) · v0.1.3 · Windows 10/11 x64 · unsigniertes Installationsprogramm
 
 Zum Download steht Windows v0.1.3. Die Suche unter 18 Oberflächensprachen und die 33 Ziele für die Textübersetzung gehören zum neueren Quellstand, nicht zu diesem Installationspaket.

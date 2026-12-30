@@ -4,6 +4,8 @@
 
 ¿Encontraste las letras de una canción, pero no en el español que usas? FloatLyric reproduce tu archivo local y muestra cada línea junto a su traducción. La ventana flotante permite seguir leyendo aunque tengas otra aplicación abierta.
 
+[Sitio oficial](https://zhangmask.github.io/float-lyric/es/) · [Guía de escucha](https://zhangmask.github.io/float-lyric/es/guide/)
+
 [Descargar para Windows](https://github.com/zhangmask/float-lyric/releases/tag/v0.1.3) · v0.1.3 · Windows 10/11 x64 · instalador sin firma
 
 El instalador publicado para Windows es la versión v0.1.3. Las 18 lenguas de interfaz, el buscador y las 33 opciones de destino para las letras están en el código actual; no forman parte de ese instalador.

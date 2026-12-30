@@ -4,6 +4,8 @@
 
 Ada rakaman dan lirik asal, tetapi terjemahan bahasa Melayu susah dicari? FloatLyric memainkan fail di komputer dan memaparkan terjemahan mengikut baris yang sedang dinyanyikan. Anda juga boleh membiarkan lirik terapung di atas tetingkap lain.
 
+[Laman rasmi](https://zhangmask.github.io/float-lyric/ms/) · [Panduan](https://zhangmask.github.io/float-lyric/ms/guide/)
+
 [Muat turun untuk Windows](https://github.com/zhangmask/float-lyric/releases/tag/v0.1.3) · v0.1.3 · Windows 10/11 x64 · pemasang tanpa tandatangan digital
 
 Pemasang Windows yang diterbitkan ialah v0.1.3. Carian merentas 18 bahasa antara muka dan 33 pilihan bahasa terjemahan tersedia dalam kod sumber semasa, bukan dalam pemasang itu.

@@ -4,6 +4,8 @@
 
 Bạn có bản thu mình thích nhưng tìm mãi chỉ thấy lời dịch tiếng Anh? FloatLyric phát tệp nhạc trên máy, hiện lời gốc và bản dịch đúng lúc. Có thể để cửa sổ lời bài hát nổi trên màn hình khi làm việc khác.
 
+[Trang web chính thức](https://zhangmask.github.io/float-lyric/vi/) · [Hướng dẫn](https://zhangmask.github.io/float-lyric/vi/guide/)
+
 [Tải cho Windows](https://github.com/zhangmask/float-lyric/releases/tag/v0.1.3) · v0.1.3 · Windows 10/11 x64 · bộ cài chưa được ký số
 
 Bản cài Windows đã phát hành là v0.1.3. Tính năng tìm trong 18 ngôn ngữ giao diện và chọn giữa 33 đích dịch lời bài hát thuộc mã nguồn hiện tại, không phải bản cài này.
