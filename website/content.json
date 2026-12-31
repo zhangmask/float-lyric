@@ -9,8 +9,8 @@
     "source": "Source code",
     "license": "MIT license",
     "lang": "en",
-    "title": "FloatLyric — bilingual lyrics for your Windows music library",
-    "description": "Play local music with a floating bilingual lyrics window on Windows. Import timed LRC or SRT subtitles, edit translations and export them again.",
+    "title": "AI lyrics translation & synchronized bilingual lyrics | FloatLyric",
+    "description": "Read a song’s original lyrics and translation side by side in a local Windows player. Use timed LRC/SRT and an optional compatible AI text translation service; the recording stays unchanged.",
     "eyebrow": "FLOATLYRIC / OPEN-SOURCE WINDOWS PLAYER",
     "headline": "Your music.\nTwo languages.",
     "lead": "Can't find a translation of a song you love? Follow its original words and a translation on the next line. FloatLyric plays your local files and keeps the words in time, in the player or in a small window above your desktop.",
@@ -60,8 +60,8 @@
     "proof": "Check the release notes",
     "devdocs": "Project repository",
     "readGuide": "Read the listening guide",
-    "guideTitle": "Use an LRC or SRT with a local song on Windows | FloatLyric",
-    "guideDesc": "Choose the right subtitle file, keep a translation in sync, and know when a song needs speech recognition rather than text translation.",
+    "guideTitle": "Can AI translate song lyrics and keep the LRC timestamps? | FloatLyric",
+    "guideDesc": "Learn when to translate existing text, when to transcribe singing first, and how to check the original timing before exporting bilingual lyrics.",
     "guideKicker": "LISTENING GUIDE / TIMED LYRICS",
     "guideH1": "Translate the words,\nkeep their timing.",
     "guideLead": "A local recording and matching subtitles are enough to start. The important question is not which model to use. It is whether you already have the words and their timing.",
@@ -290,8 +290,8 @@
     "navLabel": "Hauptnavigation",
     "guide": "Anleitung",
     "skip": "Zum Inhalt",
-    "title": "FloatLyric – Songtexte mit deutscher Übersetzung unter Windows",
-    "description": "Fremdsprachige Songtexte verstehen: eigene Musikdateien abspielen, LRC/SRT importieren und Original sowie Übersetzung synchron auf dem Desktop anzeigen.",
+    "title": "Songtexte mit KI übersetzen und synchron lesen – FloatLyric",
+    "description": "Eigene Musik unter Windows hören, LRC/SRT mit Zeitmarken importieren und den Originaltext mit einer vorhandenen oder per kompatiblem KI-Dienst erstellten Übersetzung lesen.",
     "eyebrow": "FLOATLYRIC / OPEN-SOURCE-PLAYER FÜR WINDOWS",
     "headline": "Deine Musik. Versteh den Text.",
     "lead": "Du hörst ein Lied auf Arabisch, Japanisch oder Englisch, findest aber keine deutsche Übersetzung? Mit FloatLyric bleiben Originaltext und Übersetzung beim Abspielen deiner eigenen Audiodateien zusammen. Ein kleines schwebendes Fenster zeigt die Zeilen auch neben anderen Programmen.",
@@ -306,8 +306,8 @@
     "license": "MIT-Lizenz",
     "source": "Quellcode",
     "proof": "Versionshinweise",
-    "guideTitle": "LRC- und SRT-Songtexte synchron übersetzen | FloatLyric",
-    "guideDesc": "Zeitmarken aus LRC/SRT behalten, Liedtexte übersetzen oder eine eigene Aufnahme transkribieren und Untertitel auf dem Desktop lesen.",
+    "guideTitle": "Wie übersetze ich Songtexte mit KI, ohne LRC-Zeitmarken zu ändern? | FloatLyric",
+    "guideDesc": "Vorhandene Liedtexte übersetzen, Gesang nur bei fehlendem Text erkennen und den Zeitversatz anhand derselben Aufnahme kontrollieren.",
     "guideKicker": "ANLEITUNG / SYNCHRONE LIEDTEXTE",
     "guideH1": "Songtext übersetzen, Timing behalten.",
     "guideLead": "Ob du bereits einen synchronisierten Liedtext, nur den Text oder lediglich deine Aufnahme besitzt, bestimmt den nächsten Schritt. Nicht jede wandernde Zeitmarke lässt sich durch eine Übersetzung korrigieren.",
@@ -383,8 +383,8 @@
     "navLabel": "Navigation principale",
     "guide": "Guide d’écoute",
     "skip": "Aller au contenu",
-    "title": "FloatLyric – paroles de chansons et traduction française en musique sous Windows",
-    "description": "Vous ne trouvez pas les paroles traduites d’une chanson ? Importez vos fichiers audio, LRC ou SRT, et lisez les paroles originales et leur traduction synchronisées.",
+    "title": "Traduction de paroles de chanson par IA et lecture synchronisée — FloatLyric",
+    "description": "Écoutez vos fichiers locaux sur Windows avec les paroles originales et leur traduction. Importez LRC/SRT et utilisez, si besoin, un service IA compatible pour traduire le texte.",
     "eyebrow": "FLOATLYRIC / LECTEUR WINDOWS LIBRE",
     "headline": "Écouter une chanson, comprendre ses paroles.",
     "lead": "Vous aimez un morceau en coréen, en espagnol ou en arabe, mais sa traduction française est introuvable ? FloatLyric lit vos fichiers musicaux locaux et affiche les deux langues au fil du morceau, également dans une petite fenêtre flottante sur le bureau.",
@@ -399,8 +399,8 @@
     "license": "Licence MIT",
     "source": "Code source",
     "proof": "Notes de version",
-    "guideTitle": "Traduire des paroles LRC ou SRT sans perdre la synchronisation | FloatLyric",
-    "guideDesc": "Associez les bons sous-titres à votre fichier audio, conservez leurs repères temporels et choisissez quand transcrire ou simplement traduire le texte.",
+    "guideTitle": "Comment traduire les paroles d’une chanson sans décaler le fichier LRC ? — FloatLyric",
+    "guideDesc": "Séparez la traduction du texte de la reconnaissance du chant. Vérifiez les repères temporels et exportez des paroles bilingues adaptées à votre enregistrement.",
     "guideKicker": "GUIDE D’ÉCOUTE / PAROLES SYNCHRONISÉES",
     "guideH1": "Garder le rythme des paroles.",
     "guideLead": "Avant de choisir un modèle de transcription, vérifiez si vous possédez déjà les paroles et les repères temporels correspondant à votre enregistrement.",
@@ -476,8 +476,8 @@
     "navLabel": "Navegación principal",
     "guide": "Guía de escucha",
     "skip": "Ir al contenido",
-    "title": "FloatLyric – letras de canciones traducidas y sincronizadas en Windows",
-    "description": "¿Buscas la letra de una canción con traducción al español? Reproduce música local, importa LRC o SRT y muestra las letras bilingües en el escritorio.",
+    "title": "Traducir letras de canciones con IA y leerlas sincronizadas — FloatLyric",
+    "description": "Escucha música local en Windows con letra original y traducción. Importa LRC/SRT y, si hace falta, configura un servicio de IA para traducir el texto sin cambiar la voz.",
     "eyebrow": "FLOATLYRIC / REPRODUCTOR LIBRE PARA WINDOWS",
     "headline": "Escucha la canción. Entiende la letra.",
     "lead": "Si escuchas canciones en inglés, alemán o coreano y no encuentras una traducción al español, FloatLyric te ayuda a seguir sus palabras sin salir del reproductor. Usa tus propios archivos de música y una ventana flotante con el texto original y la traducción.",
@@ -492,8 +492,8 @@
     "license": "Licencia MIT",
     "source": "Código fuente",
     "proof": "Notas de versión",
-    "guideTitle": "Cómo traducir letras LRC o SRT y mantenerlas sincronizadas | FloatLyric",
-    "guideDesc": "Importa subtítulos para tu canción, conserva las marcas de tiempo y distingue la traducción del texto de la transcripción de audio.",
+    "guideTitle": "Cómo traducir letras LRC de canciones y conservar los tiempos — FloatLyric",
+    "guideDesc": "Usa las letras sincronizadas de la misma grabación, traduce el texto si hace falta y revisa los tiempos antes de exportar.",
     "guideKicker": "GUÍA DE ESCUCHA / LETRAS SINCRONIZADAS",
     "guideH1": "Traduce las palabras al ritmo de la canción.",
     "guideLead": "Para empezar, identifica qué tienes: letra sincronizada, texto sin marcas de tiempo o solamente la grabación. Así puedes evitar procesar de nuevo el audio si no hace falta.",
@@ -569,8 +569,8 @@
     "navLabel": "Navegação principal",
     "guide": "Guia de escuta",
     "skip": "Pular para o conteúdo",
-    "title": "FloatLyric – letras de música com tradução e sincronização no Windows",
-    "description": "Não encontrou a letra traduzida de uma música? Reproduza arquivos locais, importe LRC ou SRT e acompanhe a letra original e a tradução no desktop.",
+    "title": "Tradução de letras de músicas e leitura sincronizada no Windows — FloatLyric",
+    "description": "Ouça seus arquivos com a letra original e uma tradução pronta. Importe LRC/SRT; português como destino de nova tradução por IA está no código em desenvolvimento.",
     "eyebrow": "FLOATLYRIC / PLAYER LIVRE PARA WINDOWS",
     "headline": "Curta a música. Entenda a letra.",
     "lead": "Gosta de ouvir K-pop, música árabe ou canções em inglês, mas não acha a tradução em português? O FloatLyric toca os seus arquivos e acompanha cada trecho com a letra original e a tradução, inclusive em uma janela flutuante enquanto você usa outros programas.",
@@ -585,8 +585,8 @@
     "license": "Licença MIT",
     "source": "Código-fonte",
     "proof": "Notas da versão",
-    "guideTitle": "Como traduzir letras LRC ou SRT sem perder a sincronia | FloatLyric",
-    "guideDesc": "Associe a letra ao áudio correto, mantenha os tempos e saiba quando traduzir o texto ou transcrever a gravação.",
+    "guideTitle": "Como traduzir letras de músicas em LRC sem perder a sincronia — FloatLyric",
+    "guideDesc": "Confira a versão da gravação, preserve os tempos de cada verso e entenda quando é necessário reconhecer o canto antes de traduzir.",
     "guideKicker": "GUIA DE ESCUTA / LETRAS SINCRONIZADAS",
     "guideH1": "Traduza a letra sem perder o tempo da música.",
     "guideLead": "Você já tem a letra sincronizada, só encontrou o texto ou dispõe apenas do áudio? Cada caso pede um caminho diferente.",
@@ -614,7 +614,7 @@
     "facts": [
       [
         "Qual versão está disponível?",
-        "O instalador público v0.1.3 é para Windows 10/11 x64. A interface acima e a confirmação faixa a faixa antes do processamento remoto são mudanças da versão em desenvolvimento. O código em desenvolvimento oferece 18 idiomas de interface e 33 opções de idioma de destino para as letras, independentes dos idiomas deste site. A qualidade e o domínio de variantes regionais dependem do modelo."
+        "O instalador público v0.1.3 é para Windows 10/11 x64. A interface acima e a confirmação faixa a faixa antes do processamento remoto são mudanças da versão em desenvolvimento. O código em desenvolvimento oferece 18 idiomas de interface e 33 opções de idioma de destino para as letras, independentes dos idiomas deste site. A qualidade e o domínio de variantes regionais dependem do modelo. No v0.1.3, português não está na lista de destinos de novas traduções; leia um LRC bilíngue já traduzido. O destino português está no código em desenvolvimento."
       ],
       [
         "O aplicativo é grátis?",
@@ -662,8 +662,8 @@
     "navLabel": "Nawigacja główna",
     "guide": "Poradnik",
     "skip": "Przejdź do treści",
-    "title": "FloatLyric – teksty piosenek z polskim tłumaczeniem na Windows",
-    "description": "Nie możesz znaleźć tłumaczenia tekstu piosenki? Odtwarzaj własną muzykę, importuj LRC lub SRT i czytaj oryginał oraz tłumaczenie w rytmie utworu.",
+    "title": "Tłumaczenie tekstów piosenek i synchronizacja LRC w Windows — FloatLyric",
+    "description": "Odtwarzaj własną muzykę z oryginalnym tekstem i gotowym polskim przekładem. Polski jako język docelowy nowego tłumaczenia jest w wersji rozwojowej.",
     "eyebrow": "FLOATLYRIC / OTWARTY ODTWARZACZ NA WINDOWS",
     "headline": "Słuchaj muzyki. Zrozum słowa.",
     "lead": "Podoba Ci się utwór po niemiecku, japońsku lub angielsku, ale trudno znaleźć jego przekład na polski? FloatLyric odtwarza lokalne pliki audio i wyświetla zsynchronizowane teksty w dwóch językach, także w małym oknie nad pulpitem.",
@@ -678,8 +678,8 @@
     "license": "Licencja MIT",
     "source": "Kod źródłowy",
     "proof": "Informacje o wydaniu",
-    "guideTitle": "Jak tłumaczyć teksty piosenek LRC/SRT z zachowaniem czasu | FloatLyric",
-    "guideDesc": "Dopasuj plik napisów do nagrania, zachowaj znaczniki czasu i odróżnij tłumaczenie tekstu od rozpoznawania śpiewu z nagrania.",
+    "guideTitle": "Jak tłumaczyć tekst piosenki bez zmiany znaczników czasu LRC? — FloatLyric",
+    "guideDesc": "Sprawdź zgodność nagrania z LRC/SRT, zachowaj czas każdego wersu i zdecyduj, czy potrzebne jest rozpoznawanie śpiewu.",
     "guideKicker": "PORADNIK / SYNCHRONIZACJA TEKSTU",
     "guideH1": "Tłumacz słowa, zachowaj czas.",
     "guideLead": "Zanim wybierzesz usługę rozpoznawania, sprawdź, czy masz już tekst i znaczniki czasu dla konkretnego nagrania. To określa, ile pracy trzeba wykonać.",
@@ -707,7 +707,7 @@
     "facts": [
       [
         "Którą wersję można pobrać?",
-        "Publiczny instalator v0.1.3 jest przeznaczony dla Windows 10/11 x64. Widoczny nowszy interfejs oraz potwierdzanie wysyłki każdej piosenki są częścią rozwoju, nie tego wydania. Kod w fazie rozwoju oferuje 18 języków interfejsu i 33 opcji języka docelowego tłumaczeń piosenek, niezależnie od wersji językowych tej witryny. Nie gwarantuje to jakości tłumaczeń ani znajomości dialektów przez model."
+        "Publiczny instalator v0.1.3 jest przeznaczony dla Windows 10/11 x64. Widoczny nowszy interfejs oraz potwierdzanie wysyłki każdej piosenki są częścią rozwoju, nie tego wydania. Kod w fazie rozwoju oferuje 18 języków interfejsu i 33 opcji języka docelowego tłumaczeń piosenek, niezależnie od wersji językowych tej witryny. Nie gwarantuje to jakości tłumaczeń ani znajomości dialektów przez model. W v0.1.3 polski nie jest celem nowego tłumaczenia; możesz wczytać przygotowany dwujęzyczny LRC. Polski cel dodano w kodzie rozwojowym."
       ],
       [
         "Czy aplikacja jest płatna?",
@@ -755,8 +755,8 @@
     "navLabel": "Основная навигация",
     "guide": "Руководство",
     "skip": "К основному содержанию",
-    "title": "FloatLyric — тексты песен с переводом и синхронизацией для Windows",
-    "description": "Не нашли перевод песни на русский? Открывайте свои аудиофайлы, импортируйте LRC/SRT и читайте оригинал и перевод в такт музыке.",
+    "title": "Перевод текстов песен с ИИ и синхронные субтитры — FloatLyric",
+    "description": "Слушайте свои аудиофайлы в Windows и читайте оригинальные и переведённые строки. Импорт LRC/SRT и перевод текста через совместимый сервис сохраняют запись без изменений.",
     "eyebrow": "FLOATLYRIC / ОТКРЫТЫЙ ПЛЕЕР ДЛЯ WINDOWS",
     "headline": "Слушайте песню. Понимайте слова.",
     "lead": "Любите песни на английском, корейском или арабском, но подходящего перевода нет? FloatLyric воспроизводит ваши локальные файлы и показывает две строки на разных языках по ходу записи. Слова можно вывести в небольшое окно поверх рабочего стола.",
@@ -771,8 +771,8 @@
     "license": "Лицензия MIT",
     "source": "Исходный код",
     "proof": "Описание выпуска",
-    "guideTitle": "Как перевести текст песни LRC/SRT, сохранив синхронизацию | FloatLyric",
-    "guideDesc": "Проверьте соответствие субтитров записи, сохраните метки времени и решите, достаточно ли перевода текста или нужно распознавание аудио.",
+    "guideTitle": "Как перевести текст песни через ИИ и сохранить синхронизацию LRC? — FloatLyric",
+    "guideDesc": "Узнайте, когда нужен только перевод существующих строк, а когда сначала требуется распознавание вокала. Проверьте время каждой строки.",
     "guideKicker": "РУКОВОДСТВО / СИНХРОННЫЕ ТЕКСТЫ ПЕСЕН",
     "guideH1": "Переводите слова, сохраняйте время.",
     "guideLead": "Сначала выясните, есть ли у вас текст песни и метки времени для конкретной записи. Это важнее выбора модели распознавания.",
@@ -848,8 +848,8 @@
     "navLabel": "Navigazione principale",
     "guide": "Guida all’ascolto",
     "skip": "Vai al contenuto",
-    "title": "FloatLyric – testi di canzoni tradotti e sincronizzati su Windows",
-    "description": "Non trovi la traduzione italiana di una canzone? Riproduci i tuoi file audio, importa LRC o SRT e leggi testo originale e traduzione in sincronia.",
+    "title": "Traduzione dei testi delle canzoni e sincronizzazione LRC su Windows — FloatLyric",
+    "description": "Ascolta file locali e leggi testo originale e traduzione già disponibile in italiano. L’italiano come destinazione di nuove traduzioni è nel codice di sviluppo.",
     "eyebrow": "FLOATLYRIC / LETTORE LIBERO PER WINDOWS",
     "headline": "Ascolta la musica. Capisci le parole.",
     "lead": "Ami le canzoni in inglese, tedesco o coreano, ma non riesci a trovare la traduzione in italiano? FloatLyric riproduce la tua musica locale e mostra originale e traduzione insieme, anche in una finestra sempre in primo piano mentre usi altri programmi.",
@@ -864,8 +864,8 @@
     "license": "Licenza MIT",
     "source": "Codice sorgente",
     "proof": "Note di rilascio",
-    "guideTitle": "Come tradurre testi LRC o SRT senza perdere la sincronizzazione | FloatLyric",
-    "guideDesc": "Abbina i sottotitoli alla registrazione corretta, mantieni i tempi e scopri quando basta tradurre il testo o serve trascrivere l’audio.",
+    "guideTitle": "Come tradurre il testo di una canzone senza perdere i tempi LRC — FloatLyric",
+    "guideDesc": "Parti dalle parole sincronizzate della registrazione corretta o riconosci prima il canto se il testo manca. Verifica le righe prima di esportare.",
     "guideKicker": "GUIDA ALL’ASCOLTO / TESTI SINCRONIZZATI",
     "guideH1": "Traduci le parole, conserva il tempo.",
     "guideLead": "Prima di scegliere un modello, verifica se hai già il testo e i riferimenti temporali della registrazione. I tre casi richiedono procedure diverse.",
@@ -893,7 +893,7 @@
     "facts": [
       [
         "Quale versione posso installare?",
-        "Il programma di installazione pubblico v0.1.3 funziona su Windows 10/11 x64. L’interfaccia mostrata e la conferma per ogni traccia prima dell’elaborazione remota fanno parte dello sviluppo. Il codice in sviluppo offre 18 lingue dell’interfaccia e 33 opzioni di lingua di destinazione per i testi, indipendenti dalle versioni linguistiche del sito. Qualità e padronanza delle varianti regionali dipendono dal modello."
+        "Il programma di installazione pubblico v0.1.3 funziona su Windows 10/11 x64. L’interfaccia mostrata e la conferma per ogni traccia prima dell’elaborazione remota fanno parte dello sviluppo. Il codice in sviluppo offre 18 lingue dell’interfaccia e 33 opzioni di lingua di destinazione per i testi, indipendenti dalle versioni linguistiche del sito. Qualità e padronanza delle varianti regionali dipendono dal modello. Nell'elenco di v0.1.3 non c’è l’italiano come nuovo obiettivo di traduzione: puoi importare un LRC bilingue già tradotto. L’opzione italiana è nel codice in sviluppo."
       ],
       [
         "Il programma è gratuito?",
@@ -941,8 +941,8 @@
     "navLabel": "التنقل الرئيسي",
     "guide": "دليل الاستماع",
     "skip": "انتقل إلى المحتوى",
-    "title": "FloatLyric — كلمات الأغاني مع الترجمة العربية المتزامنة على ويندوز",
-    "description": "لا تجد ترجمة عربية لكلمات أغنية أجنبية؟ شغّل ملفاتك الصوتية المحلية واستورد LRC أو SRT واعرض النص الأصلي وترجمته بتزامن مع الموسيقى.",
+    "title": "ترجمة كلمات الأغاني وعرضها متزامنة مع الموسيقى على ويندوز — FloatLyric",
+    "description": "استمع إلى ملفاتك واقرأ الكلمات الأصلية وترجمتها العربية الجاهزة. اختيار العربية لترجمة جديدة بالذكاء الاصطناعي موجود في إصدار التطوير.",
     "eyebrow": "FLOATLYRIC / مشغّل مفتوح المصدر لويندوز",
     "headline": "استمع إلى الأغنية وافهم كلماتها.",
     "lead": "هل تسمع أغنية ألمانية أو إنجليزية أو كورية ولا تجد ترجمة عربية مناسبة؟ يشغّل FloatLyric ملفات الموسيقى الموجودة على جهازك ويعرض الكلمات الأصلية وترجمتها في وقتها، داخل المشغّل أو في نافذة عائمة على سطح المكتب.",
@@ -957,8 +957,8 @@
     "license": "ترخيص MIT",
     "source": "الشيفرة المصدرية",
     "proof": "ملاحظات الإصدار",
-    "guideTitle": "كيفية ترجمة كلمات الأغاني LRC وSRT مع الحفاظ على التزامن | FloatLyric",
-    "guideDesc": "طابق الترجمة مع التسجيل الصحيح، وحافظ على التوقيت، وميّز بين ترجمة النص والتعرّف على الكلمات من الصوت.",
+    "guideTitle": "كيف تترجم كلمات الأغاني مع الحفاظ على توقيت LRC؟ — FloatLyric",
+    "guideDesc": "اعرف متى يكفي ترجمة النص ومتى يلزم التعرف على الغناء أولاً، وكيف تحافظ على توقيت السطور من دون استبدال صوت المغني.",
     "guideKicker": "دليل الاستماع / كلمات متزامنة",
     "guideH1": "ترجم الكلمات مع الحفاظ على توقيتها.",
     "guideLead": "قبل اختيار نموذج للتعرّف على الصوت، اسأل نفسك: هل لديك كلمات الأغنية نفسها؟ وهل تحتوي على علامات زمنية تناسب التسجيل الذي تستمع إليه؟",
@@ -986,7 +986,7 @@
     "facts": [
       [
         "ما الإصدار المتاح للتنزيل؟",
-        "برنامج التثبيت المنشور هو v0.1.3 لأجهزة Windows 10/11 x64. الواجهة الأحدث المعروضة وخطوة تأكيد إرسال كل أغنية من خصائص نسخة التطوير وليستا ضمن هذا المثبّت. يوفر الكود قيد التطوير 18 لغة للواجهة و33 خيارًا للغة المستهدفة لترجمة الكلمات، وهي خيارات مستقلة عن لغات الموقع. لا يضمن ذلك دقة النموذج أو إتقانه للهجات."
+        "برنامج التثبيت المنشور هو v0.1.3 لأجهزة Windows 10/11 x64. الواجهة الأحدث المعروضة وخطوة تأكيد إرسال كل أغنية من خصائص نسخة التطوير وليستا ضمن هذا المثبّت. يوفر الكود قيد التطوير 18 لغة للواجهة و33 خيارًا للغة المستهدفة لترجمة الكلمات، وهي خيارات مستقلة عن لغات الموقع. لا يضمن ذلك دقة النموذج أو إتقانه للهجات. لا تتضمن قائمة v0.1.3 العربية كهدف لترجمة جديدة، لكن يمكنك استيراد ملف LRC ثنائي اللغة مُعدّ مسبقًا. اختيار العربية متاح في كود التطوير."
       ],
       [
         "هل يتضمن التطبيق أغاني أو رصيداً مجانياً؟",
@@ -1034,8 +1034,8 @@
     "navLabel": "メインナビゲーション",
     "guide": "聴き方ガイド",
     "skip": "本文へ移動",
-    "title": "FloatLyric – Windowsで洋楽の歌詞と和訳を同期表示",
-    "description": "洋楽・K-POPの歌詞の日本語訳が見つからないときに。手持ちの音楽ファイルを再生し、LRC／SRTと原文・翻訳を表示できます。",
+    "title": "AI歌詞翻訳と洋楽の歌詞・和訳の同期表示｜FloatLyric",
+    "description": "Windowsで手持ちの音楽を再生し、LRC／SRTの原文と和訳を同時に表示。必要な場合は対応するAIテキスト翻訳サービスを設定できます。",
     "eyebrow": "FLOATLYRIC / オープンソース WINDOWS プレーヤー",
     "headline": "好きな曲を、\n歌詞まで楽しむ。",
     "lead": "英語やドイツ語、韓国語の曲を聴いていても、和訳が見つからないことがあります。FloatLyricなら手持ちの音楽ファイルを再生し、原文と訳文を曲の進行に合わせて読むことができます。小さなウィンドウでデスクトップに表示することもできます。",
@@ -1050,8 +1050,8 @@
     "license": "MITライセンス",
     "source": "ソースコード",
     "proof": "リリースノート",
-    "guideTitle": "LRCやSRTの歌詞を時間同期したまま翻訳する方法 | FloatLyric",
-    "guideDesc": "楽曲のバージョンに合った字幕を読み込み、タイムスタンプを保って翻訳する方法と音声認識が必要なケースを紹介します。",
+    "guideTitle": "AIで洋楽の歌詞を和訳してLRCのタイムタグを保つには？｜FloatLyric",
+    "guideDesc": "歌詞があればテキストを翻訳し、音源しかない場合は歌声を認識してから確認します。原音を変えず、歌詞の時間を合わせる方法。",
     "guideKicker": "聴き方ガイド / 同期歌詞",
     "guideH1": "歌詞を訳して、タイミングはそのまま。",
     "guideLead": "認識モデルを選ぶ前に、手元に同じ録音の歌詞とタイムスタンプがあるかを確認しましょう。",
@@ -1127,8 +1127,8 @@
     "navLabel": "주 메뉴",
     "guide": "감상 가이드",
     "skip": "본문으로 이동",
-    "title": "FloatLyric – Windows 음악 플레이어와 싱크 가사 번역 표시",
-    "description": "외국 노래의 한국어 가사 번역을 찾기 어렵다면, 내 음악 파일을 재생하고 LRC/SRT를 가져와 원문과 번역문을 함께 볼 수 있습니다.",
+    "title": "AI 가사 번역과 원문·번역 가사 싱크 표시 — FloatLyric",
+    "description": "Windows에서 내 음악을 재생하면서 LRC/SRT 원문과 번역 가사를 함께 읽으세요. 필요하면 호환되는 AI 텍스트 번역 서비스를 설정할 수 있습니다.",
     "eyebrow": "FLOATLYRIC / 오픈 소스 WINDOWS 플레이어",
     "headline": "음악을 듣고, 가사의 뜻도 읽어 보세요.",
     "lead": "영어, 일본어 또는 독일어 노래를 좋아하지만 한국어 해석을 찾지 못했나요? FloatLyric은 내 음악 파일을 재생하면서 원문과 번역을 시간에 맞춰 보여 줍니다. 다른 작업을 할 때도 작은 데스크톱 가사 창을 띄울 수 있습니다.",
@@ -1143,8 +1143,8 @@
     "license": "MIT 라이선스",
     "source": "소스 코드",
     "proof": "릴리스 정보",
-    "guideTitle": "LRC/SRT 가사를 번역하면서 싱크를 유지하는 방법 | FloatLyric",
-    "guideDesc": "녹음 버전에 맞는 자막을 불러오고 시간을 유지하면서, 텍스트 번역과 음성 인식이 필요한 경우를 구분합니다.",
+    "guideTitle": "AI로 노래 가사를 번역할 때 LRC 싱크를 유지하는 방법 — FloatLyric",
+    "guideDesc": "기존 가사는 텍스트만 번역하고 음원만 있으면 가창 인식부터 시작합니다. 같은 녹음인지 확인하고 줄마다 시간을 검토하세요.",
     "guideKicker": "감상 가이드 / 싱크 가사",
     "guideH1": "가사를 번역해도 타이밍은 그대로.",
     "guideLead": "어떤 모델을 쓸지 결정하기 전에 같은 녹음의 가사와 타임스탬프가 있는지 확인하면 불필요한 작업을 줄일 수 있습니다.",
@@ -1236,8 +1236,8 @@
     "route": "id/",
     "nativeName": "Bahasa Indonesia",
     "ogLocale": "id_ID",
-    "title": "FloatLyric — lirik lagu dan terjemahan bahasa Indonesia di Windows",
-    "description": "Putar musik dari koleksi sendiri sambil membaca lirik asli dan terjemahan yang sinkron. Impor LRC atau SRT, sunting terjemahannya, lalu ekspor kembali.",
+    "title": "Terjemahan lirik lagu dan lirik sinkron di Windows — FloatLyric",
+    "description": "Dengarkan file musik sendiri dengan lirik asli dan terjemahan bahasa Indonesia yang sudah tersedia. Pilihan target Indonesia untuk terjemahan baru ada di versi pengembangan.",
     "eyebrow": "FLOATLYRIC / PEMUTAR MUSIK SUMBER TERBUKA",
     "headline": "Dengar lagunya.\nPahami liriknya.",
     "lead": "Suka mendengarkan lagu Jepang atau Korea, tetapi sulit menemukan terjemahan bahasa Indonesia yang pas? Dengan FloatLyric, lirik asli dan artinya dapat muncul baris demi baris mengikuti musik dari berkas lokal, baik di pemutar maupun di jendela kecil di atas desktop.",
@@ -1263,7 +1263,7 @@
     "facts": [
       [
         "Versi mana yang tersedia?",
-        "Pemasang publik adalah v0.1.3 untuk Windows 10/11 x64. Tampilan pemutar terbaru dan permintaan izin per lagu sebelum mengirim data ke layanan cloud merupakan perubahan pada versi pengembangan, bukan pada pemasang tersebut. Kode sumber pengembangan mendukung 18 bahasa antarmuka dan 33 pilihan bahasa sasaran untuk terjemahan lirik, terpisah dari bahasa situs ini. Kualitas terjemahan dan dialek bergantung pada model yang digunakan."
+        "Pemasang publik adalah v0.1.3 untuk Windows 10/11 x64. Tampilan pemutar terbaru dan permintaan izin per lagu sebelum mengirim data ke layanan cloud merupakan perubahan pada versi pengembangan, bukan pada pemasang tersebut. Kode sumber pengembangan mendukung 18 bahasa antarmuka dan 33 pilihan bahasa sasaran untuk terjemahan lirik, terpisah dari bahasa situs ini. Kualitas terjemahan dan dialek bergantung pada model yang digunakan. Bahasa Indonesia tidak ada di daftar target terjemahan baru v0.1.3. Impor LRC dwibahasa yang sudah diterjemahkan; pilihan target Indonesia terdapat dalam kode pengembangan."
       ],
       [
         "Apakah musik dan kuota API sudah termasuk?",
@@ -1282,8 +1282,8 @@
         "Satu rekaman sintetis berhasil diuji untuk penyelarasan lirik AudioShake, cache lokal, dan ekspor SRT. Uji kecil dengan materi orisinal juga berhasil pada model lokal Inggris–Mandarin yang dipasang terpisah dan terjemahan cloud Jerman–Arab melalui DeepSeek Flash resmi. Layanan teks cloud lain belum berhasil diverifikasi. Biaya layanan mungkin berlaku; tidak ada kuota, kunci, atau model yang disertakan. Saat memperbarui, simpan ulang kunci API sekali karena kredensial dibatasi pada alamat layanan yang diatur."
       ]
     ],
-    "guideTitle": "Cara memasang lirik LRC atau SRT pada lagu lokal di Windows | FloatLyric",
-    "guideDesc": "Pelajari cara memilih lirik sesuai versi lagu, mengatur waktu tampil terjemahan, dan menentukan kapan transkripsi audio benar-benar dibutuhkan.",
+    "guideTitle": "Cara menerjemahkan lirik lagu tanpa mengubah timestamp LRC — FloatLyric",
+    "guideDesc": "Gunakan teks yang sudah sinkron dengan rekaman, periksa waktunya, dan bedakan penerjemahan teks dari pengenalan suara nyanyian.",
     "guideKicker": "PANDUAN / LIRIK SINKRON",
     "guideH1": "Terjemahkan maknanya.\nPertahankan waktunya.",
     "guideLead": "Rekaman konser dan versi studio sering punya durasi berbeda. Sebelum menerjemahkan, pastikan dulu lirik yang dipakai sesuai dengan versi lagu yang Anda dengarkan.",
@@ -1332,8 +1332,8 @@
     "route": "vi/",
     "nativeName": "Tiếng Việt",
     "ogLocale": "vi_VN",
-    "title": "FloatLyric — lời bài hát song ngữ và bản dịch tiếng Việt trên Windows",
-    "description": "Nghe nhạc từ tệp trên máy và xem lời bài hát kèm bản dịch đồng bộ. Nhập tệp LRC hoặc SRT, chỉnh sửa bản dịch và xuất lại.",
+    "title": "Dịch lời bài hát và đọc lời song ngữ đồng bộ trên Windows — FloatLyric",
+    "description": "Nghe tệp nhạc của bạn với lời gốc và bản dịch tiếng Việt có sẵn. Chọn tiếng Việt để tạo bản dịch AI mới là tính năng trong mã phát triển.",
     "eyebrow": "FLOATLYRIC / TRÌNH PHÁT NHẠC MÃ NGUỒN MỞ",
     "headline": "Nghe nhạc.\nHiểu từng câu hát.",
     "lead": "Thích nhạc Hoa, nhạc Hàn hay nhạc Âu Mỹ nhưng chưa tìm được lời Việt? FloatLyric phát nhạc từ tệp trên máy, hiển thị lời gốc và bản dịch theo từng dòng, đúng nhịp bản thu. Bạn có thể xem ngay trong trình phát hoặc trong cửa sổ lời bài hát nổi trên màn hình.",
@@ -1359,7 +1359,7 @@
     "facts": [
       [
         "Có thể tải phiên bản nào?",
-        "Bộ cài công khai là v0.1.3 cho Windows 10/11 x64. Giao diện trình phát mới trong hình và bước xác nhận riêng trước khi gửi từng bài lên dịch vụ đám mây thuộc bản đang phát triển, chưa có trong bộ cài đó. Mã nguồn đang phát triển hỗ trợ 18 ngôn ngữ giao diện và 33 lựa chọn ngôn ngữ đích để dịch lời bài hát, độc lập với ngôn ngữ của trang web. Chất lượng bản dịch và khả năng xử lý phương ngữ phụ thuộc vào mô hình."
+        "Bộ cài công khai là v0.1.3 cho Windows 10/11 x64. Giao diện trình phát mới trong hình và bước xác nhận riêng trước khi gửi từng bài lên dịch vụ đám mây thuộc bản đang phát triển, chưa có trong bộ cài đó. Mã nguồn đang phát triển hỗ trợ 18 ngôn ngữ giao diện và 33 lựa chọn ngôn ngữ đích để dịch lời bài hát, độc lập với ngôn ngữ của trang web. Chất lượng bản dịch và khả năng xử lý phương ngữ phụ thuộc vào mô hình. v0.1.3 chưa có tiếng Việt trong danh sách ngôn ngữ đích để dịch mới; bạn có thể nhập LRC song ngữ đã dịch sẵn. Lựa chọn đích tiếng Việt thuộc mã nguồn đang phát triển."
       ],
       [
         "Có sẵn nhạc hoặc lượt dùng API miễn phí không?",
@@ -1378,8 +1378,8 @@
         "Một bản thu tổng hợp đã qua thử nghiệm căn thời gian bằng AudioShake, bộ nhớ đệm cục bộ và xuất SRT. Thử nghiệm nhỏ với nội dung gốc cũng thành công trên mô hình Anh–Trung cục bộ cài riêng và DeepSeek Flash chính thức dịch Đức–Ả Rập qua đám mây. Các dịch vụ dịch văn bản trực tuyến khác chưa được xác minh thành công. Dịch vụ có thể tính phí; không kèm lượt dùng, khóa hay mô hình. Khi nâng cấp cần lưu lại khóa API một lần vì thông tin xác thực gắn với địa chỉ dịch vụ đã cấu hình."
       ]
     ],
-    "guideTitle": "Cách ghép lời LRC hoặc SRT vào nhạc trên máy Windows | FloatLyric",
-    "guideDesc": "Cách chọn đúng lời theo bản thu, giữ mốc thời gian khi dịch sang tiếng Việt và nhận biết khi nào cần nhận dạng giọng hát.",
+    "guideTitle": "Cách dịch lời bài hát mà vẫn giữ mốc thời gian LRC — FloatLyric",
+    "guideDesc": "Nếu có lời đồng bộ thì chỉ cần dịch chữ; nếu chỉ có bản thu thì nhận dạng tiếng hát trước. Kiểm tra mốc thời gian và giữ nguyên giọng hát.",
     "guideKicker": "HƯỚNG DẪN / LỜI BÀI HÁT ĐỒNG BỘ",
     "guideH1": "Dịch lời,\ngiữ nguyên mốc thời gian.",
     "guideLead": "Không phải bản vietsub nào cũng khớp với bản nhạc của bạn. Hãy đối chiếu đúng bản thu và mốc thời gian trước khi quyết định có cần dùng dịch vụ AI hay không.",
@@ -1428,8 +1428,8 @@
     "route": "th/",
     "nativeName": "ไทย",
     "ogLocale": "th_TH",
-    "title": "FloatLyric — เนื้อเพลงพร้อมคำแปลภาษาไทยบน Windows",
-    "description": "เปิดเพลงจากไฟล์ในเครื่องแล้วอ่านเนื้อเพลงสองภาษาที่ตรงจังหวะ นำเข้า LRC หรือ SRT แก้คำแปล และส่งออกไฟล์ได้",
+    "title": "คำแปลเนื้อเพลงไทยและเนื้อเพลงสองภาษาตรงจังหวะบน Windows — FloatLyric",
+    "description": "เปิดไฟล์เพลงของคุณและอ่านเนื้อเพลงต้นฉบับคู่กับคำแปลไทยที่มีอยู่แล้ว ส่วนการเลือกภาษาไทยเพื่อแปลใหม่ด้วย AI อยู่ในรุ่นพัฒนา",
     "eyebrow": "FLOATLYRIC / โปรแกรมเล่นเพลงโอเพนซอร์ส",
     "headline": "ฟังเพลงโปรด\nเข้าใจทุกถ้อยคำ",
     "lead": "เคยอยากรู้ความหมายเพลงเกาหลี เพลงญี่ปุ่น หรือเพลงสากล แต่หาคำแปลไทยไม่เจอไหม? FloatLyric เล่นไฟล์เพลงในเครื่องและแสดงเนื้อเพลงต้นฉบับคู่กับคำแปลตามเวลาในเพลง จะอ่านในตัวเล่นเพลงหรือเปิดหน้าต่างเนื้อเพลงลอยบนเดสก์ท็อปก็ได้",
@@ -1455,7 +1455,7 @@
     "facts": [
       [
         "ตอนนี้ดาวน์โหลดรุ่นไหนได้บ้าง",
-        "ตัวติดตั้งสาธารณะคือ v0.1.3 สำหรับ Windows 10/11 x64 ภาพตัวเล่นเพลงแบบใหม่และขั้นตอนขออนุญาตก่อนส่งเพลงแต่ละเพลงไปยังบริการคลาวด์เป็นส่วนของรุ่นพัฒนา ยังไม่รวมในตัวติดตั้งดังกล่าว ซอร์สโค้ดรุ่นพัฒนารองรับภาษาของส่วนติดต่อผู้ใช้ 18 ภาษา และมีตัวเลือกภาษาเป้าหมายสำหรับการแปลเนื้อเพลง 33 ตัวเลือก แยกจากภาษาของเว็บไซต์ คุณภาพการแปลและความเป็นธรรมชาติของภาษาถิ่นขึ้นอยู่กับโมเดลที่ใช้"
+        "ตัวติดตั้งสาธารณะคือ v0.1.3 สำหรับ Windows 10/11 x64 ภาพตัวเล่นเพลงแบบใหม่และขั้นตอนขออนุญาตก่อนส่งเพลงแต่ละเพลงไปยังบริการคลาวด์เป็นส่วนของรุ่นพัฒนา ยังไม่รวมในตัวติดตั้งดังกล่าว ซอร์สโค้ดรุ่นพัฒนารองรับภาษาของส่วนติดต่อผู้ใช้ 18 ภาษา และมีตัวเลือกภาษาเป้าหมายสำหรับการแปลเนื้อเพลง 33 ตัวเลือก แยกจากภาษาของเว็บไซต์ คุณภาพการแปลและความเป็นธรรมชาติของภาษาถิ่นขึ้นอยู่กับโมเดลที่ใช้ v0.1.3 ยังไม่มีภาษาไทยในรายการภาษาเป้าหมายสำหรับแปลใหม่ ให้นำเข้า LRC สองภาษาที่แปลไว้แล้ว ตัวเลือกภาษาไทยมีในซอร์สโค้ดรุ่นพัฒนา"
       ],
       [
         "มีเพลงหรือโควตา API แถมมาไหม",
@@ -1474,8 +1474,8 @@
         "ทดสอบไฟล์เสียงสังเคราะห์หนึ่งไฟล์ผ่านการจับเวลาเนื้อเพลงด้วย AudioShake การเก็บแคชในเครื่อง และการส่งออก SRT นอกจากนี้ การทดสอบขนาดเล็กด้วยข้อมูลต้นฉบับผ่านบนโมเดลแปลอังกฤษเป็นจีนในเครื่องที่ติดตั้งแยก และบริการ DeepSeek Flash ทางการสำหรับแปลเยอรมันเป็นอาหรับบนคลาวด์ บริการแปลข้อความออนไลน์อื่นยังไม่ได้รับการยืนยันว่าทำงานสำเร็จ บริการอาจคิดเงิน ไม่มีโควตา คีย์ หรือโมเดลแถมมา เมื่ออัปเกรดต้องบันทึกคีย์ API ใหม่หนึ่งครั้ง เพราะข้อมูลรับรองผูกกับที่อยู่บริการที่ตั้งไว้"
       ]
     ],
-    "guideTitle": "วิธีใช้ไฟล์เนื้อเพลง LRC หรือ SRT กับเพลงในเครื่อง Windows | FloatLyric",
-    "guideDesc": "เลือกเนื้อเพลงให้ตรงกับเวอร์ชันที่ฟัง รักษาเวลาเดิมเมื่อแปล และดูว่าเมื่อใดจึงจำเป็นต้องถอดเสียง",
+    "guideTitle": "วิธีแปลเนื้อเพลงโดยไม่เปลี่ยนเวลาในไฟล์ LRC — FloatLyric",
+    "guideDesc": "มีเนื้อเพลงที่ตรงกับเสียงแล้วให้แปลเฉพาะข้อความ หากมีเพียงไฟล์เสียงจึงค่อยถอดเนื้อร้อง ตรวจสอบเวลาแต่ละบรรทัดก่อนส่งออกไฟล์",
     "guideKicker": "คู่มือ / เนื้อเพลงตรงเวลา",
     "guideH1": "แปลความหมาย\nเก็บเวลาเดิมไว้",
     "guideLead": "เพลงจากอัลบั้มกับเพลงจากเวทีสดอาจมีช่วงเกริ่นไม่เท่ากัน ก่อนหาคำแปลไทย ลองตรวจว่าไฟล์เนื้อเพลงและไฟล์เสียงเป็นเวอร์ชันเดียวกันหรือไม่",
@@ -1524,8 +1524,8 @@
     "route": "ms/",
     "nativeName": "Bahasa Melayu",
     "ogLocale": "ms_MY",
-    "title": "FloatLyric — lirik lagu bersama terjemahan Bahasa Melayu pada Windows",
-    "description": "Dengar muzik daripada fail sendiri sambil membaca lirik asal dan terjemahan mengikut masa lagu. Import LRC atau SRT, sunting dan eksport semula.",
+    "title": "Terjemahan lirik lagu Bahasa Melayu dan lirik segerak di Windows — FloatLyric",
+    "description": "Mainkan fail muzik sendiri dengan teks asal serta terjemahan Melayu yang sudah tersedia. Pilihan Melayu untuk terjemahan baharu terdapat dalam versi pembangunan.",
     "eyebrow": "FLOATLYRIC / PEMAIN MUZIK SUMBER TERBUKA",
     "headline": "Nikmati muzik.\nHayati maksudnya.",
     "lead": "Minat lagu Korea, Jepun atau Mandarin tetapi sukar mencari maksud lirik dalam Bahasa Melayu? FloatLyric memainkan fail muzik dalam komputer dan memaparkan lirik asal bersama terjemahan mengikut masa rakaman, dalam pemain atau dalam tetingkap lirik terapung di desktop.",
@@ -1551,7 +1551,7 @@
     "facts": [
       [
         "Apakah versi yang boleh dimuat turun?",
-        "Pemasang awam ialah v0.1.3 untuk Windows 10/11 x64. Rupa pemain baharu dalam gambar dan pengesahan bagi setiap lagu sebelum dihantar ke awan ialah perubahan dalam versi pembangunan, bukan pemasang tersebut. Kod sumber pembangunan menyokong 18 bahasa antara muka dan 33 pilihan bahasa sasaran terjemahan lirik, berasingan daripada bahasa laman ini. Mutu terjemahan dan penguasaan dialek bergantung pada model yang digunakan."
+        "Pemasang awam ialah v0.1.3 untuk Windows 10/11 x64. Rupa pemain baharu dalam gambar dan pengesahan bagi setiap lagu sebelum dihantar ke awan ialah perubahan dalam versi pembangunan, bukan pemasang tersebut. Kod sumber pembangunan menyokong 18 bahasa antara muka dan 33 pilihan bahasa sasaran terjemahan lirik, berasingan daripada bahasa laman ini. Mutu terjemahan dan penguasaan dialek bergantung pada model yang digunakan. Bahasa Melayu tiada dalam senarai sasaran terjemahan baharu v0.1.3; import LRC dwibahasa yang telah disediakan. Pilihan sasaran Melayu ada dalam kod pembangunan."
       ],
       [
         "Adakah muzik atau kredit API disertakan?",
@@ -1570,8 +1570,8 @@
         "Satu rakaman sintetik lulus ujian penjajaran lirik AudioShake, cache tempatan dan eksport SRT. Ujian kecil menggunakan bahan asli juga berjaya dengan model tempatan Inggeris–Cina yang dipasang berasingan serta terjemahan awan Jerman–Arab melalui DeepSeek Flash rasmi. Perkhidmatan teks dalam talian yang lain belum berjaya disahkan. Caj mungkin dikenakan; kredit, kunci dan model tidak disertakan. Selepas naik taraf, simpan semula kunci API sekali kerana kelayakan terikat pada alamat perkhidmatan yang ditetapkan."
       ]
     ],
-    "guideTitle": "Cara menggunakan lirik LRC atau SRT untuk lagu dalam komputer Windows | FloatLyric",
-    "guideDesc": "Padankan fail lirik dengan rakaman, kekalkan masa semasa menterjemah dan ketahui bila transkripsi audio diperlukan.",
+    "guideTitle": "Cara menterjemah lirik lagu tanpa mengubah cap masa LRC — FloatLyric",
+    "guideDesc": "Gunakan lirik berjangka masa yang sepadan dengan rakaman; terjemahkan teks, atau kenal pasti nyanyian dahulu jika tiada lirik.",
     "guideKicker": "PANDUAN / LIRIK MENGIKUT MASA",
     "guideH1": "Terjemahkan lirik.\nKekalkan masa asal.",
     "guideLead": "Versi konsert dan versi studio lagu yang sama mungkin mempunyai susunan berbeza. Mulakan dengan memadankan lirik kepada rakaman sebelum memilih model terjemahan.",
@@ -1620,8 +1620,8 @@
     "route": "fil/",
     "nativeName": "Filipino",
     "ogLocale": "fil_PH",
-    "title": "FloatLyric — lyrics ng kanta at salin sa Filipino sa Windows",
-    "description": "Magpatugtog ng sariling music files habang binabasa ang lyrics at salin na sabay sa kanta. Mag-import ng LRC o SRT, mag-edit at mag-export.",
+    "title": "Salin ng lyrics ng kanta at sabayang bilingual lyrics sa Windows — FloatLyric",
+    "description": "Patugtugin ang sariling music file at basahin ang orihinal na lyrics at handang salin sa Filipino. Nasa development version ang Filipino bilang target ng bagong salin.",
     "eyebrow": "FLOATLYRIC / OPEN-SOURCE NA MUSIC PLAYER",
     "headline": "Pakinggan ang kanta.\nUnawain ang lyrics.",
     "lead": "Mahilig ka ba sa K-pop, J-pop o ibang kantang walang mahanap na salin sa Filipino? Sa FloatLyric, puwedeng basahin nang magkasunod na linya ang orihinal na lyrics at salin habang tumutugtog ang music file sa computer. Makikita ito sa player o sa maliit na lumulutang na lyrics window sa desktop.",
@@ -1647,7 +1647,7 @@
     "facts": [
       [
         "Anong version ang puwedeng i-download?",
-        "Ang pampublikong installer ay v0.1.3 para sa Windows 10/11 x64. Ang bagong player na nasa larawan at pagkumpirma bago ipadala ang bawat kanta sa cloud ay pagbabago sa development version, hindi sa installer na iyon. May 18 interface language at 33 pagpipiliang target na wika ng salin ng lyrics sa development source, hiwalay sa mga wika ng website. Depende sa napiling model ang kalidad ng salin at pagiging natural ng diyalekto."
+        "Ang pampublikong installer ay v0.1.3 para sa Windows 10/11 x64. Ang bagong player na nasa larawan at pagkumpirma bago ipadala ang bawat kanta sa cloud ay pagbabago sa development version, hindi sa installer na iyon. May 18 interface language at 33 pagpipiliang target na wika ng salin ng lyrics sa development source, hiwalay sa mga wika ng website. Depende sa napiling model ang kalidad ng salin at pagiging natural ng diyalekto. Wala sa listahan ng v0.1.3 ang Filipino bilang target ng bagong salin. Maaaring mag-import ng LRC na may handang salin; nasa development source ang Filipino target."
       ],
       [
         "May kasama bang musika o libreng API credits?",
@@ -1666,8 +1666,8 @@
         "Isang synthetic na recording ang pumasa sa lyric alignment ng AudioShake, local cache at export sa SRT. Pumasa rin ang maliliit na test gamit ang orihinal na materyal sa hiwalay na local English-to-Chinese model at opisyal na DeepSeek Flash para sa German-to-Arabic cloud translation. Hindi pa matagumpay na nabe-verify ang iba pang hosted text services. Posibleng may bayad; walang kasamang credits, keys o models. Sa pag-upgrade, kailangang i-save ulit ang API keys nang isang beses dahil nakatali ang credentials sa naka-configure na address ng serbisyo."
       ]
     ],
-    "guideTitle": "Paano gumamit ng LRC o SRT na lyrics sa lokal na kanta sa Windows | FloatLyric",
-    "guideDesc": "Alamin kung paano pumili ng tamang lyrics file, panatilihin ang timing sa pagsasalin at tukuyin kung kailan kailangan ang transcription.",
+    "guideTitle": "Paano isalin ang lyrics nang hindi binabago ang timestamp ng LRC? — FloatLyric",
+    "guideDesc": "Kung may timed lyrics na, text lang ang isalin; kung audio lang ang hawak, kilalanin muna ang mga salitang inaawit at suriin ang oras bago mag-export.",
     "guideKicker": "GABAY / LYRICS NA SABAY SA KANTA",
     "guideH1": "Isalin ang lyrics.\nPanatilihin ang timing.",
     "guideLead": "Maaaring hindi magkapareho ang simula o haba ng live at studio version ng isang kanta. Bago maghanap ng salin, tiyaking tugma ang lyrics sa recording na pinapakinggan mo.",

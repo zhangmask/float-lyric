@@ -100,7 +100,7 @@ class SiteTest(unittest.TestCase):
                 self.assertTrue(d[field].strip(),(lang,field))
 
     def test_niche_questions_reachable_and_genuine_locales(self):
-        expected = {"km", "my", "lo", "ar", "fil", "id", "ms", "pl", "th", "vi", "hi", "tr", "fa", "zh-Hans", "zh-Hant"}
+        expected = set(DATA)
         self.assertEqual(set(EXAMPLES), expected)
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

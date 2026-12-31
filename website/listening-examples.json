@@ -58,5 +58,41 @@
   "zh-Hant": [
     "AI 音樂翻譯會把人聲換成中文嗎？",
     "不會。浮詞處理的是歌詞文字，不會替換人聲。已有對應錄音的同步歌詞時，翻譯文字並保留時間即可；只有音檔時，須先辨識演唱內容、校對時間，再做翻譯。"
+  ],
+  "en": [
+    "I have an LRC file. Will AI translation change the singer’s voice or the timing?",
+    "No. If your lyrics already match this recording, translate the text, keep every line’s timestamp, and check the first and last chorus. The original audio stays unchanged; if you only have recorded singing, you need transcription and timing before translation."
+  ],
+  "de": [
+    "Muss ich den Gesang neu erkennen lassen, wenn die englische LRC-Datei schon passt?",
+    "Nein. Übersetze die vorhandenen Zeilen und behalte ihre Zeitmarken. Prüfe zuerst einen Vers und den letzten Refrain. Wenn der Text zum selben Mitschnitt gehört, braucht der Übersetzungsdienst nur den Text, nicht die Aufnahme."
+  ],
+  "fr": [
+    "Une traduction existe sans horodatage : puis-je garder les repères du fichier LRC original ?",
+    "Oui, si chaque phrase traduite correspond bien à la même ligne de l’original. Associez les deux textes ligne par ligne et gardez les repères de l’enregistrement. Une traduction seule ne crée pas automatiquement des repères fiables."
+  ],
+  "es": [
+    "¿La traducción tiene que rimar y poder cantarse?",
+    "No, para leerla mientras escuchas interesa conservar el sentido. No reescribas las frases para que rimen ni cambies los tiempos del LRC. FloatLyric conserva la grabación y muestra texto, no genera una versión cantada."
+  ],
+  "pt-BR": [
+    "Posso usar uma versão em português mesmo sem escolher português no instalador v0.1.3?",
+    "Sim, se você importar um LRC bilíngue com os versos e a tradução já preparados para a mesma gravação. A opção de escolher português para gerar uma tradução nova está no código em desenvolvimento; depende de um serviço compatível."
+  ],
+  "ru": [
+    "Можно ли перевести текст песни, не отправляя саму запись?",
+    "Да, если уже есть синхронизированный текст для этой записи: переводу нужны строки, а не звук. Сохраните отметки времени и проверьте повторяющиеся припевы. Перед задачей уточните настройки и условия выбранного сервиса."
+  ],
+  "it": [
+    "Se trovo solo la traduzione italiana, posso leggerla con il brano originale?",
+    "Sì, se disponi di un LRC bilingue già preparato per quella stessa registrazione. Non scambiare il tempo di una versione live con quello della versione in studio. Nell’installer v0.1.3 l’italiano non è un’opzione di traduzione nuova: lo è nel codice di sviluppo."
+  ],
+  "ja": [
+    "ローマ字で書かれた歌詞を訳せば、日本語の意味も正しく分かりますか？",
+    "発音を写すローマ字と和訳は別物です。原語の歌詞があるなら、それを訳す方が曖昧さを減らせます。同期済みLRCに対応する日本語訳を入れるときは、同じ録音の時間タグを保ってください。"
+  ],
+  "ko": [
+    "같은 노래인데 마지막 후렴의 번역 가사가 먼저 나오면 어떻게 하나요?",
+    "전체 싱크를 한 번에 당기기 전에 공연 버전이나 편집본이 아닌지 확인하세요. 첫 구절은 맞는데 마지막 후렴만 어긋난다면 같은 녹음의 LRC를 선택한 뒤 필요한 구절의 시간을 고치는 편이 좋습니다."
   ]
 }
