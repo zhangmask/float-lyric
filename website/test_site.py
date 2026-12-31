@@ -70,6 +70,8 @@ class SiteTest(unittest.TestCase):
                         self.assertEqual(data["description"],DATA[lang]["guideDesc" if typ else "description"])
                         self.assertIn("v0.1.3",html)
                         meta=p.tagged("meta")
+                        self.assertEqual([m["content"] for m in meta if m.get("property")=="og:image"],[base+f"assets/player-{lang}.webp"])
+                        self.assertTrue((root/f"assets/player-{lang}.webp").read_bytes().startswith(b"RIFF"))
                         self.assertEqual([m["content"] for m in meta if m.get("property")=="og:locale"],[DATA[lang]["ogLocale"]])
                         self.assertEqual({m["content"] for m in meta if m.get("property")=="og:locale:alternate"},{v["ogLocale"] for k,v in DATA.items() if k!=lang})
                         self.assertEqual([m["content"] for m in meta if m.get("name")=="description"],[data["description"]])
@@ -87,7 +89,7 @@ class SiteTest(unittest.TestCase):
             self.assertTrue((root/"llms.txt").is_file())
 
     def test_localized_content_is_full_and_unique(self):
-        self.assertEqual(len(ROUTES),21)
+        self.assertEqual(len(ROUTES),24)
         self.assertEqual(len({r for pair in ROUTES.values() for r in pair}),2*len(DATA))
         for k in ["title","description","lead","guideTitle","guideDesc","guideLead"]:
             self.assertEqual(len({d[k] for d in DATA.values()}),len(DATA),k)
@@ -98,7 +100,7 @@ class SiteTest(unittest.TestCase):
                 self.assertTrue(d[field].strip(),(lang,field))
 
     def test_niche_questions_reachable_and_genuine_locales(self):
-        expected = {"km", "my", "lo", "ar", "fil", "id", "ms", "pl", "th", "vi"}
+        expected = {"km", "my", "lo", "ar", "fil", "id", "ms", "pl", "th", "vi", "hi", "tr", "fa", "zh-Hans", "zh-Hant"}
         self.assertEqual(set(EXAMPLES), expected)
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

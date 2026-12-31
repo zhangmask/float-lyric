@@ -1,6 +1,6 @@
 # FloatLyric — မူရင်းသီချင်းစာသားနှင့် မြန်မာဘာသာပြန်ကို တွဲဖတ်ရန်
 
-[简体中文](../../README.md) · [繁體中文](README.zh-Hant.md) · [English](../../README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Tiếng Việt](README.vi.md) · [ไทย](README.th.md) · [Bahasa Indonesia](README.id.md) · [Bahasa Melayu](README.ms.md) · [Filipino](README.fil.md) · **မြန်မာ** · [ខ្មែរ](README.km.md) · [ລາວ](README.lo.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [Français](README.fr.md) · [Italiano](README.it.md) · [Polski](README.pl.md) · [Português](README.pt.md) · [Русский](README.ru.md) · [العربية](README.ar.md)
+[简体中文](../../README.md) · [繁體中文](README.zh-Hant.md) · [English](../../README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Tiếng Việt](README.vi.md) · [ไทย](README.th.md) · [Bahasa Indonesia](README.id.md) · [Bahasa Melayu](README.ms.md) · [Filipino](README.fil.md) · **မြန်မာ** · [ខ្មែរ](README.km.md) · [ລາວ](README.lo.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [Français](README.fr.md) · [Italiano](README.it.md) · [Polski](README.pl.md) · [Português](README.pt.md) · [Русский](README.ru.md) · [हिन्दी](README.hi.md) · [Türkçe](README.tr.md) · [فارسی](README.fa.md) · [العربية](README.ar.md)
 
 နားထောင်ချင်တဲ့ သီချင်းအတွက် အင်္ဂလိပ်ဘာသာပြန်ကိုပဲ ရှာတွေ့ဖူးပါသလား။ FloatLyric မှာ ကိုယ့်ကွန်ပျူတာထဲက အသံဖိုင်ကို ဖွင့်ပြီး မူရင်းစာသားနဲ့ ဘာသာပြန်ကို တစ်ကြောင်းချင်း တွဲဖတ်နိုင်ပါတယ်။ အခြားအလုပ်လုပ်နေချိန်မှာလည်း စာသားကို သီးခြားဝင်းဒိုးငယ်နဲ့ ကြည့်နိုင်ပါတယ်။
 

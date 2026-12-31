@@ -1,0 +1,93 @@
+{
+  "brand": "FloatLyric",
+  "lang": "tr",
+  "nativeName": "Türkçe",
+  "ogLocale": "tr_TR",
+  "route": "tr/",
+  "home": "Genel bakış",
+  "guide": "Dinleme rehberi",
+  "skip": "İçeriğe geç",
+  "source": "Kaynak kodu",
+  "license": "MIT lisansı",
+  "languageLabel": "Dil seç",
+  "navLabel": "Ana menü",
+  "primary": "Windows için indir",
+  "secondary": "İlk şarkını aç",
+  "stepsTitle": "Bir parçayla başla",
+  "factsTitle": "İndirmeden önce",
+  "readGuide": "Rehberi oku",
+  "back": "Genel bakışa dön",
+  "help": "Sorun bildir",
+  "proof": "Sürüm notları",
+  "title": "Şarkı sözlerini Türkçe çevirisiyle dinle — FloatLyric",
+  "description": "Bilgisayarındaki şarkıyı çalarken orijinal sözleri ve Türkçe karşılıklarını birlikte oku. LRC veya SRT zamanlarını koru; vokali yeniden kaydetmene gerek yok.",
+  "eyebrow": "Yerel müzik · Windows",
+  "headline": "Aynı kayıt, iki dilde sözler.",
+  "lead": "Windows v0.1.3 ile hazır Türkçe çeviriyi kendi kaydınla birlikte oku. Türkçeyi çeviri hedefi olarak seçmek şimdilik geliştirme sürümünde mümkün.",
+  "installnote": "v0.1.3 · Windows 10/11 x64 · İmzasız kurulum dosyası",
+  "cap": "Geliştirme sürümünden görüntü; v0.1.3 kurulumunun ekranı değildir.",
+  "alt": "Geliştirme sürümü oynatıcısı: İngilizce örnek sözler ve Türkçe çeviri.",
+  "guideTitle": "LRC zamanlarını bozmadan Türkçe şarkı sözü çevirisi — FloatLyric",
+  "guideDesc": "Konser kaydıyla stüdyo kaydını ayırt et, zamanlı metni içe aktar ve dışa aktarmadan önce ilk ve son nakaratın senkronunu dinleyerek denetle.",
+  "guideKicker": "Dinleme rehberi",
+  "guideH1": "Çeviriyi değiştir, zamanları koru.",
+  "guideLead": "v0.1.3 ile hazır Türkçe sözleri okuyabilirsin. Türkçe hedef seçip yeni çeviri almak geliştirme sürümündeki yoldur. Her iki durumda da önce sözlerin aynı kayda ait olduğunu kontrol et.",
+  "steps": [
+    [
+      "Kaydı aç",
+      "Kullanma hakkına sahip olduğun yerel ses dosyasını seç. Dinlemek için bir yayın platformunda hesap açman gerekmez."
+    ],
+    [
+      "Sözleri içe aktar",
+      "Aynı kayda ait LRC veya SRT varsa zaman çizelgesini kullan. Hazır sözleri çevirmek için sesi yeniden tanıtma."
+    ],
+    [
+      "İki dili birlikte oku",
+      "v0.1.3 için Türkçe çevirisi hazırlanmış çift dilli LRC dosyanı aç. Yeni Türkçe çeviri almak için geliştirme sürümü ve uyumlu bir metin hizmeti gerekir."
+    ]
+  ],
+  "facts": [
+    [
+      "Hangi sürüm indirilebilir?",
+      "Yayımlanan v0.1.3 kurulumu Windows 10/11 x64 içindir. Android tarafı geliştirme aşamasındadır; bu sürümde APK yoktur."
+    ],
+    [
+      "Menüler de Türkçe mi?",
+      "Bu rehber Türkçe. v0.1.3 hedef listesinde Türkçe yok; hazır Türkçe söz dosyaları okunabilir. Geliştirme sürümünde Türkçe çeviri hedefleri arasındadır, menü dilleri arasında değil."
+    ],
+    [
+      "Şarkıcı Türkçe mi söyler?",
+      "Hayır. Orijinal ses değişmez. Çevrilen şey sözlerin metnidir; dublaj, ses klonlama veya yeni bir ses kaydı üretilmez."
+    ],
+    [
+      "Çevrimdışı dinleyebilir miyim?",
+      "Yerel dosyalar ve içe aktarılan sözler çevrimdışı açılır. Çevrimdışı çeviri için uyumlu yerel hizmeti ve modeli ayrıca kurman gerekir."
+    ],
+    [
+      "Ücrete neler dahil?",
+      "Yazılım MIT lisansıyla ücretsizdir; şarkı kataloğu, API anahtarı veya hizmet kredisi içermez. Seçtiğin sağlayıcı kendi ücretini uygulayabilir."
+    ]
+  ],
+  "sections": [
+    [
+      "01",
+      "Elimde zamanlı söz var",
+      "Önce şarkıyı, ardından aynı kaydın LRC veya SRT dosyasını aç. Sözleri çevirirken satır başlangıçlarını, SRT kullanıyorsan bitişlerini de koru."
+    ],
+    [
+      "02",
+      "Yalnızca İngilizce çeviriyi buldum",
+      "Orijinal metne erişimin varsa doğrudan ondan çevir. Yalnızca İngilizce karşılıklar varsa zamanlı satırları koruyabilirsin; ara çeviride atlanan hitapları veya anlamı tahminle doldurma."
+    ],
+    [
+      "03",
+      "Elimde yalnızca ses var",
+      "v0.1.3 için işe başlamadan önce hizmetleri kontrol et. Parça bilgileriyle LRCLIB aranabilir; sonuç çıkmazsa ayarladığın tanıma hizmetine ses gönderilebilir. Metin çevirisi ise sözleri işler."
+    ],
+    [
+      "04",
+      "Taşınabilir bir çıktı al",
+      "Başlangıcı, ortayı ve son nakaratı dinle. Uyumlu müzik çalar için çift dilli LRC, altyazı düzenleme için SRT, zamansız metin için TXT seç. Dışa aktarma yayın hakkı vermez."
+    ]
+  ]
+}

@@ -1,6 +1,6 @@
 # FloatLyric · 내 음악 파일로 원문 가사와 번역 함께 보기
 
-[简体中文](../../README.md) · [繁體中文](README.zh-Hant.md) · [English](../../README.en.md) · [日本語](README.ja.md) · **한국어** · [Tiếng Việt](README.vi.md) · [ไทย](README.th.md) · [Bahasa Indonesia](README.id.md) · [Bahasa Melayu](README.ms.md) · [Filipino](README.fil.md) · [မြန်မာ](README.my.md) · [ខ្មែរ](README.km.md) · [ລາວ](README.lo.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [Français](README.fr.md) · [Italiano](README.it.md) · [Polski](README.pl.md) · [Português](README.pt.md) · [Русский](README.ru.md) · [العربية](README.ar.md)
+[简体中文](../../README.md) · [繁體中文](README.zh-Hant.md) · [English](../../README.en.md) · [日本語](README.ja.md) · **한국어** · [Tiếng Việt](README.vi.md) · [ไทย](README.th.md) · [Bahasa Indonesia](README.id.md) · [Bahasa Melayu](README.ms.md) · [Filipino](README.fil.md) · [မြန်မာ](README.my.md) · [ខ្មែរ](README.km.md) · [ລາວ](README.lo.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [Français](README.fr.md) · [Italiano](README.it.md) · [Polski](README.pl.md) · [Português](README.pt.md) · [Русский](README.ru.md) · [हिन्दी](README.hi.md) · [Türkçe](README.tr.md) · [فارسی](README.fa.md) · [العربية](README.ar.md)
 
 좋아하는 노래의 원문 가사는 있는데 한국어 번역을 찾기 어려울 때 쓰는 Windows 플레이어입니다. 내 컴퓨터에 있는 음원을 재생하면서 원문과 번역을 나란히 읽거나, 다른 작업을 하는 동안 가사만 작은 창에 띄울 수 있습니다.
 

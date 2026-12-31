@@ -1,0 +1,129 @@
+{
+  "original": [
+    "The station is still.",
+    "A little light fills the room.",
+    "The window is open."
+  ],
+  "translations": {
+    "en": [
+      "El andén está en silencio.",
+      "Una luz tenue llena la habitación.",
+      "La ventana está abierta."
+    ],
+    "zh-Hans": [
+      "站台很安静。",
+      "微光照进房间。",
+      "窗户开着。"
+    ],
+    "zh-Hant": [
+      "月台很安靜。",
+      "微光照進房間。",
+      "窗戶開著。"
+    ],
+    "de": [
+      "Der Bahnsteig ist still.",
+      "Ein wenig Licht erfüllt den Raum.",
+      "Das Fenster ist offen."
+    ],
+    "fr": [
+      "Le quai est silencieux.",
+      "Un peu de lumière emplit la pièce.",
+      "La fenêtre est ouverte."
+    ],
+    "es": [
+      "El andén está en silencio.",
+      "Una luz tenue llena la habitación.",
+      "La ventana está abierta."
+    ],
+    "pt-BR": [
+      "A plataforma está silenciosa.",
+      "Uma luz suave enche o quarto.",
+      "A janela está aberta."
+    ],
+    "pl": [
+      "Na peronie panuje cisza.",
+      "Delikatne światło wypełnia pokój.",
+      "Okno jest otwarte."
+    ],
+    "ru": [
+      "На платформе тихо.",
+      "Мягкий свет наполняет комнату.",
+      "Окно открыто."
+    ],
+    "it": [
+      "La banchina è silenziosa.",
+      "Una luce tenue riempie la stanza.",
+      "La finestra è aperta."
+    ],
+    "ar": [
+      "الرصيف هادئ.",
+      "يملأ الغرفة ضوء خافت.",
+      "النافذة مفتوحة."
+    ],
+    "ja": [
+      "ホームは静かだ。",
+      "ほのかな光が部屋を満たす。",
+      "窓は開いている。"
+    ],
+    "ko": [
+      "승강장은 고요하다.",
+      "은은한 빛이 방을 채운다.",
+      "창문이 열려 있다."
+    ],
+    "id": [
+      "Peron itu sunyi.",
+      "Cahaya redup memenuhi ruangan.",
+      "Jendelanya terbuka."
+    ],
+    "vi": [
+      "Sân ga thật yên tĩnh.",
+      "Ánh sáng dịu nhẹ tràn ngập căn phòng.",
+      "Cửa sổ đang mở."
+    ],
+    "th": [
+      "ชานชาลาเงียบสงบ",
+      "แสงอ่อน ๆ ส่องทั่วห้อง",
+      "หน้าต่างเปิดอยู่"
+    ],
+    "ms": [
+      "Platform itu sunyi.",
+      "Cahaya lembut memenuhi bilik.",
+      "Tingkap terbuka."
+    ],
+    "fil": [
+      "Tahimik ang plataporma.",
+      "Banayad na liwanag ang pumupuno sa silid.",
+      "Bukas ang bintana."
+    ],
+    "km": [
+      "វេទិកាស្ថានីយស្ងប់ស្ងាត់។",
+      "ពន្លឺស្រាលបំភ្លឺពេញបន្ទប់។",
+      "បង្អួចបើកចំហ។"
+    ],
+    "lo": [
+      "ຊານຊາລາງຽບສະຫງົບ.",
+      "ແສງອ່ອນໆສ່ອງເຕັມຫ້ອງ.",
+      "ປ່ອງຢ້ຽມເປີດຢູ່."
+    ],
+    "my": [
+      "ဘူတာရုံစင်္ကြံက တိတ်ဆိတ်နေသည်။",
+      "နူးညံ့သောအလင်းရောင်က အခန်းကို ဖြည့်ထားသည်။",
+      "ပြတင်းပေါက် ဖွင့်ထားသည်။"
+    ],
+    "hi": [
+      "प्लैटफ़ॉर्म पर खामोशी है।",
+      "हल्की रोशनी कमरे में भर जाती है।",
+      "खिड़की खुली है।"
+    ],
+    "tr": [
+      "Peron sessiz.",
+      "Hafif bir ışık odayı dolduruyor.",
+      "Pencere açık."
+    ],
+    "fa": [
+      "سکوی ایستگاه ساکت است.",
+      "نوری ملایم اتاق را پر می‌کند.",
+      "پنجره باز است."
+    ]
+  }
+}

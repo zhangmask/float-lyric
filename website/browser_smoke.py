@@ -39,7 +39,7 @@ def run(browser_path, evidence):
                             assert page.locator("html").get_attribute("dir")==DATA[lang].get("dir","ltr"),lang
                             assert page.evaluate("document.documentElement.scrollWidth")<=width,(lang,width,typ)
                             assert page.evaluate("[...document.images].every(i=>i.complete&&i.naturalWidth>0)"),lang
-                            if evidence and lang in ("ar","de","zh-Hant","ja","id","vi","th","ms","fil","km","lo","my") and typ==0:
+                            if evidence and lang in ("fa","tr","hi","ar","de","zh-Hant","ja","id","vi","th","ms","fil","km","lo","my") and typ==0:
                                 evidence.mkdir(parents=True,exist_ok=True)
                                 page.screenshot(path=evidence/f"{lang}-{width}.png")
                             if evidence and lang=="th" and typ==1:
@@ -60,7 +60,7 @@ def run(browser_path, evidence):
                             assert grid.is_visible() and grid.locator("a").count()==len(DATA),lang
                             bounds=grid.bounding_box()
                             assert bounds and bounds['x']>=0 and bounds['x']+bounds['width']<=width+1,(lang,width,bounds)
-                            if evidence and lang in ("ar","th") and typ==0:
+                            if evidence and lang in ("fa","ar","th") and typ==0:
                                 page.screenshot(path=evidence/f"{lang}-selector-{width}.png")
                             switch="th" if lang not in ("ar","th") else ("fil" if lang=="th" else "en")
                             grid.locator(f'a[hreflang="{switch}"]').click()

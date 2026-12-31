@@ -40,9 +40,13 @@ def build(out, base):
     assets.mkdir(exist_ok=True)
     for source, name in [(HERE/"style.css","style.css"),(ROOT/"docs/screenshots/player.png","player.png"),(ROOT/"src-tauri/icons/128x128.png","icon.png")]:
         shutil.copyfile(source, assets/name)
+    # Each page's preview is captured from the development player with seeded original English lines.
+    for locale in DATA:
+        shutil.copyfile(HERE/"previews"/f"{locale}.webp", assets/f"player-{locale}.webp")
     sitemap = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
     for lang,d in DATA.items():
         direction = d.get("dir", "ltr")
+        preview = f"assets/player-{lang}.webp"
         for typ,route in enumerate(ROUTES[lang]):
             def rel(dst):
                 path = posixpath.relpath(dst or ".", route or ".")
@@ -61,7 +65,7 @@ def build(out, base):
             head = f'''<!doctype html>
 <html lang="{lang}" dir="{direction}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{h(title)}</title><meta name="description" content="{h(desc)}"><link rel="canonical" href="{h(can)}">{altlinks}
-<meta property="og:type" content="{'article' if typ else 'website'}"><meta property="og:site_name" content="FloatLyric"><meta property="og:locale" content="{h(d['ogLocale'])}">{ogalternates}<meta property="og:title" content="{h(title)}"><meta property="og:description" content="{h(desc)}"><meta property="og:url" content="{h(can)}"><meta property="og:image" content="{h(urljoin(base,'assets/player.png'))}"><meta property="og:image:alt" content="{h(d['alt'])}"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="{'article' if typ else 'website'}"><meta property="og:site_name" content="FloatLyric"><meta property="og:locale" content="{h(d['ogLocale'])}">{ogalternates}<meta property="og:title" content="{h(title)}"><meta property="og:description" content="{h(desc)}"><meta property="og:url" content="{h(can)}"><meta property="og:image" content="{h(urljoin(base,preview))}"><meta property="og:image:alt" content="{h(d['alt'])}"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="{rel('assets/icon.png')}"><link rel="stylesheet" href="{rel('assets/style.css')}">
 <script type="application/ld+json">{json.dumps(ld,ensure_ascii=False).replace('<',chr(92)+'u003c')}</script></head>'''
             header = f'''<body><a class="skip" href="#main">{h(d['skip'])}</a><header><a href="{home}" class="brand"><img src="{rel('assets/icon.png')}" width="28" height="28" alt="">{h(d['brand'])}</a><nav aria-label="{h(d['navLabel'])}"><a href="{guide}">{h(d['guide'])}</a>{language_picker}</nav></header><main id="main">'''
@@ -75,7 +79,7 @@ def build(out, base):
                 body += f'<p class="refs"><a href="{home}">{h(d["back"])}</a><a href="{REPO}/issues">{h(d["help"])}</a></p>'
             else:
                 body = hero + f'''<div class="actions"><a class="primary" href="{RELEASE}">{h(d['primary'])}</a><a href="{guide}">{h(d['secondary'])}</a></div><p class="note">{h(d['installnote'])}</p></div>
-<figure><img src="{rel('assets/player.png')}" alt="{h(d['alt'])}" width="1080" height="720"><figcaption>{h(d['cap'])}</figcaption></figure>
+<figure><img src="{rel(preview)}" alt="{h(d['alt'])}" width="1080" height="720"><figcaption>{h(d['cap'])} {h(d['alt'])}</figcaption></figure>
 <section><h2>{h(d['stepsTitle'])}</h2><ol class="steps">''' + "".join(f"<li><h3>{h(t)}</h3><p>{h(p)}</p></li>" for t,p in d["steps"]) + f'</ol><a href="{guide}">{h(d["readGuide"])}</a></section>'
                 if lang in EXAMPLES:
                     question, _ = EXAMPLES[lang]
