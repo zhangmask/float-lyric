@@ -68,6 +68,8 @@ def build(out, base):
 <meta property="og:type" content="{'article' if typ else 'website'}"><meta property="og:site_name" content="FloatLyric"><meta property="og:locale" content="{h(d['ogLocale'])}">{ogalternates}<meta property="og:title" content="{h(title)}"><meta property="og:description" content="{h(desc)}"><meta property="og:url" content="{h(can)}"><meta property="og:image" content="{h(urljoin(base,preview))}"><meta property="og:image:alt" content="{h(d['alt'])}"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="{rel('assets/icon.png')}"><link rel="stylesheet" href="{rel('assets/style.css')}">
 <script type="application/ld+json">{json.dumps(ld,ensure_ascii=False).replace('<',chr(92)+'u003c')}</script></head>'''
+            if analytics and can == base:
+                head = head.replace("</head>", '<meta name="google-site-verification" content="PJyTqicz0Bh4KMT8VLCyPB913mxy1WFFVpZE97BXs-o" /></head>', 1)
             header = f'''<body><a class="skip" href="#main">{h(d['skip'])}</a><header><a href="{home}" class="brand"><img src="{rel('assets/icon.png')}" width="28" height="28" alt="">{h(d['brand'])}</a><nav aria-label="{h(d['navLabel'])}"><a href="{guide}">{h(d['guide'])}</a>{language_picker}</nav></header><main id="main">'''
             heading = h(d["guideH1" if typ else "headline"]).replace("\n","<br>")
             hero = f'''<div class="hero"><p class="kicker">{h(d['guideKicker' if typ else 'eyebrow'])}</p><h1>{heading}</h1><p class="lead">{h(d['guideLead' if typ else 'lead'])}</p>'''
